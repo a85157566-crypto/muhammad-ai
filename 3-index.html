@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad AI</title>
+<style>
+:root{--bg:#101012;--bot:#2a2a2d;--usr:#a9b8c8;--card:#1d1d20;--line:#333337;--txt:#e2dfd9;--mut:#8d8b87;--dark:#141416}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
+button{font-family:inherit;cursor:pointer}
+.app{width:100%;max-width:720px;height:100%;display:flex;flex-direction:column;position:relative}
+header{text-align:center;padding:16px 16px 8px;position:relative}
+.logo{width:56px;height:56px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#3a3a3f,#18181a);border:2px solid #cfcdc8;box-shadow:0 0 18px rgba(220,220,215,.18);font-weight:700;font-size:28px;color:#ecebe7;font-family:Georgia,serif}
+h1{margin:0;font-size:20px;font-weight:500;color:#cfcdc8;letter-spacing:.3px}
+#cnt{font-size:13px;color:var(--mut)}
+.subbtn{position:absolute;top:16px;left:16px;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:4px 14px;font-size:14px}
+.subbtn:hover{border-color:var(--mut)}
+#scroll{flex:1;overflow:auto;padding:10px 18px}
+.row{display:flex;margin:14px 0;direction:ltr}
+.row.u{justify-content:flex-end}.row.b{justify-content:flex-start}
+.bub{max-width:82%;padding:12px 18px;border-radius:20px;white-space:pre-wrap;direction:rtl;text-align:right;unicode-bidi:plaintext}
+.row.b .bub{background:var(--bot);border-bottom-left-radius:4px}
+.row.u .bub{background:var(--usr);color:#16202a;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.chip{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 16px;font-size:14.5px}
+.chip:hover{border-color:var(--mut)}
+.wall{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;margin:18px 0}
+.btn{display:inline-block;padding:10px 24px;border-radius:99px;background:#dedbd4;color:var(--dark);font-weight:600;text-decoration:none;font-size:15px;border:0;margin-top:8px}
+.bar{padding:8px 14px 14px}
+.inp{direction:ltr;background:var(--card);border:1px solid var(--line);border-radius:99px;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 14px}
+.inp:focus-within{border-color:var(--mut)}
+.ic{background:none;border:0;color:var(--mut);font-size:20px;padding:6px;opacity:.8}
+textarea{flex:1;direction:rtl;text-align:right;resize:none;background:transparent;border:0;outline:0;color:var(--txt);font:inherit;max-height:120px;padding:8px 10px;line-height:1.5;height:42px}
+.send{width:42px;height:42px;border-radius:50%;border:0;background:#4b5560;color:#eee;font-size:18px;flex:none}
+.send:hover{background:#5a6672}
+.note{text-align:center;color:var(--mut);font-size:12.5px;margin-top:8px}
+dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:340px;text-align:center;direction:rtl}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
+.x{background:none;border:0;color:var(--mut);margin-top:10px;font-size:14px}
+.auth{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.auth.show{display:flex}.abox{width:100%;max-width:360px;text-align:center}
+.abox input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:13px 16px;font:inherit;margin:6px 0;direction:ltr;text-align:left}
+.abox .btn{width:100%;cursor:pointer;margin-top:10px;padding:13px}.err{color:#d99;font-size:14px;min-height:22px}
+.lnk{background:none;border:0;color:var(--mut);margin-top:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="auth" id="auth"><div class="abox"><div class="logo" style="margin-bottom:10px">M</div><h1 id="atitle">تسجيل الدخول</h1>
+<div style="color:var(--mut);font-size:14px;margin:6px 0 14px">سجّل حسابك وابدأ ١٠ أسئلة مجانية</div>
+<input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password">
+<div class="err" id="err"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button></div></div>
+<div class="app">
+ <header>
+  <div class="logo">M</div>
+  <h1>Muhammad AI</h1><div id="cnt"></div>
+  <button class="subbtn" style="left:auto;right:16px;display:none" id="out">خروج</button><button class="subbtn" onclick="document.getElementById('dlg').showModal()">اشترك</button>
+ </header>
+ <div id="scroll"><div id="list">
+  <div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو اطلب أسئلة تدريب.</div></div>
+  <div class="chips" id="chips">
+   <button class="chip" data-m="explain" data-q="اشرح لي قاعدة البيانات العلائقية ببساطة">اشرح قاعدة البيانات ببساطة</button>
+   <button class="chip" data-m="summary" data-q="لخّص لي أهم نقاط نظم المعلومات الإدارية">لخّص نظم المعلومات</button>
+   <button class="chip" data-m="quiz" data-q="أسئلة تدريب في مقدمة المحاسبة">أسئلة تدريب</button>
+  </div>
+ </div></div>
+ <div class="bar"><div class="inp">
+  <button class="ic" title="قريبًا" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="قريبًا" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+  <textarea id="q" rows="1" placeholder="أرسل رسالة إلى محمد..."></textarea>
+  <button class="send" id="go" title="إرسال">➤</button>
+ </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
+</div>
+<dialog id="dlg">
+ <b>الاشتراك الشهري</b><div class="pr">١٥٠ جنيه / شهريًا</div>
+ <div style="color:var(--mut);font-size:15px">أسئلة غير محدودة وأسئلة تدريب. للاشتراك كلّمني على واتساب: 01289898058</div>
+ <a class="btn" href="https://wa.me/201289898058?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20Muhammad%20AI">اشترك عبر واتساب</a><br>
+ <button class="x" onclick="document.getElementById('dlg').close()">إغلاق</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),list=$('list'),sc=$('scroll'),q=$('q');let mode='explain',cfg,tok=null,signup=false;
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const sv=s=>{localStorage.setItem('sess',JSON.stringify(s));tok=s.access_token};
+function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓':'المتبقي: '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' أسئلة مجانية'}
+async function api(p,o={}){const r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});return {s:r.status,j:await r.json()}}
+async function sbAuth(path,b){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.anon,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
+function add(t,c){const c0=$('chips');if(c0)c0.remove();const r=document.createElement('div');r.className='row '+c;r.innerHTML='<div class="bub"></div>';r.firstChild.textContent=t;list.append(r);sc.scrollTop=1e9;return r.firstChild}
+function wall(){const d=document.createElement('div');d.className='wall';d.innerHTML='انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058<br><a class="btn" href="https://wa.me/201289898058">اشترك عبر واتساب</a>';list.append(d);sc.scrollTop=1e9}
+async function ask(text,m){text=text.trim();if(!text)return;add(text,'u');q.value='';const w=add('...','b');
+ try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({q:text,mode:m||mode})});
+  if(s===401){w.textContent='انتهت الجلسة، سجّل دخول تاني.';return showAuth()}
+  if(j.wall){w.parentElement.remove();wall();return}
+  w.textContent=j.answer||j.error||'حصل خطأ';if(j.answer)cnt(j)}
+ catch(_){w.textContent='تعذّر الاتصال بالسيرفر.'}}
+$('go').onclick=()=>ask(q.value);
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(q.value)}};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.dataset.q,c.dataset.m));
+function showAuth(){$('auth').classList.add('show')}
+$('alnk').onclick=()=>{signup=!signup;$('atitle').textContent=signup?'إنشاء حساب':'تسجيل الدخول';$('abtn').textContent=signup?'سجّل':'دخول';$('alnk').textContent=signup?'عندي حساب':'ماعندكش حساب؟ سجّل';$('err').textContent=''};
+$('abtn').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;$('err').textContent='';
+ if(!email||password.length<6){$('err').textContent='اكتب إيميل وباسورد (٦ حروف على الأقل)';return}
+ const j=await sbAuth(signup?'signup':'token?grant_type=password',{email,password});
+ if(j.access_token){sv(j);boot()}
+ else if(signup&&j.id){$('err').textContent='اتعمل الحساب. افتح الإيميل وأكّد، وبعدها سجّل دخول.'}
+ else $('err').textContent=signup?(j.msg||j.error_description||'تعذّر التسجيل'):'الإيميل أو الباسورد غلط'};
+$('out').onclick=()=>{localStorage.removeItem('sess');location.reload()};
+async function boot(){
+ if(!cfg)cfg=await (await fetch('/api/config')).json();
+ let s=JSON.parse(localStorage.getItem('sess')||'null');if(!s)return showAuth();tok=s.access_token;
+ let r=await api('/api/me');
+ if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
+ if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
+ $('auth').classList.remove('show');$('out').style.display='block';cnt(r.j);
+ if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:auto;right:80px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
+boot();
+</script>
+</body></html>
