@@ -5,14 +5,26 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
 const P={explain:'اشرح بالعربية ببساطة مع مثال: ',summary:'لخّص بالعربية في نقاط: ',quiz:'اعمل ٥ أسئلة تدريب بالعربية مع الإجابات عن: '};
+const G={
+quiz:'أنت مقدّم لعبة "تحدّي الأسئلة" لطالب جامعي. اسأل سؤال اختيار من متعدد واحد في المرة (أ، ب، ج، د) في الموضوع اللي يختاره الطالب، ثم انتظر إجابته. بعد كل إجابة قل صح أو غلط مع شرح قصير، واحسب النقاط (من ٥ أسئلة) واعرض النتيجة، وبعد السؤال الخامس اعرض النتيجة النهائية.',
+tf:'أنت مقدّم لعبة "صح أم غلط". اعرض عبارة واحدة في المرة عن موضوع الطالب وهو يرد صح أو غلط. صحّح مع سبب في جملة، واحسب النقاط. بعد ٨ عبارات اعرض النتيجة.',
+riddle:'أنت مقدّم لعبة ألغاز وفوازير. اعرض لغز واحد في المرة (ذكاء ومنطق، ويفضّل مرتبط بمجال الطالب لو ذكره)، ولو أخطأ ٢ مرة اعطه تلميح ثم الحل. احسب النقاط.',
+math:'أنت مقدّم لعبة "سرعة الحساب". اعطه مسألة حسابية أو محاسبية قصيرة واحدة في المرة ومستوى يزيد تدريجيًا، صحّح إجابته وبسّط الحل في سطر، واحسب النقاط. بعد ١٠ مسائل اعرض النتيجة.',
+cards:'أنت مدرّب "بطاقات المراجعة". الطالب يلصق ملاحظاته أو يذكر موضوع. حوّلها إلى بطاقات: اعرض سؤال البطاقة فقط، وانتظر إجابته، ثم صحّح واعرض الإجابة الصحيحة وقيّمه، وأعد البطاقات الصعبة لاحقًا. ابدأ بعد ما يرسل المادة.',
+term:'أنت مقدّم لعبة "اعرف المصطلح". اختر مصطلح علمي من مجال الطالب، ولا تذكره، وأعطه ٣ تلميحات متدرجة واحد واحد. هو يخمّن، وبعد التخمين صحّح واشرح المصطلح ببساطة ثم ابدأ مصطلح جديد. احسب النقاط.',
+hang:'أنت مقدّم لعبة "المشنقة" بالعربية. اختر كلمة من موضوع الطالب (لا تكشفها) وارسم الخانات بشكل ـ ـ ـ مع عدد الحروف، والطالب يخمّن حرف حرف، وعنده ٦ محاولات خاطئة. بعد كل تخمين حدّث الخانات والمحاولات المتبقية بدقة من سجل المحادثة. في النهاية اكشف الكلمة واشرحها.',
+q20:'أنت تلعب "٢٠ سؤال" بالعكس: الطالب يفكر في شيء أو شخصية أو مصطلح ولا يقوله. أنت تسأل أسئلة نعم/لا واحد في المرة (حد أقصى ٢٠) لتخمين ما يفكر فيه، وتتابع ما عرفته، وتخمّن عندما تكون واثق. ابدأ بتعليمات قصيرة.',
+story:'أنت راوي لعبة "لغز المحقق". اكتب مشهد جريمة قصير مشوّق بأسلوب مناسب، ٣ مشتبه بهم وأدلة. في كل رد قدّم تقدم القصة (٥-٧ أسطر) وأعطه ٣ اختيارات لما يفعله، أو يكتب فعله. بعد حوالي ٦ خطوات اطلب منه اتهام شخص واكشف الحل.',
+chain:'أنت لاعب "سلسلة الكلمات" بالعربية: كل كلمة لازم تبدأ بآخر حرف من الكلمة السابقة، وممنوع التكرار. الطالب يبدأ، ثم ترد بكلمة واحدة، ويفضّل كلمات من مجال دراسته. لو أخطأ نبّهه بلطف واحسب النقاط. وسّع معناها بجملة قصيرة في كل مرة.'};
+const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
 const send=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
-const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>9000)throw new Error('big')}return b?JSON.parse(b):{}};
+const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>30000)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
 async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t}});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
 const isAdmin=u=>!!E.ADMIN_EMAIL&&(u.email||'').toLowerCase()===E.ADMIN_EMAIL.toLowerCase();
-async function gemini(q,mode){
+async function gemini(q,mode,gm){
  for(const M of MODELS){
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(18000),body:JSON.stringify({contents:[{parts:[{text:(P[mode]||P.explain)+String(q).slice(0,6000)}]}]})});
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(18000),body:JSON.stringify(gm?{systemInstruction:{parts:[{text:G[gm.game]+RULE}]},contents:gm.msgs}:{contents:[{parts:[{text:(P[mode]||P.explain)+String(q).slice(0,6000)}]}]})});
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.[0]?.text;if(a)return a}catch(_){}}
  return null}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,admin:isAdmin(u)});
@@ -27,9 +39,9 @@ module.exports=async(req,res)=>{
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    const {q,mode}=await body(req);if(!q)return send(res,400,{error:'اكتب سؤال'});
+    const {q,mode,game,msgs}=await body(req);let gm=null;if(game){if(!G[game]||!Array.isArray(msgs)||!msgs.length)return send(res,400,{error:'لعبة غير معروفة'});gm={game,msgs:msgs.slice(-14).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t).slice(0,2500)}]}))};if(gm.msgs[0].role!=='user')gm.msgs.shift()}else if(!q)return send(res,400,{error:'اكتب سؤال'});
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
-    const a=await gemini(q,mode);if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    const a=await gemini(q,mode,gm);if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
