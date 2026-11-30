@@ -3,7 +3,7 @@
 // The server calls Supabase with each user's own login token, so no service key is needed.
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
-const MODELS=(E.GEMINI_MODELS||'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',');
+const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
 const P={explain:'اشرح بالعربية ببساطة مع مثال: ',summary:'لخّص بالعربية في نقاط: ',quiz:'اعمل ٥ أسئلة تدريب بالعربية مع الإجابات عن: '};
 const send=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>9000)throw new Error('big')}return b?JSON.parse(b):{}};
@@ -12,7 +12,7 @@ async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/au
 const isAdmin=u=>!!E.ADMIN_EMAIL&&(u.email||'').toLowerCase()===E.ADMIN_EMAIL.toLowerCase();
 async function gemini(q,mode){
  for(const M of MODELS){
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:(P[mode]||P.explain)+String(q).slice(0,6000)}]}]})});
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(18000),body:JSON.stringify({contents:[{parts:[{text:(P[mode]||P.explain)+String(q).slice(0,6000)}]}]})});
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.[0]?.text;if(a)return a}catch(_){}}
  return null}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,admin:isAdmin(u)});
