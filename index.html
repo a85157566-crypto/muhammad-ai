@@ -43,6 +43,11 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 .auth.show{display:flex}.abox{width:100%;max-width:360px;text-align:center}
 .abox input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:13px 16px;font:inherit;margin:6px 0;direction:ltr;text-align:left}
 .abox .btn{width:100%;cursor:pointer;margin-top:10px;padding:13px}.err{color:#d99;font-size:14px;min-height:22px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.gc{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 8px;font-size:15px;line-height:1.5}
+.gc small{display:block;color:var(--mut);font-size:12px}.gc:hover{border-color:var(--mut)}
+#gbar{display:none;justify-content:space-between;align-items:center;padding:6px 18px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+#gbar button{background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:2px 12px;font-size:13px}
 .lnk{background:none;border:0;color:var(--mut);margin-top:12px;font-size:14px}
 </style>
 </head>
@@ -55,8 +60,9 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
  <header>
   <div class="logo">M</div>
   <h1>Muhammad AI</h1><div id="cnt"></div>
-  <button class="subbtn" style="left:auto;right:16px;display:none" id="out">خروج</button><button class="subbtn" onclick="document.getElementById('dlg').showModal()">اشترك</button>
+  <button class="subbtn" style="left:auto;right:16px;display:none" id="out">خروج</button><button class="subbtn" onclick="document.getElementById('dlg').showModal()">اشترك</button><button class="subbtn" style="left:auto;right:16px;top:56px" onclick="document.getElementById('gdlg').showModal()">🎮 ألعاب</button>
  </header>
+ <div id="gbar"><span id="gname"></span><button id="gexit">خروج من اللعبة</button></div>
  <div id="scroll"><div id="list">
   <div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو اطلب أسئلة تدريب.</div></div>
   <div class="chips" id="chips">
@@ -71,6 +77,7 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
   <button class="send" id="go" title="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
 </div>
+<dialog id="gdlg" style="max-width:420px;width:92%"><b>اختر لعبة</b><div style="color:var(--mut);font-size:13px">كل رد في اللعبة يُحسب سؤال من أسئلتك</div><div class="games"><button class="gc" data-g="quiz">تحدّي الأسئلة<small>اختيار من متعدد</small></button><button class="gc" data-g="tf">صح أم غلط<small>عبارات سريعة</small></button><button class="gc" data-g="riddle">ألغاز وفوازير<small>ذكاء ومنطق</small></button><button class="gc" data-g="math">سرعة الحساب<small>مستويات تزيد</small></button><button class="gc" data-g="cards">بطاقات المراجعة<small>من ملاحظاتك</small></button><button class="gc" data-g="term">اعرف المصطلح<small>تلميحات متدرجة</small></button><button class="gc" data-g="hang">المشنقة<small>كلمات من مادتك</small></button><button class="gc" data-g="q20">٢٠ سؤال<small>أنا أخمّن فكرتك</small></button><button class="gc" data-g="story">لغز المحقق<small>قصة باختيارات</small></button><button class="gc" data-g="chain">سلسلة الكلمات<small>حرف النهاية</small></button></div><button class="x" onclick="document.getElementById('gdlg').close()">إغلاق</button></dialog>
 <dialog id="dlg">
  <b>الاشتراك الشهري</b><div class="pr">١٥٠ جنيه / شهريًا</div>
  <div style="color:var(--mut);font-size:15px">أسئلة غير محدودة وأسئلة تدريب. للاشتراك كلّمني على واتساب: 01289898058</div>
@@ -92,8 +99,21 @@ async function ask(text,m){text=text.trim();if(!text)return;add(text,'u');q.valu
   if(j.wall){w.parentElement.remove();wall();return}
   w.textContent=j.answer||j.error||'حصل خطأ';if(j.answer)cnt(j)}
  catch(_){w.textContent='تعذّر الاتصال بالسيرفر.'}}
-$('go').onclick=()=>ask(q.value);
-q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(q.value)}};
+
+const GN={quiz:'تحدّي الأسئلة',tf:'صح أم غلط',riddle:'ألغاز وفوازير',math:'سرعة الحساب',cards:'بطاقات المراجعة',term:'اعرف المصطلح',hang:'المشنقة',q20:'٢٠ سؤال',story:'لغز المحقق',chain:'سلسلة الكلمات'};let game=null,gh=[];
+const GS={quiz:'ابدأ اللعبة واسألني أي موضوع أحب.',cards:'ابدأ واطلب مني ألصق المادة.',story:'ابدأ القصة.'};
+document.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{$('gdlg').close();game=b.dataset.g;gh=[];$('gname').textContent='🎮 '+GN[game];$('gbar').style.display='flex';$('chips')&&$('chips').remove();gask(GS[game]||'ابدأ اللعبة.',true)});
+$('gexit').onclick=()=>{game=null;gh=[];$('gbar').style.display='none';add('خرجنا من اللعبة. تقدر ترجع تسأل عادي.','b')};
+async function gask(text,hidden){text=text.trim();if(!text)return;if(!hidden)add(text,'u');q.value='';const w=add('...','b');gh.push({r:'u',t:text});
+ try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({game,msgs:gh})});
+  if(s===401){w.textContent='انتهت الجلسة، سجّل دخول تاني.';return showAuth()}
+  if(j.wall){w.parentElement.remove();wall();return}
+  if(j.answer){gh.push({r:'m',t:j.answer});cnt(j)}else gh.pop();
+  w.textContent=j.answer||j.error||'حصل خطأ'}
+ catch(_){gh.pop();w.textContent='تعذّر الاتصال بالسيرفر.'}}
+const sub=()=>game?gask(q.value):ask(q.value);
+$('go').onclick=sub;
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sub()}};
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.dataset.q,c.dataset.m));
 function showAuth(){$('auth').classList.add('show')}
 $('alnk').onclick=()=>{signup=!signup;$('atitle').textContent=signup?'إنشاء حساب':'تسجيل الدخول';$('abtn').textContent=signup?'سجّل':'دخول';$('alnk').textContent=signup?'عندي حساب':'ماعندكش حساب؟ سجّل';$('err').textContent=''};
