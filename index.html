@@ -365,19 +365,27 @@ function vStart(){if(!vmode)return;const SR=window.SpeechRecognition||window.web
  vrec.onerror=ev=>{if(!vmode)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){vOn(false);alert('لازم تسمح بالميكروفون عشان المحادثة الصوتية');return}if(ev.error!=='aborted')setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},900)};
  vrec.onend=()=>{if(vmode&&vphase==='listen')setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},350)};
  try{vrec.start()}catch(_){setTimeout(()=>{if(vmode)vStart()},900)}}
-function vTalk(t){if(!vmode)return;const ss=window.speechSynthesis;if(!ss)return vOn(false);
- let x=String(t||'').replace(/\[🎨 صورة مولّدة\]/g,'').replace(/```[\s\S]*?```/g,' ').replace(/[#*_`|>\[\](){}~]/g,' ').replace(/https?:\S+/g,' ').replace(/\s+/g,' ').trim().slice(0,900);
+let vaud=null;
+function vAudio(){if(!vaud){vaud=new Audio();vaud.preload='auto'}return vaud}
+function vTalk(t){if(!vmode)return;const x=(t||'').replace(/\s+/g,' ').trim().slice(0,600);
  if(!x){vStart();return}
- vSet('speak');const u=new SpeechSynthesisUtterance(x);u.lang='ar-EG';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
+ vSet('speak');
+ const a=vAudio();let fell=false;
+ a.onended=()=>{if(vmode)vStart()};
+ a.onerror=()=>{if(!fell){fell=true;vTalkLocal(x)}};
+ a.src='/api/tts?t='+encodeURIComponent(x);
+ const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(!fell){fell=true;vTalkLocal(x)}})}
+function vTalkLocal(x){const ss=window.speechSynthesis;if(!ss){if(vmode)vStart();return}
+ const u=new SpeechSynthesisUtterance(x);u.lang='ar-EG';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
  u.onend=u.onerror=()=>{if(vmode)vStart()};ss.speak(u)}
 function vOn(on){vmode=on;$('vbar').style.display=on?'flex':'none';$('vmic').classList.toggle('mic-on',!!on);
  if(on){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!('speechSynthesis' in window)||!SR){vmode=false;$('vbar').style.display='none';$('vmic').classList.remove('mic-on');alert('المتصفح ده مش بيدعم المحادثة الصوتية كاملة. جرّب Chrome على الموبايل أو الكمبيوتر');return}
-  vStart()}
- else{vphase=null;try{vrec&&vrec.abort()}catch(_){}vrec=null;if('speechSynthesis' in window)speechSynthesis.cancel()}}
+  if(!SR){vmode=false;$('vbar').style.display='none';$('vmic').classList.remove('mic-on');alert('المتصفح ده مش بيدعم التعرّف على الكلام، فالمحادثة الصوتية مش هتشتغل عليه. جرّب Chrome على الموبايل أو الكمبيوتر');return}
+  vTalk('أهلا بيك في المحادثة الصوتية. اتكلم وأنا هسمعك وأرد عليك بصوتي.')}
+ else{vphase=null;try{vrec&&vrec.abort()}catch(_){}vrec=null;if(vaud){try{vaud.pause();vaud.removeAttribute('src')}catch(_){}}if('speechSynthesis' in window)speechSynthesis.cancel()}}
 $('vmic').onclick=()=>vOn(!vmode);
 $('vexit').onclick=ev=>{ev.stopPropagation();vOn(false)};
-$('vbar').onclick=()=>{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()};
+$('vbar').onclick=()=>{if(vaud&&!vaud.paused)vaud.pause();if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel()};
 // ---- memory
 async function loadMemo(){const r=await sbr('user_memory?select=facts');memo=(r&&r[0]&&r[0].facts)||''}
 $('sb').onclick=async()=>{side(false);await loadMemo();$('memt').value=memo;$('memd').showModal()};
