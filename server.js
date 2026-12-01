@@ -40,6 +40,14 @@ async function gemini(sys,contents,gc){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{})})});
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
  return null}
+async function pollinImg(prompt){
+ try{const u='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
+  const r=await fetch(u,{signal:AbortSignal.timeout(70000)});
+  if(!r.ok)return {diag:'pollinations '+r.status};
+  const ct=(r.headers.get('content-type')||'image/jpeg').split(';')[0];
+  const buf=Buffer.from(await r.arrayBuffer());
+  if(!buf.length||buf.length>4.2e6)return {diag:'bad image size '+buf.length};
+  return {img:'data:'+ct+';base64,'+buf.toString('base64')}}catch(e){return {diag:'pollinations '+(e.name||'err')}}}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
  try{
@@ -52,13 +60,21 @@ module.exports=async(req,res)=>{
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    const {q,mode,game,msgs,file,memory,exam}=await body(req);
+    const {q,mode,game,msgs,file,memory,exam,img}=await body(req);
     if(exam){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
-     const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
+     const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
+    if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
+     const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
+     if(!pr)return send(res,400,{error:'اكتب وصف الصورة الأول'});
+     const out=await pollinImg(pr);
+     if(!out.img)return send(res,502,{error:'خدمة الصور مشغولة دلوقتي، حاول تاني بعد شوية',diag:out.diag||''});
+     const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
+     return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
     ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
