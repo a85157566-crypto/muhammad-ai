@@ -99,6 +99,16 @@ module.exports=async(req,res)=>{
       if(txt.length<50){for(const lg of ['ar','en']){
        const cj=await fetch('https://www.youtube.com/api/timedtext?v='+m[1]+'&lang='+lg+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json()).catch(()=>null);
        if(cj&&cj.events){txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim();if(txt.length>=50)break}}}
+      if(txt.length<50){for(const inst of ['https://pipedapi.kavin.rocks','https://pipedapi.reallyaweso.me','https://inv.nadeko.net']){try{
+       if(inst.includes('piped')){const st=await fetch(inst+'/streams/'+m[1]).then(r=>r.json());
+        const subs=st.subtitles||[];const t0=subs.find(x=>/^ar/.test(x.code||''))||subs[0];
+        if(t0&&t0.url){const cj=await fetch(t0.url).then(r=>r.json());
+         const ev=cj.events||[];txt=ev.map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim()}}
+       else{const caps=await fetch(inst+'/api/v1/captions/'+m[1]).then(r=>r.json());
+        const list=caps.captions||[];const t0=list.find(x=>/^ar/.test(x.language_code||''))||list[0];
+        if(t0){const x=await fetch(inst+'/api/v1/captions/'+m[1]+'?label='+encodeURIComponent(t0.label)+'&tlang=').then(r=>r.text());
+         txt=x.replace(/<[^>]+>/g,' ').replace(/&#39;|&quot;|&amp;/g,' ').replace(/\s+/g,' ').trim().slice(0,12000)}}
+       if(txt.length>=50)break}catch(_){}}}
       if(txt.length<50)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها'});
       txt=txt.slice(0,12000);
       q='لخّص أهم نقاط الفيديو ده بالعربية في نقاط مرتبة: عنوان الفيديو لو معروف، أهم ٥-٨ أفكار بالترتيب، وفي الآخر سطر "الخلاصة في سطر". لو الطالب عنده طلب معين نفّذه. الترجمة النصية للفيديو:\n'+txt+'\n\nطلب الطالب: '+src.slice(0,300);msgs=null;
