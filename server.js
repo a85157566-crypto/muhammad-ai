@@ -87,32 +87,6 @@ module.exports=async(req,res)=>{
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,3):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز التحدي، حاول تاني'});
      const cd=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npd=await cd.json();return send(res,200,{exam:qs,daily:true,...me(u,npd&&npd.id?npd:p)})}
-    if(mode==='yt'){const src=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):''));const m=src.match(/(?:youtube\.com\/(?:watch\?[^\s]*v=|shorts\/)|youtu\.be\/)([\w-]{6,20})/);
-     if(!m)return send(res,400,{error:'ابعت لينك فيديو يوتيوب صحيح'});
-     try{const w=await fetch('https://www.youtube.com/watch?v='+m[1],{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'ar,en;q=0.9'}});
-      const h=await w.text();const cm2=h.match(/"captionTracks":(\[.*?\])/);
-      let txt='';
-      if(cm2){const tr=JSON.parse(cm2[1].replace(/\\u0026/g,'&'));
-       const t0=tr.find(x=>/^ar/.test(x.languageCode))||tr[0];
-       const cj=await fetch(t0.baseUrl+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json());
-       txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim()}
-      if(txt.length<50){for(const lg of ['ar','en']){
-       const cj=await fetch('https://www.youtube.com/api/timedtext?v='+m[1]+'&lang='+lg+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json()).catch(()=>null);
-       if(cj&&cj.events){txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim();if(txt.length>=50)break}}}
-      if(txt.length<50){for(const inst of ['https://pipedapi.kavin.rocks','https://pipedapi.reallyaweso.me','https://inv.nadeko.net']){try{
-       if(inst.includes('piped')){const st=await fetch(inst+'/streams/'+m[1]).then(r=>r.json());
-        const subs=st.subtitles||[];const t0=subs.find(x=>/^ar/.test(x.code||''))||subs[0];
-        if(t0&&t0.url){const cj=await fetch(t0.url).then(r=>r.json());
-         const ev=cj.events||[];txt=ev.map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim()}}
-       else{const caps=await fetch(inst+'/api/v1/captions/'+m[1]).then(r=>r.json());
-        const list=caps.captions||[];const t0=list.find(x=>/^ar/.test(x.language_code||''))||list[0];
-        if(t0){const x=await fetch(inst+'/api/v1/captions/'+m[1]+'?label='+encodeURIComponent(t0.label)+'&tlang=').then(r=>r.text());
-         txt=x.replace(/<[^>]+>/g,' ').replace(/&#39;|&quot;|&amp;/g,' ').replace(/\s+/g,' ').trim().slice(0,12000)}}
-       if(txt.length>=50)break}catch(_){}}}
-      if(txt.length<50)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها'});
-      txt=txt.slice(0,12000);
-      q='لخّص أهم نقاط الفيديو ده بالعربية في نقاط مرتبة: عنوان الفيديو لو معروف، أهم ٥-٨ أفكار بالترتيب، وفي الآخر سطر "الخلاصة في سطر". لو الطالب عنده طلب معين نفّذه. الترجمة النصية للفيديو:\n'+txt+'\n\nطلب الطالب: '+src.slice(0,300);msgs=null;
-     }catch(e){return send(res,502,{error:'مقدرتش أوصل للفيديو، حاول تاني'})}}
     if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
      const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
