@@ -18,14 +18,15 @@ story:'أنت راوي لعبة "لغز المحقق". اكتب مشهد جري�
 chain:'أنت لاعب "سلسلة الكلمات" بالعربية: كل كلمة لازم تبدأ بآخر حرف من الكلمة السابقة، وممنوع التكرار. الطالب يبدأ، ثم ترد بكلمة واحدة، ويفضّل كلمات من مجال دراسته. لو أخطأ نبّهه بلطف واحسب النقاط. وسّع معناها بجملة قصيرة في كل مرة.'};
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
 const send=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
-const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>30000)throw new Error('big')}return b?JSON.parse(b):{}};
+const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
 async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t}});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
 const isAdmin=u=>!!E.ADMIN_EMAIL&&(u.email||'').toLowerCase()===E.ADMIN_EMAIL.toLowerCase();
-async function gemini(q,mode,gm){
+const SYS='أنت "محمد"، مساعد ذكي للمذاكرة لطالب جامعي مصري. رد بالعربية المصرية المبسطة (أو بلغة السؤال لو مختلفة)، ورتّب الإجابة بتنسيق Markdown: عناوين قصيرة ونقاط وجداول وأكواد داخل ``` عند الحاجة. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب. كن دقيق ومختصر، ولو مش متأكد قل ذلك.';
+async function gemini(sys,contents){
  for(const M of MODELS){
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(18000),body:JSON.stringify(gm?{systemInstruction:{parts:[{text:G[gm.game]+RULE}]},contents:gm.msgs}:{contents:[{parts:[{text:(P[mode]||P.explain)+String(q).slice(0,6000)}]}]})});
-   const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.[0]?.text;if(a)return a}catch(_){}}
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents})});
+   const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
  return null}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
@@ -39,9 +40,14 @@ module.exports=async(req,res)=>{
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    const {q,mode,game,msgs}=await body(req);let gm=null;if(game){if(!G[game]||!Array.isArray(msgs)||!msgs.length)return send(res,400,{error:'لعبة غير معروفة'});gm={game,msgs:msgs.slice(-14).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t).slice(0,2500)}]}))};if(gm.msgs[0].role!=='user')gm.msgs.shift()}else if(!q)return send(res,400,{error:'اكتب سؤال'});
+    const {q,mode,game,msgs,file}=await body(req);let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
+    if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
+    ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
+    const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
+    if(!game&&mode&&P[mode])lu.parts[0].text=P[mode]+lu.parts[0].text;
+    if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
-    const a=await gemini(q,mode,gm);if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    const a=await gemini(game?G[game]+RULE:SYS,ms);if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
