@@ -48,6 +48,11 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 .gc small{display:block;color:var(--mut);font-size:12px}.gc:hover{border-color:var(--mut)}
 #gbar{display:none;justify-content:space-between;align-items:center;padding:6px 18px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
 #gbar button{background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:2px 12px;font-size:13px}
+#ibar{display:none;justify-content:space-between;align-items:center;gap:10px;padding:6px 18px;font-size:13.5px;color:var(--mut);border-bottom:1px solid var(--line)}
+#ibar button{background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:2px 12px;font-size:13px;flex:none}
+img.gen{max-width:100%;border-radius:14px;margin:8px 0 4px;display:block}
+a.dl{display:inline-block;margin-bottom:6px;color:var(--mut);font-size:13.5px}
+#imode.on{border-color:#8a8a92;color:#fff}
 
 .md p{margin:0 0 .6em}.md p:last-child{margin:0}.md h1,.md h2,.md h3{margin:.6em 0 .3em;font-size:1.05em;font-weight:600}
 .md ul,.md ol{margin:.3em 0 .6em;padding:0 1.3em}.md code{background:#18181a;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:.9em;direction:ltr;unicode-bidi:isolate}
@@ -104,10 +109,11 @@ html,body{height:100dvh}.app{height:100dvh}
   <button class="subbtn" style="left:auto;right:16px;display:none" id="out">خروج</button><button class="subbtn" onclick="document.getElementById('dlg').showModal()">اشترك</button><button class="subbtn" style="left:auto;right:16px;top:56px" onclick="document.getElementById('gdlg').showModal()">🎮 ألعاب</button><button class="subbtn" style="top:56px;left:16px" id="menu">☰ محادثاتي</button>
  </header>
  <div id="gbar"><span id="gname"></span><button id="gexit">خروج من اللعبة</button></div>
+ <div id="ibar"><span>🎨 وضع الصور: اكتب وصف الصورة اللي عايزها، أو ارفع صورة واطلب تعديلها. كل صورة بتتحسب سؤال من رصيدك.</span><button id="iexit">خروج</button></div>
  <div id="scroll"><div id="list"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar"><div class="inp">
-  <button class="ic" title="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+  <button class="ic" title="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة في مذاكرتك..."></textarea>
   <button class="send" id="go" title="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
@@ -148,7 +154,7 @@ function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)``
   else if(!ln.trim()){i++}
   else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
-let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null;
+let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
  if(r.status===401&&retry){const s=JSON.parse(localStorage.getItem('sess')||'null');if(s&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);return sbr(path,o,false)}}}
  return r.ok&&r.status!==204?r.json():null}
@@ -166,17 +172,18 @@ async function ensureConv(title){if(cur)return cur;const r=await sbr('conversati
 async function saveMsg(role,content){if(!cur)return null;const r=await sbr('messages',{method:'POST',body:JSON.stringify({conv_id:cur,role,content:content.slice(0,30000)})});sbr('conversations?id=eq.'+cur,{method:'PATCH',body:JSON.stringify({updated_at:new Date().toISOString()})});return r&&r[0]?r[0].id:null}
 async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);const w=bubble('m','');w.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
- try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(file)body.file=file;
+ try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(imgMode)body.img=true;if(file)body.file=file;
   const r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});const j=await r.json();
   if(r.status===401){w.parentElement.remove();showAuth();return}
   if(j.wall){w.parentElement.remove();wall();return}
-  if(!j.answer){w.textContent=j.error||'حصل خطأ';msgs.pop();return}
-  w.innerHTML=md(j.answer);w.dataset.raw=j.answer;acts(w,j.answer);msgs.push({r:'m',t:j.answer});cnt(j);sc.scrollTop=1e9;
-  const id=await saveMsg('model',j.answer);w.querySelector('.acts').dataset.id=id||''}
+  if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();return}
+  const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
+  w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');w.dataset.raw=j.answer||'';acts(w,j.answer||'');msgs.push({r:'m',t:store});cnt(j);sc.scrollTop=1e9;
+  const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
  catch(e){w.textContent=e.name==='AbortError'?'تم إيقاف الرد.':'تعذّر الاتصال بالسيرفر.';if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop()}
  finally{busy=null;setBusy(false)}}
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
- const file=pend;if(!text&&!file)return;if(!text)text='حلّل الملف المرفق ولخّصه.';
+ const file=pend;if(!text&&!file)return;if(!text)text=imgMode?'حسّن الصورة دي وخليها أوضح':'حلّل الملف المرفق ولخّصه.';
  const shown=(file?'📎 '+file.name+'\n':'')+text;
  pend=null;$('att').style.display='none';q.value='';
  await ensureConv(game?'🎮 '+GN[game]:text);
@@ -196,6 +203,7 @@ $('menu').onclick=()=>{loadList();side(true)};$('ov').onclick=()=>side(false);
 function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';
  return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يوم مذاكرة حلو.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ نذاكر إيه النهاردة؟':'مساء الخير'+nn+' 🌙 جاهز نخلّص مذاكرتنا؟'}
 const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبمثال',()=>{q.value='اشرحلي ببساطة وبمثال: ';q.focus()}],
+['🎨','ولّدلي صورة','اشرح فكرة برسم أو عدّل صورة',()=>{setImg(true)}],
 ['📄','لخّصلي محاضرتي','ارفع PDF أو صورة',()=>{q.value='لخّصلي الملف ده في نقاط مرتبة وأهم ما يجي في الامتحان';$('file').click()}],
 ['📝','اختبرني','امتحان بتصحيح وتايمر',()=>exSetup()],
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
@@ -209,7 +217,9 @@ function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob
  $('obgo').onclick=()=>fin(true);$('obx').onclick=()=>fin(false)}
 function resetUI(){home();return;list.innerHTML='<div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو ارفع صورة أو PDF.</div></div>'}
 function setGame(g){game=g;$('gname').textContent=g?'🎮 '+GN[g]:'';$('gbar').style.display=g?'flex':'none'}
-function newConv(){if(busy)busy.abort();cur=null;msgs=[];lastFile=null;setGame(null);resetUI();side(false)}
+function setImg(on){imgMode=!!on;$('ibar').style.display=on?'flex':'none';$('imode').classList.toggle('on',!!on);q.placeholder=on?'اوصف الصورة اللي عايزها، أو ارفع صورة وقولي أعدّل إيه...':'اسأل محمد أي حاجة في مذاكرتك...';if(on)q.focus()}
+$('imode').onclick=()=>setImg(!imgMode);$('iexit').onclick=()=>setImg(false);
+function newConv(){if(busy)busy.abort();cur=null;msgs=[];lastFile=null;setGame(null);setImg(false);resetUI();side(false)}
 $('newc').onclick=newConv;
 async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];resetUI();setGame(x.game&&GN[x.game]?x.game:null);
  const r=await sbr('messages?conv_id=eq.'+x.id+'&select=id,role,content&order=id.asc&limit=400')||[];
@@ -217,7 +227,7 @@ async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];res
  loadList()}
 const GN={quiz:'تحدّي الأسئلة',tf:'صح أم غلط',riddle:'ألغاز وفوازير',math:'سرعة الحساب',cards:'بطاقات المراجعة',term:'اعرف المصطلح',hang:'المشنقة',q20:'٢٠ سؤال',story:'لغز المحقق',chain:'سلسلة الكلمات'};
 const GS={quiz:'ابدأ اللعبة واسألني أي موضوع أحب.',cards:'ابدأ واطلب مني ألصق المادة.',story:'ابدأ القصة.'};
-document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close();if(busy)return;cur=null;msgs=[];resetUI();setGame(b.dataset.g);gask(GS[game]||'ابدأ اللعبة.',true)});
+document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close();if(busy)return;cur=null;msgs=[];setImg(false);resetUI();setGame(b.dataset.g);gask(GS[game]||'ابدأ اللعبة.',true)});
 $('gexit').onclick=()=>{setGame(null);cur=null;msgs=[];add('خرجنا من اللعبة. تقدر ترجع تسأل عادي.','b')};
 $('clip').onclick=()=>$('file').click();
 $('attx').onclick=()=>{pend=null;$('att').style.display='none'};
