@@ -77,6 +77,17 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 .mk{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}.mk small{color:var(--mut);display:block}
 .sidebtn{width:100%;text-align:right;border:0;background:transparent;color:var(--txt);padding:8px 6px;font-size:14.5px;border-radius:10px}.sidebtn:hover{background:#232326}
 .mic-on{color:#d99!important;opacity:1!important}
+
+html,body{height:100dvh}.app{height:100dvh}
+.row{animation:pop .28s ease both}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:var(--mut);animation:dt 1.1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+@keyframes dt{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.starts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.st{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:14px 12px;text-align:right;font-size:15px;line-height:1.5;transition:transform .12s,border-color .12s}
+.st:hover{border-color:var(--mut)}.st:active{transform:scale(.97)}.st small{display:block;color:var(--mut);font-size:12.5px}
+.bar{padding:8px 14px calc(14px + env(safe-area-inset-bottom))}textarea,input,select{font-size:16px}
+.conf{position:fixed;top:-20px;font-size:22px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+#ob{max-width:380px;width:92%;text-align:center}#ob input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 14px;margin:5px 0;font:inherit;direction:rtl}
+@media(max-width:480px){body{font-size:16.5px}.bub{max-width:90%}.row.b .bub{max-width:96%}#scroll{padding:6px 12px}}
 .lnk{background:none;border:0;color:var(--mut);margin-top:12px;font-size:14px}
 </style>
 </head>
@@ -93,22 +104,19 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
   <button class="subbtn" style="left:auto;right:16px;display:none" id="out">خروج</button><button class="subbtn" onclick="document.getElementById('dlg').showModal()">اشترك</button><button class="subbtn" style="left:auto;right:16px;top:56px" onclick="document.getElementById('gdlg').showModal()">🎮 ألعاب</button><button class="subbtn" style="top:56px;left:16px" id="menu">☰ محادثاتي</button>
  </header>
  <div id="gbar"><span id="gname"></span><button id="gexit">خروج من اللعبة</button></div>
- <div id="scroll"><div id="list">
-  <div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو اطلب أسئلة تدريب.</div></div>
-  <div class="chips" id="chips">
-   <button class="chip" data-m="explain" data-q="اشرح لي قاعدة البيانات العلائقية ببساطة">اشرح قاعدة البيانات ببساطة</button>
-   <button class="chip" data-m="summary" data-q="لخّص لي أهم نقاط نظم المعلومات الإدارية">لخّص نظم المعلومات</button>
-   <button class="chip" data-m="quiz" data-q="أسئلة تدريب في مقدمة المحاسبة">أسئلة تدريب</button>
-  </div>
- </div></div>
+ <div id="scroll"><div id="list"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar"><div class="inp">
   <button class="ic" title="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
-  <textarea id="q" rows="1" placeholder="أرسل رسالة إلى محمد..."></textarea>
+  <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة في مذاكرتك..."></textarea>
   <button class="send" id="go" title="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
 </div>
 <dialog id="gdlg" style="max-width:420px;width:92%"><b>اختر لعبة</b><div style="color:var(--mut);font-size:13px">كل رد في اللعبة يُحسب سؤال من أسئلتك</div><div class="games"><button class="gc" data-g="quiz">تحدّي الأسئلة<small>اختيار من متعدد</small></button><button class="gc" data-g="tf">صح أم غلط<small>عبارات سريعة</small></button><button class="gc" data-g="riddle">ألغاز وفوازير<small>ذكاء ومنطق</small></button><button class="gc" data-g="math">سرعة الحساب<small>مستويات تزيد</small></button><button class="gc" data-g="cards">بطاقات المراجعة<small>من ملاحظاتك</small></button><button class="gc" data-g="term">اعرف المصطلح<small>تلميحات متدرجة</small></button><button class="gc" data-g="hang">المشنقة<small>كلمات من مادتك</small></button><button class="gc" data-g="q20">٢٠ سؤال<small>أنا أخمّن فكرتك</small></button><button class="gc" data-g="story">لغز المحقق<small>قصة باختيارات</small></button><button class="gc" data-g="chain">سلسلة الكلمات<small>حرف النهاية</small></button></div><button class="x" onclick="document.getElementById('gdlg').close()">إغلاق</button></dialog>
+<dialog id="ob"><div class="logo" style="margin-bottom:8px">M</div><b style="font-size:19px">أهلاً بيك في Muhammad AI 👋</b>
+<div style="color:var(--mut);font-size:14.5px;margin:8px 0 12px;line-height:1.7">مدرّسك الذكي للمذاكرة: بيشرح، بيلخّص، بيختبرك، وبيلعب معاك كمان.<br>قولي عنك شوية معلومات عشان أظبط الشرح عليك (وتقدر تغيّرها أي وقت من «ذاكرتي»).</div>
+<input id="obn" placeholder="اسمك؟" maxlength="40"><input id="obm" placeholder="بتدرس إيه وفي أنهي سنة؟" maxlength="120">
+<button class="btn" id="obgo">يلا نبدأ 🚀</button><br><button class="x" id="obx">تخطي</button></dialog>
 <dialog id="exd"></dialog>
 <dialog id="memd" style="width:92%;max-width:420px"><b>🧠 ذاكرتي</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب معلومات عنك (تخصصك، سنتك، مواد الامتحانات، طريقة الشرح اللي تفضلها). الذكاء الاصطناعي هيستخدمها في كل محادثة.</div><textarea id="memt" maxlength="1500" placeholder="مثال: أنا طالب سنة تانية نظم معلومات إدارية، امتحان المحاسبة يوم 20، بفضّل الشرح بأمثلة بسيطة."></textarea><button class="btn" id="mems">حفظ</button><br><button class="x" onclick="document.getElementById('memd').close()">إغلاق</button></dialog>
 <dialog id="dlg">
@@ -121,7 +129,7 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 const $=id=>document.getElementById(id),list=$('list'),sc=$('scroll'),q=$('q');let mode='explain',cfg,tok=null,signup=false;
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const sv=s=>{localStorage.setItem('sess',JSON.stringify(s));tok=s.access_token};
-function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):'المتبقي: '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' أسئلة مجانية'}
+function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):(m.limit-m.used<=0?'خلّصت الأسئلة المجانية':'باقي لك '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' سؤال مجاني'+(m.limit-m.used<=2?' ✨':''))}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});return {s:r.status,j:await r.json()}}
 async function sbAuth(path,b){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.anon,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
 
@@ -157,7 +165,7 @@ function setBusy(on){$('go').textContent=on?'■':'➤';$('go').classList.toggle
 async function ensureConv(title){if(cur)return cur;const r=await sbr('conversations',{method:'POST',body:JSON.stringify({title:title.slice(0,40),game:game})});if(r&&r[0]){cur=r[0].id;loadList()}return cur}
 async function saveMsg(role,content){if(!cur)return null;const r=await sbr('messages',{method:'POST',body:JSON.stringify({conv_id:cur,role,content:content.slice(0,30000)})});sbr('conversations?id=eq.'+cur,{method:'PATCH',body:JSON.stringify({updated_at:new Date().toISOString()})});return r&&r[0]?r[0].id:null}
 async function run(file,mode,skipSave){
- const ac=new AbortController();busy=ac;setBusy(true);const w=bubble('m','...');
+ const ac=new AbortController();busy=ac;setBusy(true);const w=bubble('m','');w.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
  try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(file)body.file=file;
   const r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});const j=await r.json();
   if(r.status===401){w.parentElement.remove();showAuth();return}
@@ -184,7 +192,22 @@ async function loadList(){const r=await sbr('conversations?select=id,title,game&
   d.firstChild.onclick=()=>openConv(x);d.lastChild.onclick=async()=>{if(!confirm('تحذف المحادثة؟'))return;await sbr('conversations?id=eq.'+x.id,{method:'DELETE'});if(cur===x.id)newConv();loadList()};c.append(d)})}
 function side(on){$('side').classList.toggle('open',on);$('ov').classList.toggle('show',on)}
 $('menu').onclick=()=>{loadList();side(true)};$('ov').onclick=()=>side(false);
-function resetUI(){list.innerHTML='<div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو ارفع صورة أو PDF.</div></div>'}
+
+function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';
+ return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يوم مذاكرة حلو.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ نذاكر إيه النهاردة؟':'مساء الخير'+nn+' 🌙 جاهز نخلّص مذاكرتنا؟'}
+const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبمثال',()=>{q.value='اشرحلي ببساطة وبمثال: ';q.focus()}],
+['📄','لخّصلي محاضرتي','ارفع PDF أو صورة',()=>{q.value='لخّصلي الملف ده في نقاط مرتبة وأهم ما يجي في الامتحان';$('file').click()}],
+['📝','اختبرني','امتحان بتصحيح وتايمر',()=>exSetup()],
+['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
+['📅','جدول مذاكرة','اعمله على قد وقتك',()=>{q.value='اعملّي جدول مذاكرة لمدة أسبوع لمادة: ';q.focus()}],
+['💡','نصيحة سريعة','تركيز وتنظيم وقت',()=>ask('اديني نصيحة عملية قصيرة تخليني أذاكر بتركيز أكتر النهاردة')]];
+function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"></div>';r.firstChild.textContent=greet()+' أنا محمد، مدرّسك الذكي. اسألني أو اختار من اللي تحت:';list.append(r);
+ const g=document.createElement('div');g.className='starts';g.id='chips';STARTS.forEach(s=>{const b=document.createElement('button');b.className='st';b.innerHTML=s[0]+' <b></b><small></small>';b.querySelector('b').textContent=s[1];b.querySelector('small').textContent=s[2];b.onclick=()=>{g.remove();s[3]()};g.append(b)});list.append(g)}
+function confetti(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','✨','⭐','🎊'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.append(e);setTimeout(()=>e.remove(),3200)}}
+function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob');d.showModal();
+ const fin=save=>{localStorage.setItem('ob_done','1');const n=$('obn').value.trim(),m=$('obm').value.trim();if(save&&(n||m)){if(n)localStorage.setItem('nm',n);const f='اسمي '+(n||'—')+(m?'، بدرس '+m:'')+'.';memo=memo?memo:f;sbr('user_memory?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({facts:memo,updated_at:new Date().toISOString()})})}d.close();if(!msgs.length)home()};
+ $('obgo').onclick=()=>fin(true);$('obx').onclick=()=>fin(false)}
+function resetUI(){home();return;list.innerHTML='<div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو ارفع صورة أو PDF.</div></div>'}
 function setGame(g){game=g;$('gname').textContent=g?'🎮 '+GN[g]:'';$('gbar').style.display=g?'flex':'none'}
 function newConv(){if(busy)busy.abort();cur=null;msgs=[];lastFile=null;setGame(null);resetUI();side(false)}
 $('newc').onclick=newConv;
@@ -239,7 +262,7 @@ function exRender(){const q0=ex.qs[ex.i];const last=ex.i===ex.qs.length-1;
 async function exFinish(){clearInterval(tmr);if(!ex||ex.done)return;ex.done=true;let sc=0;const wrong=[];
  ex.qs.forEach((x,k)=>{if(ex.ans[k]===x.a)sc++;else wrong.push({subject:ex.subject,q:x.q,correct:x.o[x.a],picked:ex.ans[k]!=null?x.o[ex.ans[k]]:'(بدون إجابة)',explain:x.e||''})});
  if(wrong.length)sbr('exam_mistakes',{method:'POST',body:JSON.stringify(wrong)});
- const pct=Math.round(sc*100/ex.qs.length);
+ const pct=Math.round(sc*100/ex.qs.length);if(pct>=85)confetti();
  exd.innerHTML='<div style="text-align:center"><div style="font-size:34px;font-weight:600">'+ar(sc)+' / '+ar(ex.qs.length)+'</div><div style="color:var(--mut)">'+ar(pct)+'٪ '+(pct>=85?'ممتاز 👏':pct>=60?'كويس، كمّل':'محتاج مراجعة')+'</div></div>'+(wrong.length?'<b>أخطاؤك (اتحفظت في "أخطائي")</b>':'<p style="text-align:center">مفيش أخطاء!</p>')+wrong.map(w=>'<div class="mk">'+EH(w.q)+'<small>إجابتك: '+EH(w.picked)+'</small><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>'+EH(w.explain)+'</small></div>').join('')+'<button class="btn" id="exnw">امتحان جديد</button><br><button class="x" id="exx">إغلاق</button>';
  $('exx').onclick=()=>exd.close();$('exnw').onclick=exSetup}
 exd.addEventListener('close',()=>{clearInterval(tmr)});
@@ -251,7 +274,7 @@ $('sm').onclick=mistakes;
 const sub=()=>send(q.value);
 $('go').onclick=sub;
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sub()}};
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.dataset.q,c.dataset.m));
+
 function showAuth(){$('auth').classList.add('show')}
 $('alnk').onclick=()=>{signup=!signup;$('atitle').textContent=signup?'إنشاء حساب':'تسجيل الدخول';$('abtn').textContent=signup?'سجّل':'دخول';$('alnk').textContent=signup?'عندي حساب':'ماعندكش حساب؟ سجّل';$('err').textContent=''};
 $('abtn').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;$('err').textContent='';
@@ -267,7 +290,7 @@ async function boot(){
  let r=await api('/api/me');
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
  if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
- $('auth').classList.remove('show');loadMemo();$('out').style.display='block';cnt(r.j);
+ $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});$('out').style.display='block';cnt(r.j);
  if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:auto;right:80px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
 boot();
 </script>
