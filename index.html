@@ -121,7 +121,7 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 const $=id=>document.getElementById(id),list=$('list'),sc=$('scroll'),q=$('q');let mode='explain',cfg,tok=null,signup=false;
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const sv=s=>{localStorage.setItem('sess',JSON.stringify(s));tok=s.access_token};
-function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓':'المتبقي: '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' أسئلة مجانية'}
+function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):'المتبقي: '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' أسئلة مجانية'}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});return {s:r.status,j:await r.json()}}
 async function sbAuth(path,b){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.anon,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
 
