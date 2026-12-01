@@ -52,11 +52,40 @@ async function pollinImg(prompt){
    return {img:'data:'+ct+';base64,'+buf.toString('base64')}}
   catch(e){diag='pollinations '+(e.name||'err');await new Promise(z=>setTimeout(z,2500))}}
  return {diag:diag||'timeout'}}
+
+function wavWrap(pcm,rate){const h=Buffer.alloc(44),ds=pcm.length;
+ h.write('RIFF',0);h.writeUInt32LE(36+ds,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(rate,24);h.writeUInt32LE(rate*2,28);h.writeUInt16LE(2,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(ds,40);
+ return Buffer.concat([h,pcm])}
+async function geminiTTS(text){
+ const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({contents:[{parts:[{text:'اقرأ النص التالي بصوت طبيعي ودافئ وواضح: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}})});
+ const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
+ if(!d)throw new Error('gemini-tts-'+(j.error?(j.error.code+' '+(j.error.status||'')):'noaudio'));
+ const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
+ return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'gemini'}}
+async function gTTS(text){
+ const parts=[];let cur='';
+ for(const seg of text.split(/(?<=[.!؟?،,؛;:\n])/).filter(x=>x)){if((cur+seg).length>180){if(cur)parts.push(cur);cur=seg}else cur+=seg}
+ if(cur)parts.push(cur);
+ const chunks=[];
+ for(const p of parts.slice(0,4)){
+  const r=await fetch('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(p),{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'},signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw new Error('google-tts-'+r.status);
+  chunks.push(Buffer.from(await r.arrayBuffer()))}
+ if(!chunks.length)throw new Error('google-tts-empty');
+ return {buf:Buffer.concat(chunks),ct:'audio/mpeg',eng:'google'}}
+
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
  try{
   const url=req.url.split('?')[0];
   if(url==='/api/config')return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY});
+  if(url==='/api/tts'){const t=(new URL(req.url,'http://x').searchParams.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
+   if(!t)return send(res,400,{error:'empty'});
+   try{const o=await geminiTTS(t).catch(()=>gTTS(t));
+    res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng});return res.end(o.buf)}
+   catch(e){return send(res,502,{error:'tts-failed'})}}
+
   if(url.startsWith('/api/')){
    const t=(req.headers.authorization||'').replace(/^Bearer /,'');const u=await user(t);
    if(!u)return send(res,401,{error:'سجّل الدخول الأول'});
