@@ -8,11 +8,15 @@
 <meta name="apple-mobile-web-app-title" content="Muhammad AI">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <title>Muhammad AI</title>
 <style>
 :root{--bg:#101012;--bot:#2a2a2d;--usr:#a9b8c8;--card:#1d1d20;--line:#333337;--txt:#e2dfd9;--mut:#8d8b87;--dark:#141416}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
+:focus-visible{outline:2px solid #9fb4c8;outline-offset:2px;border-radius:8px}
+::selection{background:#3a4654;color:#fff}
 button{font-family:inherit;cursor:pointer}
 .app{width:100%;max-width:720px;height:100%;display:flex;flex-direction:column;position:relative}
 header{text-align:center;padding:16px 16px 8px;position:relative}
@@ -48,6 +52,14 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 .auth.show{display:flex}.abox{width:100%;max-width:360px;text-align:center}
 .abox input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:13px 16px;font:inherit;margin:6px 0;direction:ltr;text-align:left}
 .abox .btn{width:100%;cursor:pointer;margin-top:10px;padding:13px}.err{color:#d99;font-size:14px;min-height:22px}
+.brand{font-size:25px;font-weight:800;color:#ecebe7;letter-spacing:.3px}
+.tag{color:var(--mut);font-size:14.5px;line-height:1.9;margin:6px 0 14px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;text-align:right}
+.feats span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.freepill{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 16px;font-size:13.5px;margin-bottom:12px}
+.abox h2{font-size:18px;font-weight:600;margin:4px 0 6px}
+.fine{color:var(--mut);font-size:12.5px;margin-top:14px}
+body.light .brand{color:#2a2a2d}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .gc{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 8px;font-size:15px;line-height:1.5}
 .gc small{display:block;color:var(--mut);font-size:12px}.gc:hover{border-color:var(--mut)}
@@ -136,10 +148,17 @@ body.light .mtree>li>.tn{background:#e7e5e0}
 </style>
 </head>
 <body>
-<div class="auth" id="auth"><div class="abox"><div class="logo" style="margin-bottom:10px">M</div><h1 id="atitle">تسجيل الدخول</h1>
-<div style="color:var(--mut);font-size:14px;margin:6px 0 14px">سجّل حسابك وابدأ ١٠ أسئلة مجانية</div>
-<input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password">
-<div class="err" id="err"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button></div></div>
+<div class="auth" id="auth"><div class="abox">
+<div class="logo" style="margin-bottom:8px">M</div>
+<div class="brand">Muhammad AI</div>
+<p class="tag">مدرّسك الذكي بالعربي: يشرحلك أي درس ببساطة، يلخّص محاضراتك، يختبرك ويصحّحلك، ويعملك خطة مذاكرة على قد وقتك.</p>
+<div class="feats"><span>📚 شرح مبسّط بأمثلة</span><span>📝 امتحانات بتصحيح فوري</span><span>🗺 خرائط ذهنية وخطط مذاكرة</span><span>🎮 ألعاب مراجعة ذكية</span></div>
+<div class="freepill">🎁 ابدأ بـ ١٠ أسئلة مجانية — من غير كارت ولا التزام</div>
+<h2 id="atitle">تسجيل الدخول</h2>
+<input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="البريد الإلكتروني"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password" aria-label="كلمة السر">
+<div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
+<div class="fine">بعد الأسئلة المجانية: اشتراك شهري ١٥٠ جنيه بأسئلة غير محدودة</div>
+</div></div>
 <div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
 <div class="app">
  <header>
@@ -152,9 +171,9 @@ body.light .mtree>li>.tn{background:#e7e5e0}
  <div id="scroll"><div id="list"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar"><div class="inp">
-  <button class="ic" title="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة في مذاكرتك..."></textarea>
-  <button class="send" id="go" title="إرسال">➤</button>
+  <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
 </div>
 <dialog id="gdlg" style="max-width:420px;width:92%"><b>اختر لعبة</b><div style="color:var(--mut);font-size:13px">كل رد في اللعبة يُحسب سؤال من أسئلتك</div><div class="games"><button class="gc" data-g="quiz">تحدّي الأسئلة<small>اختيار من متعدد</small></button><button class="gc" data-g="tf">صح أم غلط<small>عبارات سريعة</small></button><button class="gc" data-g="riddle">ألغاز وفوازير<small>ذكاء ومنطق</small></button><button class="gc" data-g="math">سرعة الحساب<small>مستويات تزيد</small></button><button class="gc" data-g="cards">بطاقات المراجعة<small>من ملاحظاتك</small></button><button class="gc" data-g="term">اعرف المصطلح<small>تلميحات متدرجة</small></button><button class="gc" data-g="hang">المشنقة<small>كلمات من مادتك</small></button><button class="gc" data-g="q20">٢٠ سؤال<small>أنا أخمّن فكرتك</small></button><button class="gc" data-g="story">لغز المحقق<small>قصة باختيارات</small></button><button class="gc" data-g="chain">سلسلة الكلمات<small>حرف النهاية</small></button></div><button class="x" onclick="document.getElementById('gdlg').close()">إغلاق</button></dialog>
