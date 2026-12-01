@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101012">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muhammad AI">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>Muhammad AI</title>
 <style>
 :root{--bg:#101012;--bot:#2a2a2d;--usr:#a9b8c8;--card:#1d1d20;--line:#333337;--txt:#e2dfd9;--mut:#8d8b87;--dark:#141416}
@@ -119,6 +124,7 @@ a.dl{display:inline-block;margin-bottom:6px;color:var(--mut);font-size:13.5px}
 #pmt{font-size:52px;font-weight:700;margin:12px 0 4px;direction:ltr;text-align:center}
 body.light .mtree .tn{background:#fff}
 body.light .mtree>li>.tn{background:#e7e5e0}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.stb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stn{font-size:19px;font-weight:700}.stb small{color:var(--mut);font-size:12.5px}.str2{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-top:6px;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -126,7 +132,7 @@ body.light .mtree>li>.tn{background:#e7e5e0}
 <div style="color:var(--mut);font-size:14px;margin:6px 0 14px">سجّل حسابك وابدأ ١٠ أسئلة مجانية</div>
 <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password">
 <div class="err" id="err"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button></div></div>
-<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
+<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
 <div class="app">
  <header>
   <div class="logo">M</div>
@@ -148,6 +154,8 @@ body.light .mtree>li>.tn{background:#e7e5e0}
 <div style="color:var(--mut);font-size:14.5px;margin:8px 0 12px;line-height:1.7">مدرّسك الذكي للمذاكرة: بيشرح، بيلخّص، بيختبرك، وبيلعب معاك كمان.<br>قولي عنك شوية معلومات عشان أظبط الشرح عليك (وتقدر تغيّرها أي وقت من «ذاكرتي»).</div>
 <input id="obn" placeholder="اسمك؟" maxlength="40"><input id="obm" placeholder="بتدرس إيه وفي أنهي سنة؟" maxlength="120">
 <button class="btn" id="obgo">يلا نبدأ 🚀</button><br><button class="x" id="obx">تخطي</button></dialog>
+<dialog id="std" style="width:92%;max-width:420px;text-align:right"></dialog>
+<dialog id="ntd" style="width:92%;max-width:420px;text-align:right"><b>🔔 تذكيرات المذاكرة</b><div style="color:var(--mut);font-size:13px;margin:4px 0 10px">التذكيرات بتشتغل لما يكون الموقع أو التطبيق مفتوح.</div><button class="btn" id="nton">تفعيل التذكيرات</button><div style="margin:12px 0 4px;font-size:14.5px">ذكّرني أذاكر كل يوم الساعة:</div><input type="time" id="ntime" value="18:00" style="width:140px"><div style="margin:14px 0 4px;font-size:14.5px">مواعيد امتحاناتي (هفتكرك قبلها بيوم ويومها):</div><div id="ntlist"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="nts" placeholder="المادة" style="flex:1" maxlength="40"><input type="date" id="ntdt" style="width:150px"><button class="btn" id="ntadd" style="width:auto;padding:8px 14px">+</button></div><br><button class="x" id="ntx">إغلاق</button></dialog>
 <dialog id="pld" style="width:92%;max-width:420px"><b>📅 جدول مذاكرة ذكي</b><div style="color:var(--mut);font-size:13px;margin:4px 0 8px">اكتب كل مادة وتاريخ امتحانها في سطر. تجهيز الجدول يُحسب سؤال واحد.</div><textarea id="plsub" rows="4" placeholder="محاسبة - 20 ديسمبر&#10;قواعد بيانات - 25 ديسمبر" style="width:100%"></textarea><input id="plhr" placeholder="ساعات المذاكرة المتاحة يوميًا (مثال: 4)" style="width:100%" maxlength="20"><button class="btn" id="plgo">اعمل الجدول</button><br><button class="x" id="plx">إلغاء</button></dialog>
 <dialog id="mpd" style="width:94%;max-width:520px;text-align:right"><b>🗺 خريطة ذهنية</b><div style="color:var(--mut);font-size:13px;margin:4px 0 8px">الصق نص المحاضرة (أو ارفع الملف من زرار المرفقات الأول). تُحسب سؤال واحد.</div><textarea id="mpt" rows="5" placeholder="الصق نص المحاضرة هنا..." style="width:100%"></textarea><button class="btn" id="mpgo">اعمل الخريطة</button><br><button class="x" id="mpx">إغلاق</button><div id="mpv"></div></dialog>
 <dialog id="dld" style="width:92%;max-width:420px"></dialog>
@@ -406,7 +414,7 @@ $('pmf').onclick=()=>{pmStop();pm.m='f';pm.left=1500;pmDraw()};
 $('pmb').onclick=()=>{pmStop();pm.m='b';pm.left=300;pmDraw()};
 $('pmgo').onclick=()=>{if(pm.run){pmStop();pmDraw();return}
  pm.run=true;pmDraw();pm.t=setInterval(()=>{pm.left--;
-  if(pm.left<=0){pmStop();beep();if(pm.m==='f'){pm.n++;pm.m='b';pm.left=300;alert('خلصت جلسة المذاكرة! خد راحة ٥ دقايق 🧘')}else{pm.m='f';pm.left=1500;alert('الراحة خلصت، يلا نرجع نذاكر 💪')}}
+  if(pm.left<=0){pmStop();beep();if(pm.m==='f'){pm.n++;stAdd(25);pm.m='b';pm.left=300;alert('خلصت جلسة المذاكرة! خد راحة ٥ دقايق 🧘')}else{pm.m='f';pm.left=1500;alert('الراحة خلصت، يلا نرجع نذاكر 💪')}}
   pmDraw()},1000)};
 const SRK='srv',SRIV=[0,1,3,7,14,30];
 const srGet=()=>{try{return JSON.parse(localStorage.getItem(SRK))||{}}catch(_){return {}}};
@@ -421,5 +429,52 @@ function srStart(all){const st=srGet();const now=Date.now();
    i++;if(i<tot)step();else{exd.innerHTML='<p style="text-align:center;margin:18px 0">خلصت مراجعة النهاردة 💪<br><small style="color:var(--mut)">اللي لّسه صعب هيرجعلك في موعده لوحده</small></p><button class="x" id="exx">إغلاق</button>';$('exx').onclick=()=>exd.close()}};
   $('srk').onclick=()=>grade(true);$('srm').onclick=()=>grade(false)};
  step()}
+// ---- PWA + photo mode + stats + reminders
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+$('sph').onclick=()=>oneMode('photo','ارفع صورة النوتة من 📎 وابعت، أو اكتب طلبك معاها...');
+function stAdd(m){try{const x=JSON.parse(localStorage.getItem('stt')||'{}');x.mins=(x.mins||0)+m;x.sess=(x.sess||0)+1;localStorage.setItem('stt',JSON.stringify(x))}catch(_){}}
+const stGet=()=>{try{return JSON.parse(localStorage.getItem('stt')||'{}')}catch(_){return {}}};
+$('sst').onclick=async()=>{side(false);const d=$('std');d.innerHTML='<b>📊 إحصائياتي</b><div style="color:var(--mut);margin:10px 0">جاري التحميل...</div>';d.showModal();
+ const me=await fetch('/api/me',{headers:{Authorization:'Bearer '+tok}}).then(r=>r.json()).catch(()=>null);
+ const ms=await sbr('exam_mistakes?select=id,subject')||[];
+ const st=stGet(),dl=dlGet(),sr=srGet();
+ const byS={};ms.forEach(m=>{const k=m.subject||'عام';byS[k]=byS[k]||{tot:0,known:0};byS[k].tot++;const x=sr[m.id];if(x&&x.l>=1)byS[k].known++});
+ const rows=Object.entries(byS).sort((a,b)=>b[1].tot-a[1].tot);
+ const weakest=rows.length?rows[0][0]:null;
+ const rated=rows.filter(r=>r[1].known>0).sort((a,b)=>(b[1].known/b[1].tot)-(a[1].known/a[1].tot));
+ const strongest=rated.length?rated[0][0]:null;
+ const hrs=Math.floor((st.mins||0)/60),mins=(st.mins||0)%60;
+ d.innerHTML='<b>📊 إحصائياتي</b><div class="stg">'
+ +'<div class="stb"><div class="stn">'+ar(me?me.used:'؟')+(me&&!me.subscribed?' / '+ar(me.limit):'')+'</div><small>سؤال استخدمته'+(me&&me.subscribed?' (اشتراك فعّال ✓)':'')+'</small></div>'
+ +'<div class="stb"><div class="stn">'+ar(dl.pts||0)+' ⭐</div><small>نقاط التحدي · ستريك '+ar(dl.streak||0)+' يوم 🔥</small></div>'
+ +'<div class="stb"><div class="stn">'+(hrs?ar(hrs)+' س و ':'')+ar(mins)+' د</div><small>مذاكرة بومودورو · '+ar(st.sess||0)+' جلسة</small></div>'
+ +'<div class="stb"><div class="stn">'+ar(ms.length)+'</div><small>خطأ محفوظ · '+ar(Object.keys(sr).length)+' مراجعة</small></div></div>'
+ +(rows.length?'<div style="margin-top:10px;font-size:14.5px">المواد حسب الأخطاء المحفوظة:</div>'+rows.map(r=>'<div class="str2"><span>'+EH(r[0])+'</span><span style="color:var(--mut)">'+ar(r[1].tot)+' خطأ'+(r[1].known?' · '+ar(r[1].known)+' اتعرفت':'')+'</span></div>').join(''):'<p style="color:var(--mut);font-size:14px">لّسه مفيش أخطاء محفوظة. جرّب وضع الامتحان الأول.</p>')
+ +'<div style="margin-top:10px;font-size:14.5px;line-height:2">'+(weakest?'📌 محتاج تركيز: <b>'+EH(weakest)+'</b><br>':'')+(strongest?'💪 أقوى مادة عندك: <b>'+EH(strongest)+'</b>':'')+'</div>'
+ +'<button class="x" id="stx">إغلاق</button>';
+ $('stx').onclick=()=>d.close()};
+const REMK='rem';
+const remGet=()=>{try{return JSON.parse(localStorage.getItem(REMK))||{}}catch(_){return {}}};
+const remSave=r=>localStorage.setItem(REMK,JSON.stringify(r));
+function remRender(){const r=remGet();const b=$('nton');if(b)b.textContent=r.on?'🔔 التذكيرات شغالة — اضغط للإيقاف':'تفعيل التذكيرات';
+ const l=$('ntlist');if(l)l.innerHTML=(r.exams||[]).map((e,i)=>'<div class="str2"><span>'+EH(e.s)+'</span><span style="color:var(--mut)">'+new Date(e.d+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' <a href="#" data-rmx="'+i+'" style="color:#d99">حذف</a></span></div>').join('')||'<div style="color:var(--mut);font-size:13.5px;margin:6px 0">مفيش امتحانات مضافة.</div>';
+ if(l)l.querySelectorAll('[data-rmx]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const r2=remGet();r2.exams.splice(+a.dataset.rmx,1);remSave(r2);remRender()})}
+$('snt').onclick=()=>{side(false);$('ntd').showModal();$('ntime').value=remGet().daily||'18:00';remRender()};
+$('ntx').onclick=()=>$('ntd').close();
+$('nton').onclick=async()=>{const r=remGet();
+ if(r.on){r.on=false;remSave(r);remRender();return}
+ if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(_){}}
+ r.on=true;remSave(r);remRender()};
+$('ntime').onchange=e=>{const r=remGet();r.daily=e.target.value||'18:00';remSave(r)};
+$('ntadd').onclick=()=>{const s=$('nts').value.trim(),d=$('ntdt').value;if(!s||!d)return alert('اكتب المادة واختار التاريخ');
+ const r=remGet();r.exams=(r.exams||[]).concat([{s:s.slice(0,40),d}]);remSave(r);$('nts').value='';remRender()};
+function remNotify(t,b){if('Notification' in window&&Notification.permission==='granted'){try{new Notification(t,{body:b,icon:'/icon-192.png'});return}catch(_){}}alert(t+'\n'+b)}
+function remTick(){const r=remGet();if(!r.on)return;const now=new Date();const today=now.toDateString();
+ if(r.daily){const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(hm>=r.daily&&r.lastDaily!==today){r.lastDaily=today;remSave(r);remNotify('وقت المذاكرة 📚','يلا نبدأ جلسة مذاكرة! شغّل البومودورو وابدأ')}}
+ (r.exams||[]).forEach(e=>{const dd=new Date(e.d+'T00:00:00');const diff=Math.round((dd-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const k=e.d+':'+today;if(diff===1&&r['le'+e.d]!==today){r['le'+e.d]=today;remSave(r);remNotify('امتحانك بكرة! 🎯',e.s+' بكرة — راجع أخطائك ونام بدري')}
+  if(diff===0&&r['lx'+e.d]!==today){r['lx'+e.d]=today;remSave(r);remNotify('امتحانك النهاردة! 💪',e.s+' النهاردة — بالتوفيق يا بطل')}})}
+setInterval(remTick,60000);setTimeout(remTick,8000);
 </script>
 </body></html>
