@@ -43,7 +43,7 @@ async function gemini(sys,contents,gc){
 async function pollinImg(prompt){
  const u0='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed=';
  const t0=Date.now();let diag='';
- for(let i=0;i<8&&Date.now()-t0<40000;i++){
+ for(let i=0;i<8&&Date.now()-t0<33000;i++){
   try{const r=await fetch(u0+Math.floor(Math.random()*1e6),{signal:AbortSignal.timeout(18000)});
    if(!r.ok){diag='pollinations '+r.status;await new Promise(z=>setTimeout(z,3000));continue}
    const ct=(r.headers.get('content-type')||'image/jpeg').split(';')[0];
@@ -75,7 +75,9 @@ module.exports=async(req,res)=>{
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
      const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
      if(!pr)return send(res,400,{error:'اكتب وصف الصورة الأول'});
-     const out=await pollinImg(pr);
+     const tr=await gemini('Translate the user image description into a short detailed English prompt for an AI image generator. Output only the English prompt, no quotes, at most 60 words.',[{role:'user',parts:[{text:pr}]}],{temperature:0.4,maxOutputTokens:150});
+     const en=(tr||'').replace(/\n+/g,' ').trim().slice(0,600)||pr;
+     const out=await pollinImg(en);
      if(!out.img)return send(res,502,{error:'خدمة الصور مشغولة دلوقتي، حاول تاني بعد شوية',diag:out.diag||''});
      const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
      return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
