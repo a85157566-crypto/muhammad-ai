@@ -51,7 +51,7 @@ dialog .pr{font-size:28px;font-weight:600;margin:6px 0 4px}
 
 .md p{margin:0 0 .6em}.md p:last-child{margin:0}.md h1,.md h2,.md h3{margin:.6em 0 .3em;font-size:1.05em;font-weight:600}
 .md ul,.md ol{margin:.3em 0 .6em;padding:0 1.3em}.md code{background:#18181a;border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:.9em;direction:ltr;unicode-bidi:isolate}
-.md table{border-collapse:collapse;margin:.5em 0;font-size:.92em;display:block;overflow:auto}.md td,.md th{border:1px solid var(--line);padding:4px 10px}
+.md hr{border:0;border-top:1px solid var(--line);margin:.8em 0}.md table{border-collapse:collapse;margin:.5em 0;font-size:.92em;display:block;overflow:auto}.md td,.md th{border:1px solid var(--line);padding:4px 10px}
 .code{direction:ltr;text-align:left;background:#0c0c0e;border:1px solid var(--line);border-radius:12px;margin:.6em 0;overflow:hidden}
 .code .ch{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:4px 12px;background:#18181a}
 .code .ch button,.acts button{background:none;border:0;color:var(--mut);font-size:12.5px;padding:0 4px}
@@ -120,12 +120,13 @@ function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)``
  while(i<L.length){const ln=L[i];let m;
   if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><button data-copy="code">نسخ</button></div><pre>'+c+'</pre></div>';i++}
   else if(m=ln.match(/^#{1,4}\s+(.*)/)){o+='<h3>'+inl(m[1])+'</h3>';i++}
+  else if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)){o+='<hr>';i++}
   else if(/^\s*[-*•]\s+/.test(ln)){o+='<ul>';while(i<L.length&&/^\s*[-*•]\s+/.test(L[i])){o+='<li>'+inl(L[i].replace(/^\s*[-*•]\s+/,''))+'</li>';i++}o+='</ul>'}
   else if(/^\s*\d+[.)]\s+/.test(ln)){o+='<ol>';while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i])){o+='<li>'+inl(L[i].replace(/^\s*\d+[.)]\s+/,''))+'</li>';i++}o+='</ol>'}
   else if(/^\s*\|.*\|\s*$/.test(ln)){const rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){if(!/^\s*\|[\s:|-]+\|\s*$/.test(L[i]))rows.push(L[i].trim().replace(/^\||\|$/g,'').split('|'));i++}
    o+='<table>'+rows.map((r,k)=>'<tr>'+r.map(c=>'<'+(k?'td':'th')+'>'+inl(c.trim())+'</'+(k?'td':'th')+'>').join('')+'</tr>').join('')+'</table>'}
   else if(!ln.trim()){i++}
-  else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
+  else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
 let cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
