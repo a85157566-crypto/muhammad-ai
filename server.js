@@ -38,9 +38,10 @@ const SYS=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطال�
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
 async function gemini(sys,contents,gc,tools,out,models){
+ const at=out?(out.attempts=[]):null;const tg=tools&&tools.length?'+tools':'';
  for(const M of (models||MODELS)){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
-   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){}}
+   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
  return null}
 async function pollinImg(prompt){
  const u0='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed=';
@@ -144,7 +145,7 @@ module.exports=async(req,res)=>{
     const mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     const lastTxt=String(lu.parts[0].text||'');
     const plain=!game&&mode!=='voice';
-    const isMath=plain&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%]|احسب|مسألة|معادلة|نسبة مئوية|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
+    const isMath=plain&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%٪]|[+\-×x*\/÷=^√%٪]\s*[\d٠-٩]|احسب|مسألة|معادلة|نسبة|خصم|فاض|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});if(isRecent)tools.push({googleSearch:{}});
@@ -153,7 +154,7 @@ module.exports=async(req,res)=>{
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000},null,out,chain);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
