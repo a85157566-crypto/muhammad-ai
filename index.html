@@ -140,7 +140,7 @@ body.light .mtree>li>.tn{background:#e7e5e0}
 <div style="color:var(--mut);font-size:14px;margin:6px 0 14px">سجّل حسابك وابدأ ١٠ أسئلة مجانية</div>
 <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password">
 <div class="err" id="err"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button></div></div>
-<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="syt">📺 لخّص يوتيوب</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
+<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
 <div class="app">
  <header>
   <div class="logo">M</div>
@@ -487,7 +487,6 @@ function remTick(){const r=remGet();if(!r.on)return;const now=new Date();const t
   if(diff===0&&r['lx'+e.d]!==today){r['lx'+e.d]=today;remSave(r);remNotify('امتحانك النهاردة! 💪',e.s+' النهاردة — بالتوفيق يا بطل')}})}
 setInterval(remTick,60000);setTimeout(remTick,8000);
 // ---- CV + youtube + writer
-$('syt').onclick=()=>oneMode('yt','الصق لينك فيديو اليوتيوب هنا...');
 $('swr').onclick=()=>oneMode('write','اوصف الموقف أو الرسالة اللي محتاجها...');
 $('scv').onclick=()=>{side(false);$('cvv').innerHTML='';$('cvd').showModal()};
 $('cvx2').onclick=()=>$('cvd').close();
