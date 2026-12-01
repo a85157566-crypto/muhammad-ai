@@ -48,10 +48,10 @@ async function geminiImg(prompt,file){
   try{const parts=[];if(prompt)parts.push({text:prompt});if(file)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(60000),body:JSON.stringify({systemInstruction:{parts:[{text:IMG_SYS}]},contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
    const j=await r.json().catch(()=>null);
-   if(!r.ok){diag=M+': '+r.status+' '+((j&&j.error&&j.error.message)||'').slice(0,200);continue}
+   if(!r.ok){diag+=(diag?' | ':'')+M+': '+r.status+' '+((j&&j.error&&j.error.message)||'').slice(0,160);continue}
    const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];const im=ps.find(x=>x.inlineData&&x.inlineData.data);
    if(im)return {text:ps.map(x=>x.text||'').join(' ').trim(),img:'data:'+(im.inlineData.mimeType||'image/png')+';base64,'+im.inlineData.data};
-   diag=M+': no image part in response'}catch(e){diag=M+': '+(e.name||'fetch error')}}
+   diag+=(diag?' | ':'')+M+': no image part'}catch(e){diag+=(diag?' | ':'')+M+': '+(e.name||'fetch error')}}
  return {diag}}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
@@ -64,6 +64,11 @@ module.exports=async(req,res)=>{
    const g=await sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'});const p=await g.json();
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/me')return send(res,200,me(u,p));
+   if(url==='/api/imgprobe'){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000)});
+    const j=await r.json().catch(()=>null);
+    const list=(j&&j.models||[]).filter(m=>/image|imagen/i.test(m.name||'')).map(m=>({name:(m.name||'').replace('models/',''),methods:m.supportedGenerationMethods||[]}));
+    return send(res,200,{status:r.status,models:list,err:(j&&j.error&&j.error.message)||null})}
    if(url==='/api/chat'&&req.method==='POST'){
     const {q,mode,game,msgs,file,memory,exam,img}=await body(req);
     if(exam){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
