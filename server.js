@@ -91,7 +91,7 @@ module.exports=async(req,res)=>{
      if(!m)return send(res,400,{error:'ابعت لينك فيديو يوتيوب صحيح'});
      try{const w=await fetch('https://www.youtube.com/watch?v='+m[1],{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'ar,en;q=0.9'}});
       const h=await w.text();const cm2=h.match(/"captionTracks":(\[.*?\])/);
-      if(!cm2)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها'});
+      if(!cm2)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها',diag:'st'+w.status+' len'+h.length+(h.includes('consent')?' consent':'')+(h.includes('captionTracks')?' tracks':'')});
       const tr=JSON.parse(cm2[1].replace(/\\u0026/g,'&'));
       const t0=tr.find(x=>/^ar/.test(x.languageCode))||tr[0];
       const cj=await fetch(t0.baseUrl+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json());
