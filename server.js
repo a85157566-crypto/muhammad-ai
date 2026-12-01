@@ -4,6 +4,8 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
+const IMG_MODELS=(E.GEMINI_IMAGE_MODELS||'gemini-2.5-flash-image,gemini-2.5-flash-image-preview,gemini-2.0-flash-preview-image-generation').split(',');
+const IMG_SYS='أنت "محمد"، مساعد بتولّد صور توضيحية وتعليمية لطالب جامعي مصري حسب طلبه بالظبط، ولو معاه صورة مرفوعة بتعدّلها زي ما هو طالب. رد مع الصورة بسطر أو اتنين بالعامية المصرية الودودة توضح اللي اتعمل.';
 const P={explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: '};
 const G={
 quiz:'أنت مقدّم لعبة "تحدّي الأسئلة" لطالب جامعي. اسأل سؤال اختيار من متعدد واحد في المرة (أ، ب، ج، د) في الموضوع اللي يختاره الطالب، ثم انتظر إجابته. بعد كل إجابة قل صح أو غلط مع شرح قصير، واحسب النقاط (من ٥ أسئلة) واعرض النتيجة، وبعد السؤال الخامس اعرض النتيجة النهائية.',
@@ -40,6 +42,17 @@ async function gemini(sys,contents,gc){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{})})});
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
  return null}
+async function geminiImg(prompt,file){
+ let diag='';
+ for(const M of IMG_MODELS){
+  try{const parts=[];if(prompt)parts.push({text:prompt});if(file)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(60000),body:JSON.stringify({systemInstruction:{parts:[{text:IMG_SYS}]},contents:[{role:'user',parts}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
+   const j=await r.json().catch(()=>null);
+   if(!r.ok){diag=M+': '+r.status+' '+((j&&j.error&&j.error.message)||'').slice(0,200);continue}
+   const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];const im=ps.find(x=>x.inlineData&&x.inlineData.data);
+   if(im)return {text:ps.map(x=>x.text||'').join(' ').trim(),img:'data:'+(im.inlineData.mimeType||'image/png')+';base64,'+im.inlineData.data};
+   diag=M+': no image part in response'}catch(e){diag=M+': '+(e.name||'fetch error')}}
+ return {diag}}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
  try{
@@ -52,13 +65,21 @@ module.exports=async(req,res)=>{
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    const {q,mode,game,msgs,file,memory,exam}=await body(req);
+    const {q,mode,game,msgs,file,memory,exam,img}=await body(req);
     if(exam){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
-     const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
+     const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
+    if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,2000);
+     if(!pr&&!file)return send(res,400,{error:'اكتب وصف الصورة الأول'});
+     if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6))return send(res,400,{error:'الصورة غير مدعومة أو كبيرة'});
+     const out=await geminiImg(pr,file?{mime:file.mime,data:file.data}:null);
+     if(!out.img)return send(res,502,{error:'توليد الصور مش متاح دلوقتي، حاول تاني بعد شوية',diag:out.diag||''});
+     const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
+     return send(res,200,{answer:out.text||'اتفضل الصورة ✅',image:out.img,...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
     ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
