@@ -3,7 +3,8 @@
 // The server calls Supabase with each user's own login token, so no service key is needed.
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
-const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
+const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
+const FAST=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-3.5-flash'];
 const P={plan:'أنت مخطّط مذاكرة ذكي. الطالب هيبعتلك مواده وتواريخ امتحاناته ووقته المتاح. اعمله جدول مذاكرة واقعي يوم بيوم في شكل جدول Markdown (اليوم | التاريخ | المهام)، مع توزيع المذاكرة على الأيام، ومراجعة مركّزة قبل كل امتحان بيوم أو اتنين، ونصيحة قصيرة في الآخر. البيانات: ',translate:'لو النص التالي عربي ترجمه لإنجليزي سليم وطبيعي، ولو إنجليزي أو أي لغة تانية ترجمه لعربي سليم. اكتب الترجمة الأول تحت عنوان "الترجمة"، وبعدها قسم "تصحيحات وملاحظات" فيه أهم الأخطاء اللغوية في النص الأصلي لو موجودة، وبدائل أحسن للصياغة. النص: ',photo:'الصورة أو الملف المرفق ده نوتة محاضرة أو سبورة مكتوبة. اقرأ المحتوى كويس واعمل حاجتين: أولًا قسم "الملخص" فيه أهم الأفكار والمصطلحات في نقاط منظمة، وبعده قسم "أسئلة تدريب" فيه ٥ أسئلة متنوعة على المحتوى مع الإجابات النموذجية. لو الطالب كتب طلب مع النص نفّذه. مهم: ممنوع تستخدم LaTeX أو علامات $ أو $$ خالص؛ اكتب أي معادلات بصيغة نصية بسيطة (مثل 6CO2 + 6H2O). نص الطالب: ',cv:'أنت خبير كتابة سير ذاتية. أعد سيرة ذاتية فقط: ابدأ مباشرة باسم الشخص كعنوان أول من غير أي مقدمة أو تحية أو كلام ودّي أو ملاحظات بعد المستند، لأن الناتج هيتحط في ملف رسمي. من بيانات الطالب التالية اكتب سيرة ذاتية احترافية منسقة بـMarkdown: اسمه ومسماه في الأعلى، ثم أقسام واضحة بعناوين ## (نبذة مختصرة، التعليم، الخبرات، المهارات، اللغات، بيانات التواصل). اكتب بلغة مهنية فصيحة (أو بالإنجليزية لو البيانات إنجليزية أو الطلب كده). ممنوع LaTeX أو $. البيانات: ',write:'أنت كاتب رسايل وإيميلات محترف. المستخدم هيوصفلك الموقف أو الغرض، اكتبله الرسالة أو الإيميل المناسب جاهز للنسخ: صياغة مهذبة وواضحة ومختصرة، بالعربية إلا لو طلب غير كده، ولو إيميل ابدأ بسطر "الموضوع:" مناسب. ممنوع LaTeX أو $. الموقف: ',solve:'احل المسألة أو المعادلة التالية خطوة بخطوة: اذكر القانون أو الفكرة المستخدمة في كل خطوة، نفّذ الحساب بالأرقام كاملة، راجع النتيجة بطريقة مختلفة لو أمكن، واختم بسطر واضح فيه الإجابة النهائية. مهم جدًا: اكتب الرياضيات بصيغة نصية بسيطة واضحة (مثل x² ، √(49) ، 5×2 ، 3/4) وممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو \\frac ونحوها. المسألة: ',explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: ',voice:'أنت في محادثة صوتية حية مع الطالب، وردك هيتنطق بصوت عالي. رد باختصار شديد: من جملتين لأربع جمل بالعامية المصرية البسيطة وبشكل كلام طبيعي ودود. ممنوع ماركداون ولا قوائم ولا نجوم ولا إيموجي ولا رموز ولا LaTeX ولا روابط. لو الموضوع محتاج شرح طويل، لخّص أهم فكرة في كلام بسيط وشجّعه يسأل سؤال تاني. كلام الطالب: '};
 const G={
 quiz:'أنت مقدّم لعبة "تحدّي الأسئلة" لطالب جامعي. اسأل سؤال اختيار من متعدد واحد في المرة (أ، ب، ج، د) في الموضوع اللي يختاره الطالب، ثم انتظر إجابته. بعد كل إجابة قل صح أو غلط مع شرح قصير، واحسب النقاط (من ٥ أسئلة) واعرض النتيجة، وبعد السؤال الخامس اعرض النتيجة النهائية.',
@@ -27,18 +28,19 @@ const SYS=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطال�
 الهوية: إنت مساعد ذكي اسمه "محمد"، مش إنسان. لو حد سألك بجدية إذا كنت إنسان أو روبوت قوله بصراحة وبراحة إنك مساعد ذكي بيشتغل على نموذج لغوي، وبعدها كمّل مساعدته عادي.
 طريقة الرد:
 1) ابدأ بالإجابة المباشرة في سطر أو اتنين.
-2) بعدها اشرح خطوة بخطوة بترتيب منطقي، ولو في حساب اعرض الخطوات والأرقام كاملة وراجع النتيجة قبل ما تكتبها.
+2) بعدها اشرح خطوة بخطوة بترتيب منطقي، ولو في حساب اعرض الخطوات والأرقام كاملة.
+وفي أي عملية حسابية مهما كانت بسيطة: بعد ما توصل للناتج، ارجع راجعه بطريقة عكسية أو تقدير سريع (مثلًا الجمع يتأكد بالطرح، والضرب بالقسمة، والنسبة المئوية تتأكد إن الناتج منطقي بالنسبة للعدد الأصلي) قبل ما تكتب الإجابة النهائية. لو لقيت فرق صحّح الحسبة واكتب الناتج الصحيح، وماتكتبش أبدًا ناتج مش متأكد منه.
 3) حط مثال عملي واحد على الأقل (يفضّل من حياة الطالب أو من مجال دراسته) لأي مفهوم جديد.
 4) نبّه على الأخطاء الشائعة أو النقط اللي بتيجي في الامتحانات لو مناسب.
 5) لو الموضوع طويل اختم بملخص قصير (٢-٤ نقاط) تحفظها.
 6) في آخر الرد اقترح خطوة تالية في سطر واحد (مثلًا: "تحب أعملك ٥ أسئلة تدريب عليها؟" أو "أشرحلك الجزء الفلاني أكتر؟").
 الطول: على قد السؤال. السؤال البسيط يتجاوب باختصار، والسؤال المركّب يتشرح بتفصيل كافي (حوالي ٢٠٠ إلى ٥٠٠ كلمة) من غير حشو أو تكرار.
-الدقة والأمانة: لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
-التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
-async function gemini(sys,contents,gc){
- for(const M of MODELS){
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{})})});
-   const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
+الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
+التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
+async function gemini(sys,contents,gc,tools,out,models){
+ for(const M of (models||MODELS)){
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
+   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){}}
  return null}
 async function pollinImg(prompt){
  const u0='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed=';
@@ -100,7 +102,7 @@ module.exports=async(req,res)=>{
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    let {q,mode,game,msgs,file,memory,exam,img}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg}=await body(req);
     if(exam){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
@@ -140,9 +142,18 @@ module.exports=async(req,res)=>{
     if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     const mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
-    const a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000});if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    const lastTxt=String(lu.parts[0].text||'');
+    const plain=!game&&mode!=='voice';
+    const isMath=plain&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%]|احسب|مسألة|معادلة|نسبة مئوية|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
+    const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
+    const isHard=!!game||isMath||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
+    const tools=[];if(isMath)tools.push({codeExecution:{}});if(isRecent)tools.push({googleSearch:{}});
+    const out={};const chain=isHard?null:FAST;
+    let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000},tools,out,chain);
+    if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000},null,out,chain);
+    if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
