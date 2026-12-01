@@ -28,7 +28,7 @@ async function gemini(sys,contents,gc){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{})})});
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
  return null}
-const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,admin:isAdmin(u)});
+const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
  try{
   const url=req.url.split('?')[0];
@@ -59,9 +59,15 @@ module.exports=async(req,res)=>{
     return send(res,200,{answer:a,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
-    if(url==='/api/admin/users'){const r=await sb('/rest/v1/profiles?select=id,email,used,is_subscribed,created_at&order=created_at.desc&limit=500',t);return send(res,200,await r.json())}
-    if(url==='/api/admin/subscribe'&&req.method==='POST'){const {id,subscribed}=await body(req);
-     await sb('/rest/v1/rpc/set_subscription',t,{method:'POST',body:JSON.stringify({uid:id,sub:!!subscribed})});return send(res,200,{ok:true})}}
+    const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
+    if(url==='/api/admin/users'){const r=await rpc('admin_users');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/stats'){const r=await rpc('admin_stats');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(req.method==='POST'){const b=await body(req);let r;
+     if(url==='/api/admin/sub')r=await rpc('admin_set_sub',{uid:b.id,days:Math.max(0,Math.min(3650,parseInt(b.days)||0))});
+     else if(url==='/api/admin/subscribe')r=await rpc('admin_set_sub',{uid:b.id,days:b.subscribed?30:0});
+     else if(url==='/api/admin/reset')r=await rpc('admin_reset_used',{uid:b.id});
+     else if(url==='/api/admin/delete')r=await rpc('admin_delete_user',{uid:b.id});
+     if(r)return r.ok?send(res,200,{ok:true}):send(res,500,{error:'sql',detail:r.j})}}
    return send(res,404,{error:'not found'})}
   const name=url==='/'?'index.html':url==='/admin'?'admin.html':url.replace(/\.\./g,'');
   const f=path.join(__dirname,name);
