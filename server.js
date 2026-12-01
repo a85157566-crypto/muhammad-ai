@@ -91,12 +91,16 @@ module.exports=async(req,res)=>{
      if(!m)return send(res,400,{error:'ابعت لينك فيديو يوتيوب صحيح'});
      try{const w=await fetch('https://www.youtube.com/watch?v='+m[1],{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'ar,en;q=0.9'}});
       const h=await w.text();const cm2=h.match(/"captionTracks":(\[.*?\])/);
-      if(!cm2)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها',diag:'st'+w.status+' len'+h.length+(h.includes('consent')?' consent':'')+(h.includes('captionTracks')?' tracks':'')});
-      const tr=JSON.parse(cm2[1].replace(/\\u0026/g,'&'));
-      const t0=tr.find(x=>/^ar/.test(x.languageCode))||tr[0];
-      const cj=await fetch(t0.baseUrl+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json());
-      const txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim().slice(0,12000);
-      if(txt.length<50)return send(res,502,{error:'مقدرتش أقرا ترجمة الفيديو ده'});
+      let txt='';
+      if(cm2){const tr=JSON.parse(cm2[1].replace(/\\u0026/g,'&'));
+       const t0=tr.find(x=>/^ar/.test(x.languageCode))||tr[0];
+       const cj=await fetch(t0.baseUrl+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json());
+       txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim()}
+      if(txt.length<50){for(const lg of ['ar','en']){
+       const cj=await fetch('https://www.youtube.com/api/timedtext?v='+m[1]+'&lang='+lg+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json()).catch(()=>null);
+       if(cj&&cj.events){txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim();if(txt.length>=50)break}}}
+      if(txt.length<50)return send(res,502,{error:'الفيديو ده مفيهوش ترجمة نصية أقدر ألخّصها'});
+      txt=txt.slice(0,12000);
       q='لخّص أهم نقاط الفيديو ده بالعربية في نقاط مرتبة: عنوان الفيديو لو معروف، أهم ٥-٨ أفكار بالترتيب، وفي الآخر سطر "الخلاصة في سطر". لو الطالب عنده طلب معين نفّذه. الترجمة النصية للفيديو:\n'+txt+'\n\nطلب الطالب: '+src.slice(0,300);msgs=null;
      }catch(e){return send(res,502,{error:'مقدرتش أوصل للفيديو، حاول تاني'})}}
     if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
