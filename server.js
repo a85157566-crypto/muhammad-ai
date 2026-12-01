@@ -91,6 +91,13 @@ module.exports=async(req,res)=>{
    if(!u)return send(res,401,{error:'سجّل الدخول الأول'});
    const g=await sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'});const p=await g.json();
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
+   if(url==='/api/stt'&&req.method==='POST'){
+    let {audio,mime}=await body(req);
+    if(!audio||typeof audio!=='string'||audio.length>6e6)return send(res,400,{error:'empty'});
+    if(!['audio/webm','audio/mp4','audio/ogg','audio/mpeg','audio/wav','audio/x-m4a'].includes(mime))mime='audio/mp4';
+    const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
+    const clean=(txt||'').trim();
+    return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     let {q,mode,game,msgs,file,memory,exam,img}=await body(req);
