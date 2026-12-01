@@ -1,16 +1,46 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Muhammad AI</title>
-<style>body{margin:0;background:#101012;color:#e2dfd9;font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:20px}.w{max-width:760px;margin:auto}h1{font-weight:600}a{color:#a9b8c8}
-table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:10px;border-bottom:1px solid #333337;text-align:right;font-size:15px}td.e{direction:ltr;text-align:left}
-button{background:#dedbd4;border:0;border-radius:99px;padding:6px 16px;cursor:pointer;font:inherit;font-size:14px}button.off{background:transparent;border:1px solid #555;color:#e2dfd9}</style></head>
-<body><div class="w"><a href="/">← رجوع</a><h1>المشتركين</h1><div id="m" style="color:#8d8b87"></div>
-<table><thead><tr><th>الإيميل</th><th>الأسئلة المستخدمة</th><th>الحالة</th><th></th></tr></thead><tbody id="t"></tbody></table></div>
+<style>:root{--line:#333337;--mut:#8d8b87;--card:#1d1d20}*{box-sizing:border-box}body{margin:0;background:#101012;color:#e2dfd9;font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:20px;font-size:15px}.w{max-width:1000px;margin:auto}h1{font-weight:600;margin:6px 0 14px}h2{font-weight:500;font-size:17px;margin:26px 0 8px;color:#cfcdc8}a{color:#a9b8c8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.c b{display:block;font-size:26px;font-weight:600}.c span{color:var(--mut);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}input,select{background:var(--card);border:1px solid var(--line);color:#e2dfd9;border-radius:12px;padding:9px 12px;font:inherit}input{flex:1;min-width:180px;direction:ltr;text-align:left}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:760px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:13px}td.e{direction:ltr;text-align:left}
+button{background:#dedbd4;color:#141416;border:0;border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:13px;margin:2px}button.o{background:transparent;border:1px solid #555;color:#e2dfd9}button.d{background:transparent;border:1px solid #7a4a4a;color:#d99}
+.tag{padding:2px 10px;border-radius:99px;font-size:12.5px;border:1px solid var(--line)}.tag.s{border-color:#6fa57a;color:#8fbf9a}.tag.x{border-color:#b86a6a;color:#d99}
+.act{list-style:none;padding:0;margin:0}.act li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}.act small{color:var(--mut)}</style></head>
+<body><div class="w"><a href="/">← رجوع للموقع</a><h1>لوحة الأدمن</h1><div id="m" style="color:var(--mut)"></div>
+<div class="cards" id="cards"></div>
+<h2>المستخدمين</h2><div class="bar"><input id="s" placeholder="ابحث بالإيميل..."><select id="f"><option value="all">الكل</option><option value="sub">مشتركين</option><option value="free">مجاني</option><option value="exp7">ينتهي خلال ٧ أيام</option><option value="full">خلّصوا الأسئلة المجانية</option></select><button class="o" id="rf">تحديث</button></div>
+<div class="tw"><table><thead><tr><th>الإيميل</th><th>الحالة</th><th>الأسئلة (الحالية / الإجمالي)</th><th>محادثات / رسائل</th><th>آخر نشاط</th><th>إجراءات</th></tr></thead><tbody id="t"></tbody></table></div>
+<h2>آخر نشاط</h2><ul class="act" id="act"></ul>
+<div style="color:var(--mut);font-size:12.5px;margin-top:10px">لا تظهر هنا محتويات محادثات المستخدمين، فقط أرقام النشاط.</div></div>
 <script>
 const tok=(JSON.parse(localStorage.getItem('sess')||'null')||{}).access_token;
-const H={'Content-Type':'application/json',Authorization:'Bearer '+tok};
-async function load(){const r=await fetch('/api/admin/users',{headers:H});if(!r.ok){document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
- const u=await r.json();document.getElementById('m').textContent='عدد الحسابات: '+u.length;
- document.getElementById('t').innerHTML='';u.forEach(x=>{const tr=document.createElement('tr');
-  tr.innerHTML='<td class="e"></td><td></td><td></td><td></td>';tr.children[0].textContent=x.email;tr.children[1].textContent=x.used;tr.children[2].textContent=x.is_subscribed?'مشترك':'مجاني';
-  const b=document.createElement('button');b.textContent=x.is_subscribed?'إلغاء الاشتراك':'تفعيل الاشتراك';if(x.is_subscribed)b.className='off';
-  b.onclick=async()=>{await fetch('/api/admin/subscribe',{method:'POST',headers:H,body:JSON.stringify({id:x.id,subscribed:!x.is_subscribed})});load()};tr.children[3].append(b);document.getElementById('t').append(tr)})}
+const H={'Content-Type':'application/json',Authorization:'Bearer '+tok};let U=[];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const D=s=>s?new Date(s).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const DD=s=>new Date(s).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
+const ago=s=>{if(!s)return 'لم يستخدم';const m=Math.round((Date.now()-new Date(s))/6e4);return m<1?'الآن':m<60?'من '+ar(m)+' دقيقة':m<1440?'من '+ar(Math.round(m/60))+' ساعة':'من '+ar(Math.round(m/1440))+' يوم'};
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)alert('حصل خطأ');load()}
+async function load(){const [r,r2]=await Promise.all([fetch('/api/admin/users',{headers:H}),fetch('/api/admin/stats',{headers:H})]);
+ if(!r.ok){document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
+ U=await r.json();const s=await r2.json();
+ const cd=[['users','إجمالي الحسابات'],['subscribers','مشتركين حاليًا'],['total_asked','إجمالي الأسئلة'],['active_24h','نشطين آخر ٢٤ ساعة'],['new_7d','جدد آخر ٧ أيام'],['expiring_7d','اشتراكات تنتهي قريبًا']];
+ document.getElementById('cards').innerHTML=cd.map(([k,l])=>'<div class="c"><b>'+ar(s[k]||0)+'</b><span>'+l+'</span></div>').join('')+'<div class="c"><b>'+ar((s.subscribers||0)*150)+'</b><span>دخل شهري تقديري (ج.م)</span></div>';
+ draw();
+ document.getElementById('act').innerHTML=U.filter(x=>x.last_active).slice(0,12).map(x=>'<li><span dir="ltr"></span><small>'+ago(x.last_active)+' · '+ar(x.total_asked)+' سؤال</small></li>').join('')||'<li><small>لا نشاط لسه</small></li>';
+ [...document.querySelectorAll('#act li span')].forEach((e,i)=>e.textContent=U.filter(x=>x.last_active)[i].email)}
+function draw(){const q=document.getElementById('s').value.trim().toLowerCase(),f=document.getElementById('f').value;
+ const L=U.filter(x=>(!q||x.email.toLowerCase().includes(q))&&(f==='all'||(f==='sub'&&x.is_subscribed)||(f==='free'&&!x.is_subscribed)||(f==='exp7'&&x.is_subscribed&&x.sub_until&&new Date(x.sub_until)-Date.now()<6048e5)||(f==='full'&&!x.is_subscribed&&x.used>=10)));
+ const tb=document.getElementById('t');tb.innerHTML='';
+ L.forEach(x=>{const tr=document.createElement('tr');tr.innerHTML='<td class="e"></td><td></td><td></td><td></td><td></td><td></td>';
+  tr.children[0].textContent=x.email;
+  tr.children[1].innerHTML=x.is_subscribed?'<span class="tag s">مشترك</span> <small style="color:var(--mut)">'+(x.sub_until?'حتى '+DD(x.sub_until):'بدون انتهاء')+'</small>':'<span class="tag">مجاني</span>';
+  tr.children[2].textContent=ar(x.used)+' / '+ar(x.total_asked);tr.children[3].textContent=ar(x.convs)+' / '+ar(x.msgs);tr.children[4].textContent=ago(x.last_active);
+  const c=tr.children[5],mk=(t,cl,fn)=>{const b=document.createElement('button');b.textContent=t;if(cl)b.className=cl;b.onclick=fn;c.append(b)};
+  mk(x.is_subscribed?'تمديد ٣٠ يوم':'تفعيل ٣٠ يوم','',()=>post('/api/admin/sub',{id:x.id,days:30}));
+  if(x.is_subscribed)mk('إلغاء الاشتراك','o',()=>confirm('إلغاء اشتراك '+x.email+'؟')&&post('/api/admin/sub',{id:x.id,days:0}));
+  mk('تصفير الأسئلة','o',()=>confirm('تصفير عدّاد '+x.email+'؟')&&post('/api/admin/reset',{id:x.id}));
+  mk('حذف','d',()=>confirm('حذف حساب '+x.email+' نهائيًا مع محادثاته؟')&&post('/api/admin/delete',{id:x.id}));
+  tb.append(tr)});
+ document.getElementById('m').textContent='المعروض: '+ar(L.length)+' من '+ar(U.length)}
+document.getElementById('s').oninput=draw;document.getElementById('f').onchange=draw;document.getElementById('rf').onclick=load;
 load();</script></body></html>
