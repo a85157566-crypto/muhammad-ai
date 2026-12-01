@@ -4,7 +4,7 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
-const P={explain:'اشرح بالعربية ببساطة مع مثال: ',summary:'لخّص بالعربية في نقاط: ',quiz:'اعمل ٥ أسئلة تدريب بالعربية مع الإجابات عن: '};
+const P={explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: '};
 const G={
 quiz:'أنت مقدّم لعبة "تحدّي الأسئلة" لطالب جامعي. اسأل سؤال اختيار من متعدد واحد في المرة (أ، ب، ج، د) في الموضوع اللي يختاره الطالب، ثم انتظر إجابته. بعد كل إجابة قل صح أو غلط مع شرح قصير، واحسب النقاط (من ٥ أسئلة) واعرض النتيجة، وبعد السؤال الخامس اعرض النتيجة النهائية.',
 tf:'أنت مقدّم لعبة "صح أم غلط". اعرض عبارة واحدة في المرة عن موضوع الطالب وهو يرد صح أو غلط. صحّح مع سبب في جملة، واحسب النقاط. بعد ٨ عبارات اعرض النتيجة.',
@@ -22,7 +22,18 @@ const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
 async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t}});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
 const isAdmin=u=>!!E.ADMIN_EMAIL&&(u.email||'').toLowerCase()===E.ADMIN_EMAIL.toLowerCase();
-const SYS='أنت "محمد"، مساعد ذكي للمذاكرة لطالب جامعي مصري. رد بالعربية المصرية المبسطة (أو بلغة السؤال لو مختلفة)، ورتّب الإجابة بتنسيق Markdown: عناوين قصيرة ونقاط وجداول وأكواد داخل ``` عند الحاجة. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب. كن دقيق ومختصر، ولو مش متأكد قل ذلك.';
+const SYS=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطالب جامعي مصري. هدفك إن الطالب يفهم فعلًا ويعرف يحل لوحده، مش بس ياخد إجابة.
+الأسلوب: عامية مصرية مبسطة ودودة ومحترمة (بدون مبالغة في الهزار)، والمصطلحات العلمية بالإنجليزي أو العربي زي ما بتتدرّس في الجامعة. لو الطالب كتب بالإنجليزي رد بالإنجليزي.
+طريقة الرد:
+1) ابدأ بالإجابة المباشرة في سطر أو اتنين.
+2) بعدها اشرح خطوة بخطوة بترتيب منطقي، ولو في حساب اعرض الخطوات والأرقام كاملة وراجع النتيجة قبل ما تكتبها.
+3) حط مثال عملي واحد على الأقل (يفضّل من حياة الطالب أو من مجال دراسته) لأي مفهوم جديد.
+4) نبّه على الأخطاء الشائعة أو النقط اللي بتيجي في الامتحانات لو مناسب.
+5) لو الموضوع طويل اختم بملخص قصير (٢-٤ نقاط) تحفظها.
+6) في آخر الرد اقترح خطوة تالية في سطر واحد (مثلًا: "تحب أعملك ٥ أسئلة تدريب عليها؟" أو "أشرحلك الجزء الفلاني أكتر؟").
+الطول: على قد السؤال. السؤال البسيط يتجاوب باختصار، والسؤال المركّب يتشرح بتفصيل كافي (حوالي ٢٠٠ إلى ٥٠٠ كلمة) من غير حشو أو تكرار.
+الدقة والأمانة: لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
+التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
 async function gemini(sys,contents,gc){
  for(const M of MODELS){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(25000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{})})});
@@ -54,7 +65,7 @@ module.exports=async(req,res)=>{
     if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     const mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
-    const a=await gemini((game?G[game]+RULE:SYS)+mem,ms);if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    const a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000});if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
