@@ -4,7 +4,7 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
-const P={explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: '};
+const P={plan:'أنت مخطّط مذاكرة ذكي. الطالب هيبعتلك مواده وتواريخ امتحاناته ووقته المتاح. اعمله جدول مذاكرة واقعي يوم بيوم في شكل جدول Markdown (اليوم | التاريخ | المهام)، مع توزيع المذاكرة على الأيام، ومراجعة مركّزة قبل كل امتحان بيوم أو اتنين، ونصيحة قصيرة في الآخر. البيانات: ',translate:'لو النص التالي عربي ترجمه لإنجليزي سليم وطبيعي، ولو إنجليزي أو أي لغة تانية ترجمه لعربي سليم. اكتب الترجمة الأول تحت عنوان "الترجمة"، وبعدها قسم "تصحيحات وملاحظات" فيه أهم الأخطاء اللغوية في النص الأصلي لو موجودة، وبدائل أحسن للصياغة. النص: ',solve:'احل المسألة أو المعادلة التالية خطوة بخطوة: اذكر القانون أو الفكرة المستخدمة في كل خطوة، نفّذ الحساب بالأرقام كاملة، راجع النتيجة بطريقة مختلفة لو أمكن، واختم بسطر واضح فيه الإجابة النهائية. المسألة: ',explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: '};
 const G={
 quiz:'أنت مقدّم لعبة "تحدّي الأسئلة" لطالب جامعي. اسأل سؤال اختيار من متعدد واحد في المرة (أ، ب، ج، د) في الموضوع اللي يختاره الطالب، ثم انتظر إجابته. بعد كل إجابة قل صح أو غلط مع شرح قصير، واحسب النقاط (من ٥ أسئلة) واعرض النتيجة، وبعد السؤال الخامس اعرض النتيجة النهائية.',
 tf:'أنت مقدّم لعبة "صح أم غلط". اعرض عبارة واحدة في المرة عن موضوع الطالب وهو يرد صح أو غلط. صحّح مع سبب في جملة، واحسب النقاط. بعد ٨ عبارات اعرض النتيجة.',
@@ -71,6 +71,22 @@ module.exports=async(req,res)=>{
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
      const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
+    if(mode==='map'){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     const pr='حوّل المحتوى التالي لخريطة ذهنية منظمة. أعد JSON فقط بهذا الشكل: {"t":"العنوان الرئيسي","c":[{"t":"فرع رئيسي","c":[{"t":"نقطة فرعية"}]}]} — بحد أقصى ٦ فروع رئيسية و٣ مستويات عمق، وكل عنوان من ٢ إلى ٦ كلمات. المحتوى: '+String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,6000);
+     const parts=[{text:pr}];if(file&&['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)&&typeof file.data==='string'&&file.data.length<=4.3e6)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
+     if(pr.length<25&&!file)return send(res,400,{error:'ابعت نص المحاضرة أو ارفعها الأول'});
+     const txt=await gemini('أنت خبير في تنظيم المعلومات وتلخيص المحاضرات الجامعية في خرائط ذهنية واضحة.',[{role:'user',parts}],{responseMimeType:'application/json'});
+     let tree=null;try{tree=JSON.parse(txt)}catch(_){try{tree=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
+     const clean=n=>{if(!n||typeof n.t!=='string')return null;const o={t:n.t.slice(0,80),c:[]};if(Array.isArray(n.c))o.c=n.c.map(clean).filter(Boolean).slice(0,10);return o};
+     tree=clean(tree);if(!tree)return send(res,502,{error:'مقدرتش أجهّز الخريطة، حاول تاني'});
+     const cm=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npm=await cm.json();return send(res,200,{map:tree,...me(u,npm&&npm.id?npm:p)})}
+    if(mode==='daily'){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     const mh=typeof memory==='string'&&memory.trim()?' (معلومات عن الطالب: '+memory.slice(0,250)+')':'';
+     const pr='اعمل "تحدي النهاردة" لطالب جامعي مصري'+mh+': ٣ أسئلة اختيار من متعدد خفيفة ومتنوعة في مجالات دراسية عامة أو من تخصصه، مستوى متوسط، وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط مصفوفة، كل عنصر: {"q":"السؤال","o":["أ","ب","ج","د"],"a":رقم_الصحيحة_من_0_ل3,"e":"شرح قصير"}';
+     const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
+     qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,3):[];
+     if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز التحدي، حاول تاني'});
+     const cd=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npd=await cd.json();return send(res,200,{exam:qs,daily:true,...me(u,npd&&npd.id?npd:p)})}
     if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
      const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
