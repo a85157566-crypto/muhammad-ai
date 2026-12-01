@@ -108,6 +108,17 @@ body.light .logo{background:radial-gradient(circle at 35% 30%,#fff,#e9e7e2);colo
 img.gen{max-width:100%;border-radius:14px;margin:8px 0 4px;display:block}
 a.dl{display:inline-block;margin-bottom:6px;color:var(--mut);font-size:13.5px}
 #imode.on{border-color:#8a8a92;color:#fff}
+.exh{display:flex;justify-content:space-between;color:var(--mut);font-size:13.5px}
+.mtree,.mtree ul{list-style:none;margin:0;padding:0}
+.mtree{margin-top:14px;max-height:52vh;overflow:auto}
+.mtree li{margin:6px 0}
+.mtree .tn{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px;font-size:14.5px}
+.mtree>li>.tn{background:var(--bot);font-weight:600;border-color:var(--mut)}
+.mtree ul{border-right:1px dashed var(--line);margin-right:12px;padding-right:12px}
+.chip.sel2{border-color:var(--mut);background:var(--card)}
+#pmt{font-size:52px;font-weight:700;margin:12px 0 4px;direction:ltr;text-align:center}
+body.light .mtree .tn{background:#fff}
+body.light .mtree>li>.tn{background:#e7e5e0}
 </style>
 </head>
 <body>
@@ -115,7 +126,7 @@ a.dl{display:inline-block;margin-bottom:6px;color:var(--mut);font-size:13.5px}
 <div style="color:var(--mut);font-size:14px;margin:6px 0 14px">سجّل حسابك وابدأ ١٠ أسئلة مجانية</div>
 <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password">
 <div class="err" id="err"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button></div></div>
-<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
+<div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
 <div class="app">
  <header>
   <div class="logo">M</div>
@@ -137,6 +148,10 @@ a.dl{display:inline-block;margin-bottom:6px;color:var(--mut);font-size:13.5px}
 <div style="color:var(--mut);font-size:14.5px;margin:8px 0 12px;line-height:1.7">مدرّسك الذكي للمذاكرة: بيشرح، بيلخّص، بيختبرك، وبيلعب معاك كمان.<br>قولي عنك شوية معلومات عشان أظبط الشرح عليك (وتقدر تغيّرها أي وقت من «ذاكرتي»).</div>
 <input id="obn" placeholder="اسمك؟" maxlength="40"><input id="obm" placeholder="بتدرس إيه وفي أنهي سنة؟" maxlength="120">
 <button class="btn" id="obgo">يلا نبدأ 🚀</button><br><button class="x" id="obx">تخطي</button></dialog>
+<dialog id="pld" style="width:92%;max-width:420px"><b>📅 جدول مذاكرة ذكي</b><div style="color:var(--mut);font-size:13px;margin:4px 0 8px">اكتب كل مادة وتاريخ امتحانها في سطر. تجهيز الجدول يُحسب سؤال واحد.</div><textarea id="plsub" rows="4" placeholder="محاسبة - 20 ديسمبر&#10;قواعد بيانات - 25 ديسمبر" style="width:100%"></textarea><input id="plhr" placeholder="ساعات المذاكرة المتاحة يوميًا (مثال: 4)" style="width:100%" maxlength="20"><button class="btn" id="plgo">اعمل الجدول</button><br><button class="x" id="plx">إلغاء</button></dialog>
+<dialog id="mpd" style="width:94%;max-width:520px;text-align:right"><b>🗺 خريطة ذهنية</b><div style="color:var(--mut);font-size:13px;margin:4px 0 8px">الصق نص المحاضرة (أو ارفع الملف من زرار المرفقات الأول). تُحسب سؤال واحد.</div><textarea id="mpt" rows="5" placeholder="الصق نص المحاضرة هنا..." style="width:100%"></textarea><button class="btn" id="mpgo">اعمل الخريطة</button><br><button class="x" id="mpx">إغلاق</button><div id="mpv"></div></dialog>
+<dialog id="dld" style="width:92%;max-width:420px"></dialog>
+<dialog id="pmd" style="width:92%;max-width:340px"><b>⏲️ مؤقت بومودورو</b><div id="pmt">٢٥:٠٠</div><div style="display:flex;gap:8px;justify-content:center;margin-top:6px"><button class="chip" id="pmf">مذاكرة ٢٥ د</button><button class="chip" id="pmb">راحة ٥ د</button></div><button class="btn" id="pmgo">ابدأ</button><div id="pmc" style="color:var(--mut);font-size:13.5px;margin-top:8px">جلسات مذاكرة: ٠</div><br><button class="x" id="pmx">إغلاق</button></dialog>
 <dialog id="exd"></dialog>
 <dialog id="memd" style="width:92%;max-width:420px"><b>🧠 ذاكرتي</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب معلومات عنك (تخصصك، سنتك، مواد الامتحانات، طريقة الشرح اللي تفضلها). الذكاء الاصطناعي هيستخدمها في كل محادثة.</div><textarea id="memt" maxlength="1500" placeholder="مثال: أنا طالب سنة تانية نظم معلومات إدارية، امتحان المحاسبة يوم 20، بفضّل الشرح بأمثلة بسيطة."></textarea><button class="btn" id="mems">حفظ</button><br><button class="x" onclick="document.getElementById('memd').close()">إغلاق</button></dialog>
 <dialog id="dlg">
@@ -168,7 +183,7 @@ function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)``
   else if(!ln.trim()){i++}
   else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
-let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false;
+let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false,oneShot=null;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
  if(r.status===401&&retry){const s=JSON.parse(localStorage.getItem('sess')||'null');if(s&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);return sbr(path,o,false)}}}
  return r.ok&&r.status!==204?r.json():null}
@@ -211,7 +226,7 @@ async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();retu
  pend=null;$('att').style.display='none';q.value='';
  await ensureConv(game?'🎮 '+GN[game]:text);
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(file?'\n[مرفق: '+file.name+']':'')});lastFile=file;
- saveMsg('user',o.hidden?text:shown);await run(file?{mime:file.mime,data:file.data}:null,o.mode)}
+ saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
  el.remove();msgs.pop();await run(lastFile?{mime:lastFile.mime,data:lastFile.data}:null)}
@@ -227,6 +242,7 @@ function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),
  return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يوم مذاكرة حلو.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ نذاكر إيه النهاردة؟':'مساء الخير'+nn+' 🌙 جاهز نخلّص مذاكرتنا؟'}
 const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبمثال',()=>{q.value='اشرحلي ببساطة وبمثال: ';q.focus()}],
 ['🎨','ولّدلي صورة','اوصفها وأنا أرسمها',()=>{setImg(true)}],
+['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك',()=>openDaily()],
 ['📄','لخّصلي محاضرتي','ارفع PDF أو صورة',()=>{q.value='لخّصلي الملف ده في نقاط مرتبة وأهم ما يجي في الامتحان';$('file').click()}],
 ['📝','اختبرني','امتحان بتصحيح وتايمر',()=>exSetup()],
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
@@ -301,8 +317,8 @@ async function exFinish(){clearInterval(tmr);if(!ex||ex.done)return;ex.done=true
 exd.addEventListener('close',()=>{clearInterval(tmr)});
 $('sx').onclick=exSetup;
 async function mistakes(){side(false);const r=await sbr('exam_mistakes?select=id,subject,q,correct,picked,explain&order=id.desc&limit=100')||[];
- exd.innerHTML='<b>❌ أخطائي</b>'+(r.length?r.map(w=>'<div class="mk" data-id="'+w.id+'"><small>'+EH(w.subject)+'</small>'+EH(w.q)+'<small>إجابتك: '+EH(w.picked)+'</small><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>'+EH(w.explain)+'</small><button class="x" data-del="'+w.id+'">حذف</button></div>').join(''):'<p style="color:var(--mut)">مفيش أخطاء محفوظة لسه.</p>')+'<br><button class="x" id="exx">إغلاق</button>';
- exd.showModal();$('exx').onclick=()=>exd.close();exd.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await sbr('exam_mistakes?id=eq.'+b.dataset.del,{method:'DELETE'});b.closest('.mk').remove()})}
+ exd.innerHTML='<b>❌ أخطائي</b>'+(r.length?'<button class="btn" id="exrv">🔁 مراجعة ذكية بالتكرار المتباعد</button>':'')+(r.length?r.map(w=>'<div class="mk" data-id="'+w.id+'"><small>'+EH(w.subject)+'</small>'+EH(w.q)+'<small>إجابتك: '+EH(w.picked)+'</small><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>'+EH(w.explain)+'</small><button class="x" data-del="'+w.id+'">حذف</button></div>').join(''):'<p style="color:var(--mut)">مفيش أخطاء محفوظة لسه.</p>')+'<br><button class="x" id="exx">إغلاق</button>';
+ exd.showModal();$('exx').onclick=()=>exd.close();exd.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await sbr('exam_mistakes?id=eq.'+b.dataset.del,{method:'DELETE'});b.closest('.mk').remove()});if(r.length)$('exrv').onclick=()=>srStart(r)}
 $('sm').onclick=mistakes;
 const sub=()=>send(q.value);
 $('go').onclick=sub;
@@ -332,5 +348,78 @@ async function boot(){
  $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});$('out').style.display='block';cnt(r.j);
  if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:auto;right:80px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
 boot();
+// ---- study tools
+function oneMode(m,ph){oneShot=m;setImg(false);q.placeholder=ph;q.focus();side(false)}
+$('str').onclick=()=>oneMode('translate','اكتب أو الصق النص اللي عايز تترجمه أو يتصحح...');
+$('ssv').onclick=()=>oneMode('solve','اكتب المسألة أو المعادلة اللي عايز تحلها خطوة بخطوة...');
+$('spl').onclick=()=>{side(false);$('pld').showModal()};
+$('plx').onclick=()=>$('pld').close();
+$('plgo').onclick=()=>{const sbj=$('plsub').value.trim();if(!sbj)return alert('اكتب موادك وتواريخ امتحاناتك الأول');
+ const t='موادي وامتحاناتي:\n'+sbj.slice(0,1200)+'\nساعات المذاكرة يوميًا: '+($('plhr').value.trim()||'غير محدد')+'\nتاريخ النهاردة: '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('pld').close();ask(t,'plan')};
+$('smp').onclick=()=>{side(false);$('mpv').innerHTML='';$('mpd').showModal()};
+$('mpx').onclick=()=>$('mpd').close();
+function mtree(n){const li=document.createElement('li');const sp=document.createElement('span');sp.className='tn';sp.textContent=n.t;li.append(sp);
+ if(n.c&&n.c.length){const ul=document.createElement('ul');n.c.forEach(c=>ul.append(mtree(c)));li.append(ul)}return li}
+$('mpgo').onclick=async()=>{const t=$('mpt').value.trim();if(!t&&!pend)return alert('الصق نص المحاضرة الأول (أو ارفع ملف)');
+ const b=$('mpgo');b.disabled=true;b.textContent='جاري بناء الخريطة...';
+ try{const body={mode:'map',q:t||'حلّل الملف المرفق واعمله خريطة ذهنية',memory:memo||undefined};if(pend)body.file={mime:pend.mime,data:pend.data};
+  const r=await api('/api/chat',{method:'POST',body:JSON.stringify(body)});const j=r.j;
+  if(j.wall){$('mpd').close();wall();return}
+  if(!j.map){alert(j.error||'حصل خطأ');return}
+  cnt(j);$('mpv').innerHTML='';const ul=document.createElement('ul');ul.className='mtree';ul.append(mtree(j.map));$('mpv').append(ul);
+  if(pend){pend=null;$('att').style.display='none'}}
+ catch(_){alert('تعذّر الاتصال')}finally{b.disabled=false;b.textContent='اعمل الخريطة'}};
+const DLK='dlc';
+const dlGet=()=>{try{return JSON.parse(localStorage.getItem(DLK))||{}}catch(_){return {}}};
+const dlToday=()=>new Date().toDateString();
+$('sdl').onclick=()=>{side(false);openDaily()};
+function openDaily(){const d=dlGet();const dd=$('dld');
+ if(d.day===dlToday()){dd.innerHTML='<b>🏆 تحدي اليوم</b><div style="text-align:center;margin:14px 0"><div style="font-size:15.5px">لعبت تحدي النهاردة ✅ استنى تحدي بكرة!</div><div style="color:var(--mut);font-size:14.5px;margin-top:10px">مجموع نقاطك: '+ar(d.pts||0)+' ⭐<br>أيام متتالية: '+ar(d.streak||0)+' 🔥</div></div><button class="x" id="dlx">إغلاق</button>';dd.showModal();$('dlx').onclick=()=>dd.close();return}
+ dd.innerHTML='<b>🏆 تحدي اليوم</b><div style="color:var(--mut);font-size:13.5px;margin:6px 0 10px">٣ أسئلة سريعة متنوعة. كل إجابة صح = ١٠ نقاط. العب كل يوم وحافظ على الستريك 🔥<br>التحضير يُحسب سؤال واحد من أسئلتك.</div><div style="font-size:14px;color:var(--mut);margin-bottom:8px">نقاطك: '+ar(d.pts||0)+' ⭐ · ستريك: '+ar(d.streak||0)+' 🔥</div><div id="dle" style="color:#d99;min-height:20px;font-size:14px"></div><button class="btn" id="dlgo">ابدأ التحدي</button><br><button class="x" id="dlx">إغلاق</button>';
+ dd.showModal();$('dlx').onclick=()=>dd.close();
+ $('dlgo').onclick=async()=>{const b=$('dlgo');b.disabled=true;b.textContent='جاري تجهيز التحدي...';
+  try{const r=await api('/api/chat',{method:'POST',body:JSON.stringify({mode:'daily',memory:memo||undefined})});const j=r.j;
+   if(j.wall){dd.close();wall();return}
+   if(!j.exam){$('dle').textContent=j.error||'حصل خطأ';b.disabled=false;b.textContent='ابدأ التحدي';return}
+   cnt(j);dlRun(j.exam)}catch(_){$('dle').textContent='تعذّر الاتصال';b.disabled=false;b.textContent='ابدأ التحدي'}}}
+function dlRun(qs){const dd=$('dld');let i=0,sc=0;
+ const step=()=>{const x=qs[i];
+  dd.innerHTML='<div class="exh"><span>🏆 سؤال '+ar(i+1)+' من '+ar(qs.length)+'</span></div><p style="font-size:16.5px;margin:10px 0">'+EH(x.q)+'</p>'+x.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+EH(o)+'</button>').join('')+'<div id="dlf" style="min-height:22px;font-size:14px;margin-top:6px"></div>';
+  dd.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const ok=k===x.a;if(ok)sc++;
+   dd.querySelectorAll('.opt').forEach((z,zi)=>{z.disabled=true;if(zi===x.a)z.classList.add('ok');else if(z===b)z.classList.add('bad')});
+   const f=$('dlf');if(f)f.textContent=(ok?'صح! +١٠ ⭐':'غلط، الصح: '+x.o[x.a])+(x.e?' — '+x.e:'');
+   setTimeout(()=>{i++;if(i<qs.length)step();else dlDone(sc,qs.length)},1500)})};
+ step()}
+function dlDone(sc,n){const d=dlGet();const y=new Date(Date.now()-864e5).toDateString();
+ const streak=d.last===y?(d.streak||0)+1:1;const pts=(d.pts||0)+sc*10;
+ localStorage.setItem(DLK,JSON.stringify({day:dlToday(),last:dlToday(),pts,streak}));
+ const dd=$('dld');dd.innerHTML='<div style="text-align:center"><b>🏆 خلصت التحدي!</b><div style="font-size:30px;font-weight:700;margin:10px 0">'+ar(sc)+' / '+ar(n)+'</div><div style="color:var(--mut)">+'+ar(sc*10)+' نقطة · المجموع: '+ar(pts)+' ⭐<br>ستريك: '+ar(streak)+' يوم 🔥</div><div style="margin-top:10px;font-size:14px;color:var(--mut)">ارجع بكرة لتحدي جديد!</div></div><button class="x" id="dlx">إغلاق</button>';
+ $('dlx').onclick=()=>dd.close();if(sc===n)confetti()}
+let pm={left:1500,run:false,m:'f',n:0,t:null};
+function pmDraw(){$('pmt').textContent=fmt(pm.left);$('pmf').classList.toggle('sel2',pm.m==='f');$('pmb').classList.toggle('sel2',pm.m==='b');$('pmc').textContent='جلسات مذاكرة: '+ar(pm.n);$('pmgo').textContent=pm.run?'وقفة':'ابدأ'}
+function pmStop(){pm.run=false;clearInterval(pm.t)}
+function beep(){try{const ac=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(.001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.22);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25)})}catch(_){}}
+$('spm').onclick=()=>{side(false);$('pmd').showModal();pmDraw()};
+$('pmx').onclick=()=>$('pmd').close();
+$('pmf').onclick=()=>{pmStop();pm.m='f';pm.left=1500;pmDraw()};
+$('pmb').onclick=()=>{pmStop();pm.m='b';pm.left=300;pmDraw()};
+$('pmgo').onclick=()=>{if(pm.run){pmStop();pmDraw();return}
+ pm.run=true;pmDraw();pm.t=setInterval(()=>{pm.left--;
+  if(pm.left<=0){pmStop();beep();if(pm.m==='f'){pm.n++;pm.m='b';pm.left=300;alert('خلصت جلسة المذاكرة! خد راحة ٥ دقايق 🧘')}else{pm.m='f';pm.left=1500;alert('الراحة خلصت، يلا نرجع نذاكر 💪')}}
+  pmDraw()},1000)};
+const SRK='srv',SRIV=[0,1,3,7,14,30];
+const srGet=()=>{try{return JSON.parse(localStorage.getItem(SRK))||{}}catch(_){return {}}};
+function srStart(all){const st=srGet();const now=Date.now();
+ const due=all.filter(w=>{const x=st[w.id];return !x||!x.n||x.n<=now});
+ if(!due.length){const nx=Math.min(...all.map(w=>(st[w.id]&&st[w.id].n)||Infinity));exd.innerHTML='<b>🔁 مراجعة ذكية</b><p style="text-align:center;color:var(--mut);margin:16px 0">مفيش أخطاء مستحقة دلوقتي 👏<br>المراجعة الجاية: '+(isFinite(nx)?new Date(nx).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'short'}):'—')+'</p><button class="x" id="exx">إغلاق</button>';$('exx').onclick=()=>exd.close();return}
+ let i=0;const tot=due.length;
+ const step=()=>{const w=due[i];
+  exd.innerHTML='<div class="exh"><span>🔁 بطاقة '+ar(i+1)+' من '+ar(tot)+'</span><span>'+EH(w.subject||'')+'</span></div><p style="font-size:16px;margin:12px 0">'+EH(w.q)+'</p><div id="sra" style="display:none"><div class="mk"><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>إجابتك كانت: '+EH(w.picked)+'</small><small>'+EH(w.explain||'')+'</small></div><div style="display:flex;gap:8px"><button class="btn" id="srk" style="flex:1">عرفتها ✅</button><button class="btn" id="srm" style="flex:1;background:#8a5a5a">لّسه ❌</button></div></div><button class="btn" id="srw">أظهر الإجابة</button>';
+  $('srw').onclick=()=>{const b=$('srw');if(b)b.remove();$('sra').style.display='block'};
+  const grade=g=>{const x=st[w.id]||{l:0};x.l=g?Math.min(x.l+1,5):0;x.n=Date.now()+SRIV[x.l]*864e5;st[w.id]=x;localStorage.setItem(SRK,JSON.stringify(st));
+   i++;if(i<tot)step();else{exd.innerHTML='<p style="text-align:center;margin:18px 0">خلصت مراجعة النهاردة 💪<br><small style="color:var(--mut)">اللي لّسه صعب هيرجعلك في موعده لوحده</small></p><button class="x" id="exx">إغلاق</button>';$('exx').onclick=()=>exd.close()}};
+  $('srk').onclick=()=>grade(true);$('srm').onclick=()=>grade(false)};
+ step()}
 </script>
 </body></html>
