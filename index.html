@@ -40,7 +40,7 @@ h1{margin:0;font-size:20px;font-weight:500;color:#cfcdc8;letter-spacing:.3px}
 .inp{direction:ltr;background:var(--card);border:1px solid var(--line);border-radius:99px;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 14px}
 .inp:focus-within{border-color:var(--mut)}
 .ic{background:none;border:0;color:var(--mut);font-size:20px;padding:6px;opacity:.8}
-textarea{flex:1;direction:rtl;text-align:right;resize:none;background:transparent;border:0;outline:0;color:var(--txt);font:inherit;max-height:120px;padding:8px 10px;line-height:1.5;height:42px}
+textarea{flex:1;direction:rtl;text-align:right;resize:none;background:transparent;border:0;outline:0;color:var(--txt);font:inherit;max-height:120px;padding:8px 10px;line-height:1.5;height:42px;overflow:hidden}
 .send{width:42px;height:42px;border-radius:50%;border:0;background:#4b5560;color:#eee;font-size:18px;flex:none}
 .send:hover{background:#5a6672}
 .note{text-align:center;color:var(--mut);font-size:12.5px;margin-top:8px}
@@ -104,7 +104,7 @@ html,body{height:100dvh}.app{height:100dvh}
 .bar{padding:8px 14px 10px}textarea,input,select{font-size:16px}
 .conf{position:fixed;top:-20px;font-size:22px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
 #ob{max-width:380px;width:92%;text-align:center}#ob input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 14px;margin:5px 0;font:inherit;direction:rtl}
-@media(max-width:480px){body{font-size:16.5px}.bub{max-width:90%}.row.b .bub{max-width:96%}#scroll{padding:6px 12px}}
+@media(max-width:480px){body{font-size:16.5px}.bub{max-width:90%}.row.b .bub{max-width:96%}#scroll{padding:6px 12px}.ic{padding:4px;font-size:18px}.inp{gap:3px;padding:5px 6px 5px 10px}}
 .lnk{background:none;border:0;color:var(--mut);margin-top:12px;font-size:14px}
 .thk{font-size:13px;color:var(--mut);margin-inline-start:8px;animation:thkf 1.9s infinite}
 @keyframes thkf{0%,100%{opacity:.5}50%{opacity:1}}
@@ -282,7 +282,7 @@ async function run(file,mode,skipSave){
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
  const file=pend;if(!text&&!file)return;if(!text)text='حلّل الملف المرفق ولخّصه.';
  const shown=(file?'📎 '+file.name+'\n':'')+text;
- pend=null;$('att').style.display='none';q.value='';
+ pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  await ensureConv(game?'🎮 '+GN[game]:text);
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(file?'\n[مرفق: '+file.name+']':'')});lastFile=file;
  saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data}:null,m0)}
@@ -381,6 +381,7 @@ async function mistakes(){side(false);const r=await sbr('exam_mistakes?select=id
  exd.showModal();$('exx').onclick=()=>exd.close();exd.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await sbr('exam_mistakes?id=eq.'+b.dataset.del,{method:'DELETE'});b.closest('.mk').remove()});if(r.length)$('exrv').onclick=()=>srStart(r)}
 $('sm').onclick=mistakes;
 const sub=()=>send(q.value);
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});
 $('go').onclick=sub;
 function setTheme(l){document.body.classList.toggle('light',l);localStorage.setItem('theme',l?'light':'dark');$('thm').textContent=l?'🌙':'☀️'}
 $('thm').onclick=()=>setTheme(!document.body.classList.contains('light'));
