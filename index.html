@@ -381,7 +381,7 @@ async function mistakes(){side(false);const r=await sbr('exam_mistakes?select=id
  exd.showModal();$('exx').onclick=()=>exd.close();exd.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await sbr('exam_mistakes?id=eq.'+b.dataset.del,{method:'DELETE'});b.closest('.mk').remove()});if(r.length)$('exrv').onclick=()=>srStart(r)}
 $('sm').onclick=mistakes;
 const sub=()=>send(q.value);
-q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});q.dispatchEvent(new Event('input'));
 $('go').onclick=sub;
 function setTheme(l){document.body.classList.toggle('light',l);localStorage.setItem('theme',l?'light':'dark');$('thm').textContent=l?'🌙':'☀️'}
 $('thm').onclick=()=>setTheme(!document.body.classList.contains('light'));
