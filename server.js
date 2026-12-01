@@ -41,13 +41,17 @@ async function gemini(sys,contents,gc){
    const j=await r.json();const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(a)return a}catch(_){}}
  return null}
 async function pollinImg(prompt){
- try{const u='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed='+Math.floor(Math.random()*1e6);
-  const r=await fetch(u,{signal:AbortSignal.timeout(70000)});
-  if(!r.ok)return {diag:'pollinations '+r.status};
-  const ct=(r.headers.get('content-type')||'image/jpeg').split(';')[0];
-  const buf=Buffer.from(await r.arrayBuffer());
-  if(!buf.length||buf.length>4.2e6)return {diag:'bad image size '+buf.length};
-  return {img:'data:'+ct+';base64,'+buf.toString('base64')}}catch(e){return {diag:'pollinations '+(e.name||'err')}}}
+ const u0='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed=';
+ const t0=Date.now();let diag='';
+ for(let i=0;i<8&&Date.now()-t0<40000;i++){
+  try{const r=await fetch(u0+Math.floor(Math.random()*1e6),{signal:AbortSignal.timeout(18000)});
+   if(!r.ok){diag='pollinations '+r.status;await new Promise(z=>setTimeout(z,3000));continue}
+   const ct=(r.headers.get('content-type')||'image/jpeg').split(';')[0];
+   const buf=Buffer.from(await r.arrayBuffer());
+   if(!buf.length||buf.length>4.2e6){diag='bad image size '+buf.length;continue}
+   return {img:'data:'+ct+';base64,'+buf.toString('base64')}}
+  catch(e){diag='pollinations '+(e.name||'err');await new Promise(z=>setTimeout(z,2500))}}
+ return {diag:diag||'timeout'}}
 const me=(u,p)=>({email:u.email,used:p.used,limit:FREE,subscribed:p.is_subscribed,until:p.sub_until||null,admin:isAdmin(u)});
 module.exports=async(req,res)=>{
  try{
