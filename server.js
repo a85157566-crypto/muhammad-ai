@@ -87,7 +87,7 @@ module.exports=async(req,res)=>{
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,3):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز التحدي، حاول تاني'});
      const cd=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npd=await cd.json();return send(res,200,{exam:qs,daily:true,...me(u,npd&&npd.id?npd:p)})}
-    if(mode==='yt'){const m=String(q||'').match(/(?:youtube\.com\/(?:watch\?[^\s]*v=|shorts\/)|youtu\.be\/)([\w-]{6,20})/);
+    if(mode==='yt'){const src=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):''));const m=src.match(/(?:youtube\.com\/(?:watch\?[^\s]*v=|shorts\/)|youtu\.be\/)([\w-]{6,20})/);
      if(!m)return send(res,400,{error:'ابعت لينك فيديو يوتيوب صحيح'});
      try{const w=await fetch('https://www.youtube.com/watch?v='+m[1],{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept-Language':'ar,en;q=0.9'}});
       const h=await w.text();const cm2=h.match(/"captionTracks":(\[.*?\])/);
@@ -97,7 +97,7 @@ module.exports=async(req,res)=>{
       const cj=await fetch(t0.baseUrl+'&fmt=json3',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.json());
       const txt=(cj.events||[]).map(e=>(e.segs||[]).map(g=>g.utf8||'').join('')).join(' ').replace(/\s+/g,' ').trim().slice(0,12000);
       if(txt.length<50)return send(res,502,{error:'مقدرتش أقرا ترجمة الفيديو ده'});
-      q='لخّص أهم نقاط الفيديو ده بالعربية في نقاط مرتبة: عنوان الفيديو لو معروف، أهم ٥-٨ أفكار بالترتيب، وفي الآخر سطر "الخلاصة في سطر". لو الطالب عنده طلب معين نفّذه. الترجمة النصية للفيديو:\n'+txt+'\n\nطلب الطالب: '+String(q).slice(0,300);msgs=null;
+      q='لخّص أهم نقاط الفيديو ده بالعربية في نقاط مرتبة: عنوان الفيديو لو معروف، أهم ٥-٨ أفكار بالترتيب، وفي الآخر سطر "الخلاصة في سطر". لو الطالب عنده طلب معين نفّذه. الترجمة النصية للفيديو:\n'+txt+'\n\nطلب الطالب: '+src.slice(0,300);msgs=null;
      }catch(e){return send(res,502,{error:'مقدرتش أوصل للفيديو، حاول تاني'})}}
     if(img){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
