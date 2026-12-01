@@ -4,7 +4,7 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 const MODELS=(E.GEMINI_MODELS||'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3-flash-preview').split(',');
-const IMG_MODELS=(E.GEMINI_IMAGE_MODELS||'gemini-2.5-flash-image,gemini-2.5-flash-image-preview,gemini-2.0-flash-preview-image-generation').split(',');
+const IMG_MODELS=(E.GEMINI_IMAGE_MODELS||'gemini-3.1-flash-lite-image,gemini-3.1-flash-image,gemini-2.5-flash-image').split(',');
 const IMG_SYS='أنت "محمد"، مساعد بتولّد صور توضيحية وتعليمية لطالب جامعي مصري حسب طلبه بالظبط، ولو معاه صورة مرفوعة بتعدّلها زي ما هو طالب. رد مع الصورة بسطر أو اتنين بالعامية المصرية الودودة توضح اللي اتعمل.';
 const P={explain:'اشرح الموضوع ده بالتفصيل وخطوة بخطوة بالعامية المصرية مع مثال عملي وأخطاء شائعة: ',summary:'لخّص الموضوع ده في نقاط مرتبة وواضحة مع أهم المصطلحات وما يُحتمل أن يأتي في الامتحان: ',quiz:'اعمل ٥ أسئلة تدريب متنوعة (اختيار من متعدد وسؤال مقالي واحد) على الموضوع ده، وابدأ بالأسئلة بدون إجابات ثم اكتب الإجابات النموذجية مع شرح قصير تحت عنوان منفصل: '};
 const G={
