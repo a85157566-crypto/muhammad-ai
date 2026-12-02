@@ -175,7 +175,18 @@ body.light #bnav button.on{background:#eceae5}
 @keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(169,192,196,.6)}50%{box-shadow:0 0 0 9px rgba(169,192,196,0)}}
 @keyframes vring{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#vav{animation:none!important}}
-#pro{font-size:18px;opacity:.55}#pro.on{opacity:1;background:#4f46e5;color:#fff;border-radius:50%}</style>
+#pro{font-size:18px;opacity:.55}#pro.on{opacity:1;background:#4f46e5;color:#fff;border-radius:50%}
+.app{max-width:780px}
+.row.b .bub{background:transparent;padding:6px 4px;max-width:100%;border-radius:0}
+.row.b{margin:18px 0}
+.row.u .bub{border-radius:20px 20px 4px 20px}
+.inp{border-radius:26px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+#pro{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%}
+textarea{min-width:0}
+header{padding:10px 16px 4px}.logo{width:40px;height:40px;font-size:20px}h1{font-size:17px}
+@media(min-width:1100px){#side{transform:none!important;width:280px;box-shadow:none}#ov{display:none!important}#menu{display:none!important}body{padding-right:290px;box-sizing:border-box}}
+@media(max-width:480px){header{padding:8px 12px 2px}.subbtn{padding:3px 10px;font-size:13px}#pro{width:32px;height:32px;font-size:16px}}
+</style>
 </head>
 <body>
 <div class="auth" id="auth"><div class="abox">
@@ -297,9 +308,11 @@ function setBusy(on){$('go').textContent=on?'■':'➤';$('go').classList.toggle
 async function ensureConv(title){if(cur)return cur;const r=await sbr('conversations',{method:'POST',body:JSON.stringify({title:title.slice(0,40),game:game})});if(r&&r[0]){cur=r[0].id;loadList()}return cur}
 async function saveMsg(role,content){if(!cur)return null;const r=await sbr('messages',{method:'POST',body:JSON.stringify({conv_id:cur,role,content:content.slice(0,30000)})});sbr('conversations?id=eq.'+cur,{method:'PATCH',body:JSON.stringify({updated_at:new Date().toISOString()})});return r&&r[0]?r[0].id:null}
 function suggests(){const u=((msgs.filter(m=>m.r==='u').slice(-1)[0])||{}).t||'';const a=((msgs.filter(m=>m.r==='m').slice(-1)[0])||{}).t||'';const out=[];
- if(/```/.test(a))out.push('اشرحلي الكود سطر سطر');
+ const study=/(اشرح|شرح|مذاكر|امتحان|مسألة|معادلة|درس|محاضر|ملخص|لخص|تعريف|نظرية|قانون|كلية|مادة|فرق بين|ما هو|ما هي)/.test(u)&&!/هدي|اقترح|سفر|اكل|أكل|مطعم|فلوس|وظيفة|سيرة|رسالة|ايميل|إيميل/.test(u);
+ if(/```/.test(a))out.push('اشرحلي الكود سطر سطر','ظبطلي الكود وحسّنه');
  if(/\|.*\|/.test(a))out.push('اعملها جدول مقارنة أبسط');
- out.push('اشرح أكتر بمثال تاني','لخّص اللي فات في نقاط سريعة','اعملي ٥ أسئلة تدريب على الموضوع ده');
+ out.push('اشرح أكتر بمثال تاني','لخّص الرد في نقاط سريعة');
+ if(study)out.push('اعملي ٥ أسئلة تدريب على الموضوع ده');else out.push('اديني اقتراح تاني مختلف');
  return [...new Set(out)].slice(0,3)}
 function reveal(w){const kids=[...w.children];kids.forEach(k=>{k.style.opacity='0';k.style.transform='translateY(6px)'});let ri=0;const rt=setInterval(()=>{if(!w.isConnected||ri>=kids.length)return clearInterval(rt);const k=kids[ri++];k.style.transition='opacity .3s ease,transform .3s ease';k.style.opacity='1';k.style.transform='none';sc.scrollTop=1e9},110)}
 async function run(file,mode,skipSave){
