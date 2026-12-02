@@ -193,6 +193,7 @@ module.exports=async(req,res)=>{
     if(!game&&!file&&(!mode||mode==='chat')){const tx=String(lu.parts[0].text||'');if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code'}
     if(!game&&mode&&P[mode])lu.parts[0].text=P[mode]+lu.parts[0].text;
         if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,90000)})}else if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
+    if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     const mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     const lastTxt=String(lu.parts[0].text||'');
