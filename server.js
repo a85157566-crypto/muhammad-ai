@@ -178,6 +178,8 @@ module.exports=async(req,res)=>{
      tree=clean(tree);if(!tree)return send(res,502,{error:'مقدرتش أجهّز الخريطة، حاول تاني'});
      const cm=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npm=await cm.json();return send(res,200,{map:tree,...me(u,npm&&npm.id?npm:p)})}
     if(mode==='daily'){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     try{const gd=await sb('/rest/v1/rpc/get_daily_challenge',t,{method:'POST',body:'{}'});const dc=await gd.json();const dq=dc&&Array.isArray(dc.qs)?dc.qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).slice(0,15):[];
+      if(dq.length){const cd0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np00=await cd0.json();return send(res,200,{exam:dq,daily:true,...me(u,np00&&np00.id?np00:p)})}}catch(_){}
      const mh=typeof memory==='string'&&memory.trim()?' (معلومات عن الطالب: '+memory.slice(0,250)+')':'';
      const pr='اعمل "تحدي النهاردة" لطالب جامعي مصري'+mh+': ٣ أسئلة اختيار من متعدد خفيفة ومتنوعة في مجالات دراسية عامة أو من تخصصه، مستوى متوسط، وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط مصفوفة، كل عنصر: {"q":"السؤال","o":["أ","ب","ج","د"],"a":رقم_الصحيحة_من_0_ل3,"e":"شرح قصير"}';
      const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
@@ -235,6 +237,17 @@ module.exports=async(req,res)=>{
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
     if(url==='/api/admin/users'){const r=await rpc('admin_users');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/challenges'){const r=await rpc('admin_challenges');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/activity'){const r=await rpc('admin_activity');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(req.method==='POST'&&['/api/admin/convs','/api/admin/msgs','/api/admin/challenge','/api/admin/challenge/del'].includes(url)){const b=await body(req);const UU=/^[0-9a-f-]{36}$/i;let r;
+     if(url==='/api/admin/convs'){if(!UU.test(String(b.uid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_convs',{uid:b.uid})}
+     else if(url==='/api/admin/msgs'){if(!UU.test(String(b.cid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_msgs',{cid:b.cid})}
+     else if(url==='/api/admin/challenge/del'){r=await rpc('admin_del_challenge',{cid:parseInt(b.id)||0})}
+     else{const qs=(Array.isArray(b.qs)?b.qs:[]).map(x=>({q:String(x&&x.q||'').slice(0,500),o:(Array.isArray(x&&x.o)?x.o:[]).map(o=>String(o).slice(0,200)).slice(0,6),a:parseInt(x&&x.a),e:String(x&&x.e||'').slice(0,600)})).filter(x=>x.q&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length).slice(0,15);
+      if(!qs.length)return send(res,400,{error:'محتاج سؤال واحد صحيح على الأقل'});
+      const d=/^\d{4}-\d{2}-\d{2}$/.test(String(b.day||''))?b.day:null;
+      r=await rpc('admin_save_challenge',{cid:b.id?parseInt(b.id):null,t:String(b.title||'').slice(0,120),q:qs,d:d,act:b.active!==false})}
+     return r.ok?send(res,200,{ok:true,data:r.j}):send(res,500,{error:'sql',detail:r.j})}
     if(url==='/api/admin/stats'){const r=await rpc('admin_stats');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(req.method==='POST'){const b=await body(req);let r;
      if(url==='/api/admin/sub')r=await rpc('admin_set_sub',{uid:b.id,days:Math.max(0,Math.min(3650,parseInt(b.days)||0))});
