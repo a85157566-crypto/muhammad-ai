@@ -213,8 +213,8 @@ module.exports=async(req,res)=>{
     const T0=Date.now();
     let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
-    if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
+    if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     if(isCode)a=ensureSite(a);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
