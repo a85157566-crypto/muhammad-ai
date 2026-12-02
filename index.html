@@ -346,9 +346,19 @@ document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close(
 $('gexit').onclick=()=>{setGame(null);cur=null;msgs=[];lastFile=null;add('خرجنا من اللعبة. تقدر ترجع تسأل عادي.','b')};
 $('clip').onclick=()=>$('file').click();
 $('attx').onclick=()=>{pend=null;$('att').style.display='none'};
+function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function pdfText(f){if(!window.pdfjsLib){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';const n=Math.min(d.numPages,120);
+ for(let i=1;i<=n&&out.length<90000;i++){const p=await d.getPage(i);const c=await p.getTextContent();out+='\n[صفحة '+i+']\n'+c.items.map(x=>x.str).join(' ')}
+ return out.slice(0,90000)+(d.numPages>n?'\n[تم قراءة أول '+n+' صفحة فقط]':'')}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{let data,mime=f.type;
-  if(f.type==='application/pdf'){if(f.size>3e6)return alert('حجم الـ PDF لازم يكون أقل من ٣ ميجا');data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)})}
+  if(f.type==='application/pdf'){
+   if(f.size>25e6)return alert('حجم الـ PDF لازم يكون أقل من ٢٥ ميجا');
+   if(f.size>3e6){$('attn').textContent='⏳ بقرأ الـ PDF...';$('att').style.display='flex';
+    try{const t=await pdfText(f);if(t.length<200){$('att').style.display='none';return alert('الـ PDF كبير ومفيهوش نص يتقري (غالبًا صور ممسوحة). جرّب ملف أصغر من ٣ ميجا أو صوّر الصفحات المهمة.')}mime='text/plain';data=t}
+    catch(_){$('att').style.display='none';return alert('تعذّر قراءة الـ PDF الكبير')}}
+   else data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)})}
   else if(f.type.startsWith('image/')){const img=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',.85).split(',')[1];mime='image/jpeg'}
   else return alert('ارفع صورة أو PDF فقط');
   pend={name:f.name,mime,data};$('attn').textContent='📎 '+f.name;$('att').style.display='flex'}catch(_){alert('تعذّر قراءة الملف')}};
