@@ -5,13 +5,26 @@
 .tw{overflow:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:760px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:13px}td.e{direction:ltr;text-align:left}
 button{background:#dedbd4;color:#141416;border:0;border-radius:99px;padding:5px 13px;cursor:pointer;font:inherit;font-size:13px;margin:2px}button.o{background:transparent;border:1px solid #555;color:#e2dfd9}button.d{background:transparent;border:1px solid #7a4a4a;color:#d99}
 .tag{padding:2px 10px;border-radius:99px;font-size:12.5px;border:1px solid var(--line)}.tag.s{border-color:#6fa57a;color:#8fbf9a}.tag.x{border-color:#b86a6a;color:#d99}
-.act{list-style:none;padding:0;margin:0}.act li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}.act small{color:var(--mut)}</style></head>
+.act{list-style:none;padding:0;margin:0}.act li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}.act small{color:var(--mut)}
+textarea{background:var(--card);border:1px solid var(--line);color:#e2dfd9;border-radius:12px;padding:9px 12px;font:inherit;width:100%;min-height:200px;direction:rtl}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0}.bars div{flex:1;background:#6c7fd8;border-radius:5px 5px 0 0;position:relative;min-height:2px}.bars span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}.bl{display:flex;gap:6px;font-size:11px;color:var(--mut)}.bl div{flex:1;text-align:center}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap;max-width:88%;line-height:1.7;font-size:14.5px}.msg.user{background:#2b3a4a;margin-left:auto}.msg.model,.msg.assistant{background:#232326}.msg small{display:block;color:var(--mut);font-size:11.5px}
+.lk{cursor:pointer;color:#a9b8c8;text-decoration:underline}
+dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radius:16px;width:94%;max-width:760px;max-height:88vh;overflow:auto;direction:rtl}dialog::backdrop{background:rgba(0,0,0,.65)}
+</style></head>
 <body><div class="w"><a href="/">← رجوع للموقع</a><h1>لوحة الأدمن</h1><div id="m" style="color:var(--mut)"></div>
 <div class="cards" id="cards"></div>
 <h2>المستخدمين</h2><div class="bar"><input id="s" placeholder="ابحث بالإيميل..."><select id="f"><option value="all">الكل</option><option value="sub">مشتركين</option><option value="free">مجاني</option><option value="exp7">ينتهي خلال ٧ أيام</option><option value="full">خلّصوا الأسئلة المجانية</option></select><button class="o" id="rf">تحديث</button></div>
 <div class="tw"><table><thead><tr><th>الإيميل</th><th>الحالة</th><th>الأسئلة (الحالية / الإجمالي)</th><th>محادثات / رسائل</th><th>آخر نشاط</th><th>إجراءات</th></tr></thead><tbody id="t"></tbody></table></div>
 <h2>آخر نشاط</h2><ul class="act" id="act"></ul>
-<div style="color:var(--mut);font-size:12.5px;margin-top:10px">لا تظهر هنا محتويات محادثات المستخدمين، فقط أرقام النشاط.</div></div>
+<h2>النشاط (آخر ١٤ يوم)</h2><div class="box"><div id="pd"></div><div id="pm" style="margin-top:12px"></div></div>
+<h2>آخر الرسائل (من المستخدمين)</h2><div class="box" id="rc"></div>
+<h2>التحديات اليومية</h2>
+<div style="color:var(--mut);font-size:13px">لو فيه تحدي مفعّل لتاريخ النهاردة بيظهر للمستخدمين، ولو مفيش بيختار تحدي عشوائي من اللي من غير تاريخ، ولو مفيش خالص بيتولّد بالذكاء الاصطناعي زي الأول.</div>
+<div id="chl"></div><button id="chnew" style="margin-top:8px">+ تحدي جديد</button>
+<div style="color:var(--mut);font-size:12.5px;margin-top:14px">تنبيه: هذه الصفحة تعرض نص محادثات المستخدمين الكاملة. للأدمن فقط.</div>
+<dialog id="dg"><div style="display:flex;justify-content:space-between;align-items:center"><b id="dgt"></b><button class="o" id="dgx">إغلاق</button></div><div id="dgb"></div></dialog></div>
 <script>
 const tok=(JSON.parse(localStorage.getItem('sess')||'null')||{}).access_token;
 const H={'Content-Type':'application/json',Authorization:'Bearer '+tok};let U=[];
@@ -43,4 +56,25 @@ function draw(){const q=document.getElementById('s').value.trim().toLowerCase(),
   tb.append(tr)});
  document.getElementById('m').textContent='المعروض: '+ar(L.length)+' من '+ar(U.length)}
 document.getElementById('s').oninput=draw;document.getElementById('f').onchange=draw;document.getElementById('rf').onclick=load;
-load();</script></body></html>
+load();
+const dg=document.getElementById('dg'),dgb=document.getElementById('dgb'),dgt=document.getElementById('dgt');document.getElementById('dgx').onclick=()=>dg.close();
+const J=async(p,b)=>{const r=await fetch(p,{method:b?'POST':'GET',headers:H,body:b?JSON.stringify(b):undefined});if(!r.ok){let e='';try{e=(await r.json()).error}catch(_){}throw new Error(e||r.status)}return r.json()};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function showMsgs(cid,title){dgt.textContent=title||'محادثة';dgb.textContent='...';dg.showModal();try{const m=await J('/api/admin/msgs',{cid});dgb.innerHTML='';m.forEach(x=>{const d=el('div','msg '+x.role,x.content);const s=el('small','',(x.role==='user'?'المستخدم':'محمد')+' · '+D(x.created_at));d.prepend(s);dgb.append(d)});if(!m.length)dgb.textContent='فاضية'}catch(e){dgb.textContent='خطأ: '+e.message}}
+async function showConvs(u){dgt.textContent='محادثات '+u.email;dgb.textContent='...';dg.showModal();try{const c=await J('/api/admin/convs',{uid:u.id});dgb.innerHTML='';c.forEach(x=>{const d=el('div','box');const a=el('span','lk',(x.title||'بدون عنوان')+(x.game?' 🎮 '+x.game:''));a.onclick=()=>showMsgs(x.id,x.title);d.append(a,el('small','',' · '+ar(x.msgs)+' رسالة · '+D(x.updated_at)));dgb.append(d)});if(!c.length)dgb.textContent='مفيش محادثات'}catch(e){dgb.textContent='خطأ: '+e.message}}
+const _draw=draw;draw=function(){_draw();const rows=document.querySelectorAll('#t tr');const q=document.getElementById('s').value.trim().toLowerCase(),f=document.getElementById('f').value;[...rows].forEach(tr=>{const em=tr.children[0].textContent;const u=U.find(x=>x.email===em);if(!u)return;const b=el('button','o','المحادثات');b.onclick=()=>showConvs(u);tr.children[5].prepend(b)})};
+async function loadAct(){try{const a=await J('/api/admin/activity');const pd=document.getElementById('pd');const mx=Math.max(1,...a.per_day.map(x=>x.q));pd.innerHTML='<div class="bars">'+a.per_day.map(x=>'<div style="height:'+Math.round(x.q*100/mx)+'%"><span>'+ar(x.q)+'</span></div>').join('')+'</div><div class="bl">'+a.per_day.map(x=>'<div>'+ar(new Date(x.d).getDate())+'</div>').join('')+'</div><small style="color:var(--mut)">أسئلة المستخدمين في اليوم · '+(a.per_day.length?'مستخدمين نشطين اليوم الأخير: '+ar(a.per_day[a.per_day.length-1].u):'مفيش نشاط')+'</small>';
+ document.getElementById('pm').innerHTML='<b style="font-size:14px">الاستخدام حسب النوع (آخر ٣٠ يوم، عدد المحادثات)</b><br>'+(a.per_mode.map(x=>'<span class="tag" style="margin:3px;display:inline-block">'+x.mode+' · '+ar(x.n)+'</span>').join('')||'—');
+ const rc=document.getElementById('rc');rc.innerHTML='';a.recent.forEach(x=>{const d=el('div','');d.style.cssText='padding:7px 0;border-bottom:1px solid var(--line)';const e=el('span','lk',x.email);e.onclick=()=>showMsgs(x.conv_id,x.email);d.append(e,el('small','',' · '+D(x.created_at)),el('div','',x.content));d.lastChild.style.cssText='white-space:pre-wrap;font-size:14px;margin-top:3px';rc.append(d)});if(!a.recent.length)rc.textContent='لا رسائل لسه'}catch(e){document.getElementById('pd').textContent='خطأ: '+e.message}}
+function parseQs(t){return t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const L=b.split('\n').map(x=>x.trim()).filter(Boolean);const q=L.shift();const o=[];let a=-1,e='';L.forEach(l=>{if(l[0]==='؟'||l[0]==='?'){e=l.slice(1).trim()}else if(l[0]==='*'){a=o.length;o.push(l.slice(1).trim())}else o.push(l.replace(/^[-•]\s*/,''))});return{q,o,a,e}})}
+function fmtQs(qs){return qs.map(x=>x.q+'\n'+x.o.map((o,i)=>(i===x.a?'*':'')+o).join('\n')+(x.e?'\n؟'+x.e:'')).join('\n\n')}
+function chForm(c){dgt.textContent=c?'تعديل تحدي':'تحدي جديد';dgb.innerHTML='';const ti=el('input');ti.placeholder='العنوان (اختياري)';ti.style.direction='rtl';ti.value=c?c.title:'';const dy=el('input');dy.type='date';dy.value=c&&c.day?c.day:'';dy.style.direction='ltr';const ac=el('input');ac.type='checkbox';ac.checked=c?c.active:true;ac.style.flex='none';const lb=el('label','','مفعّل ');lb.append(ac);
+ const row=el('div','bar');row.append(ti,dy,lb);const hint=el('div','','التاريخ فاضي = يدخل في السحب العشوائي. الصيغة: سطر للسؤال، سطر لكل اختيار، علّم الصح بـ * في أوله، وسطر الشرح يبدأ بـ ؟ ، وسطر فاضي بين كل سؤال.');hint.style.cssText='color:var(--mut);font-size:12.5px';
+ const ta=el('textarea');ta.value=c?fmtQs(c.qs):'عاصمة مصر؟\n*القاهرة\nالإسكندرية\nأسوان\nالأقصر\n؟القاهرة هي العاصمة منذ ٩٦٩م';const er=el('div','');er.style.color='#d99';const sv=el('button','','حفظ');
+ sv.onclick=async()=>{const qs=parseQs(ta.value);const bad=qs.findIndex(x=>!x.q||x.o.length<2||x.a<0);if(!qs.length||bad>=0){er.textContent='السؤال رقم '+ar((bad<0?0:bad)+1)+' ناقص: لازم اختيارين على الأقل وواحد منهم عليه *';return}try{await J('/api/admin/challenge',{id:c&&c.id,title:ti.value,day:dy.value||null,active:ac.checked,qs});dg.close();loadCh()}catch(e){er.textContent='خطأ: '+e.message}};
+ dgb.append(row,hint,ta,er,sv);dg.showModal()}
+async function loadCh(){try{const L=await J('/api/admin/challenges');const w=document.getElementById('chl');w.innerHTML='';L.forEach(c=>{const d=el('div','box');d.append(el('b','',c.title||'تحدي #'+c.id),el('small','',' · '+ar(c.qs.length)+' سؤال · '+(c.day?'يوم '+c.day:'عشوائي')+' · '+(c.active?'مفعّل':'متوقف')));const e=el('button','o','تعديل');e.onclick=()=>chForm(c);const x=el('button','d','حذف');x.onclick=async()=>{if(confirm('حذف التحدي؟')){await J('/api/admin/challenge/del',{id:c.id});loadCh()}};d.append(e,x);w.append(d)});if(!L.length)w.append(el('div','box','مفيش تحديات من عندك، الموقع بيولّد تحدي بالذكاء الاصطناعي.'))}catch(e){document.getElementById('chl').textContent='خطأ: '+e.message}}
+document.getElementById('chnew').onclick=()=>chForm(null);
+document.getElementById('s').oninput=draw;document.getElementById('f').onchange=draw;
+loadAct();loadCh();
+</script></body></html>
