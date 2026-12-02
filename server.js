@@ -66,12 +66,12 @@ async function orouter(sys,contents,out,t0){
  if(!E.OPENROUTER_API_KEY)return null;
  const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
  for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
- for(const m of ORM){
+ for(const m of ORM.slice(0,(out&&out.orLimit)||ORM.length)){
   if(!m.endsWith(':free'))continue;
   const left=55000-(Date.now()-t0)-1500;if(left<4000)break;
-  try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min(14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:2500,temperature:0.5})});
+  try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.orTmo)||14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:2500,temperature:0.5})});
    const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a)out.model='openrouter'}
+   if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a){out.model='openrouter:'+m.split('/')[1].replace(':free','');out.via='or'}}
    if(a)return a}catch(_){if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
  return null}
 async function groq(sys,contents,out){
@@ -211,7 +211,9 @@ module.exports=async(req,res)=>{
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
     const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':27000,'gemini-3.6-flash':16000,'gemini-3.5-flash-lite':8000}}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite']:(isHard?null:FAST);
     const T0=Date.now();
-    let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
+    let a=null;
+    if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
+    if(!a)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
     if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
@@ -228,7 +230,7 @@ module.exports=async(req,res)=>{
       if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
