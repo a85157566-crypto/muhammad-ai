@@ -155,7 +155,7 @@ module.exports=async(req,res)=>{
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    let {q,mode,game,msgs,file,memory,exam,img,dbg}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -216,9 +216,19 @@ module.exports=async(req,res)=>{
     if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    let proInfo=null;
+    if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
+     proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
+     const qtxt=lastTxt.slice(0,3000);const draft=String(a).slice(0,6000);let notes='';
+     if(el()<30000){try{const rv=await groq('أنت مراجع علمي صارم ودقيق. مهمتك تفحص مسودة إجابة عن سؤال طالب: الحقائق، الأرقام، الحسابات، التواريخ، والمنطق. اكتب ملاحظاتك بالعربية في نقاط قصيرة: أي خطأ أو معلومة مشكوك فيها أو نقص مهم. لو المسودة سليمة اكتب "سليمة" وبعدها أهم تحسين لو فيه. ما تكتبش الإجابة كاملة.',[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft}]}],out);if(rv){notes=String(rv).slice(0,2500);proInfo.review='groq'}}catch(_){}}
+     if(notes&&el()<42000){const fsys=SYS+mem+'\n\nدلوقتي مطلوب منك النسخة النهائية: عندك مسودة وملاحظات مراجع. اكتب الإجابة النهائية الكاملة والصحيحة للطالب بنفس أسلوبك المعتاد، صحّح أي خطأ ذكره المراجع لو كان صحيح، وتجاهل أي ملاحظة غلط. ما تذكرش المسودة ولا المراجعة ولا المراجع في ردك.';
+      const fm=[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft+'\n\nملاحظات المراجع:\n'+notes+'\n\nاكتب الإجابة النهائية.'}]}];
+      let fa=null;try{fa=await orouter(fsys,fm,out,T0);if(fa)proInfo.final='openrouter'}catch(_){}
+      if(!fa&&el()<46000){try{fa=await gemini(fsys,fm,{temperature:0.4,maxOutputTokens:3000},null,out,FAST);if(fa)proInfo.final=out.model||'gemini'}catch(_){}}
+      if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
