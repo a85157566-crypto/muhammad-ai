@@ -37,11 +37,27 @@ const SYS=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطال�
 الطول: على قد السؤال. السؤال البسيط يتجاوب باختصار، والسؤال المركّب يتشرح بتفصيل كافي (حوالي ٢٠٠ إلى ٥٠٠ كلمة) من غير حشو أو تكرار.
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
+const COOL={};
+async function groq(sys,contents,out){
+ if(!E.GROQ_API_KEY)return null;
+ try{const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
+  for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:1500,temperature:0.5})});
+  const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
+  return a||null}catch(_){return null}}
+async function condense(t){
+ if(t.length<=6000)return t;
+ t=t.slice(0,60000);const parts=[];let i=0;
+ while(i<t.length){let e=Math.min(t.length,i+12000);if(e<t.length){const k=t.lastIndexOf('\n',e);if(k>i+6000)e=k}parts.push(t.slice(i,e));i=e}
+ const sums=await Promise.all(parts.map(p=>gemini('أنت ملخّص دقيق للمحاضرات.',[{role:'user',parts:[{text:'لخّص الجزء ده من المحاضرة في نقاط مركزة تحافظ على كل العناوين والمصطلحات والأفكار الأساسية بحد أقصى ١٠٠٠ حرف، من غير مقدمة:\n'+p}]}],{temperature:0.2,maxOutputTokens:700},null,null,FAST).catch(()=>null)));
+ return sums.map((s,k)=>(s||parts[k].slice(0,1000)).slice(0,1100)).join('\n---\n').slice(0,6000)}
 async function gemini(sys,contents,gc,tools,out,models){
  const at=out?(out.attempts=out.attempts||[]):null;const tg=tools&&tools.length?'+tools':'';
- for(const M of (models||MODELS)){
+ const lst=(models||MODELS);const live=lst.filter(m=>!(COOL[m]>Date.now()));
+ for(const M of (live.length?live:lst)){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(TMO[M]||12000),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
-   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
+   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
  return null}
 async function pollinImg(prompt){
  const u0='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&nologo=true&seed=';
@@ -111,7 +127,7 @@ module.exports=async(req,res)=>{
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
      const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
     if(mode==='map'){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
-     const pr='حوّل المحتوى التالي لخريطة ذهنية منظمة. أعد JSON فقط بهذا الشكل: {"t":"العنوان الرئيسي","c":[{"t":"فرع رئيسي","c":[{"t":"نقطة فرعية"}]}]} — بحد أقصى ٦ فروع رئيسية و٣ مستويات عمق، وكل عنوان من ٢ إلى ٦ كلمات. المحتوى: '+String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,6000);
+     const pr='حوّل المحتوى التالي لخريطة ذهنية منظمة. أعد JSON فقط بهذا الشكل: {"t":"العنوان الرئيسي","c":[{"t":"فرع رئيسي","c":[{"t":"نقطة فرعية"}]}]} — بحد أقصى ٦ فروع رئيسية و٣ مستويات عمق، وكل عنوان من ٢ إلى ٦ كلمات. المحتوى: '+await condense(String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim());
      const parts=[{text:pr}];if(file&&['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)&&typeof file.data==='string'&&file.data.length<=4.3e6)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
      if(pr.length<25&&!file)return send(res,400,{error:'ابعت نص المحاضرة أو ارفعها الأول'});
      const txt=await gemini('أنت خبير في تنظيم المعلومات وتلخيص المحاضرات الجامعية في خرائط ذهنية واضحة.',[{role:'user',parts}],{responseMimeType:'application/json'});
@@ -152,6 +168,7 @@ module.exports=async(req,res)=>{
     const out={};const chain=isHard?null:FAST;
     let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:3000},null,out,chain||MODELS.slice(1));
+    if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
