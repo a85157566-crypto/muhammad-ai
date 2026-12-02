@@ -60,6 +60,19 @@ const SYS=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطال�
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
 const COOL={};
+const ORM=['google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-26b-a4b-it:free'];
+async function orouter(sys,contents,out,t0){
+ if(!E.OPENROUTER_API_KEY)return null;
+ const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
+ for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
+ for(const m of ORM){
+  if(!m.endsWith(':free'))continue;
+  const left=55000-(Date.now()-t0)-1500;if(left<4000)break;
+  try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min(14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:2500,temperature:0.5})});
+   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+   if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a)out.model='openrouter'}
+   if(a)return a}catch(_){if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
+ return null}
 async function groq(sys,contents,out){
  if(!E.GROQ_API_KEY)return null;
  try{const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
@@ -189,8 +202,10 @@ module.exports=async(req,res)=>{
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
     const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':27000,'gemini-3.6-flash':16000,'gemini-3.5-flash-lite':8000}}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite']:(isHard?null:FAST);
+    const T0=Date.now();
     let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
+    if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     if(isCode)a=ensureSite(a);
