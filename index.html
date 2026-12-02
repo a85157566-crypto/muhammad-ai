@@ -175,13 +175,13 @@ body.light #bnav button.on{background:#eceae5}
 @keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(169,192,196,.6)}50%{box-shadow:0 0 0 9px rgba(169,192,196,0)}}
 @keyframes vring{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#vav{animation:none!important}}
-</style>
+#pro{font-size:18px;opacity:.55}#pro.on{opacity:1;background:#4f46e5;color:#fff;border-radius:50%}</style>
 </head>
 <body>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
 <div class="brand">Muhammad AI</div>
-<p class="tag">مدرّسك الذكي بالعربي: يشرحلك أي درس ببساطة، يلخّص محاضراتك، يختبرك ويصحّحلك، ويعملك خطة مذاكرة على قد وقتك.</p>
+<p class="tag">مساعدك الذكي بالعربي: يجاوب على أي سؤال، يكتبلك الكود، يشرحلك أي درس ببساطة، يلخّص محاضراتك، يختبرك، ويعملك خطة على قد وقتك.</p>
 <div class="feats"><span>📚 شرح مبسّط بأمثلة</span><span>📝 امتحانات بتصحيح فوري</span><span>🗺 خرائط ذهنية وخطط مذاكرة</span><span>🎮 ألعاب مراجعة ذكية</span></div>
 <div class="freepill">🎁 ابدأ بـ ١٠ أسئلة مجانية — من غير كارت ولا التزام</div>
 <h2 id="atitle">تسجيل الدخول</h2>
@@ -203,7 +203,8 @@ body.light #bnav button.on{background:#eceae5}
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar" id="bar"><div class="inp">
   <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
-  <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة في مذاكرتك..."></textarea>
+  <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
+  <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات تتعاون (أبطأ وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
@@ -266,7 +267,7 @@ function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)``
   else if(!ln.trim()){i++}
   else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
-let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false,oneShot=null;
+let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false,oneShot=null,proOn=false;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
  if(r.status===401&&retry){const s=JSON.parse(localStorage.getItem('sess')||'null');if(s&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);return sbr(path,o,false)}}}
  return r.ok&&r.status!==204?r.json():null}
@@ -303,7 +304,7 @@ function suggests(){const u=((msgs.filter(m=>m.r==='u').slice(-1)[0])||{}).t||''
 function reveal(w){const kids=[...w.children];kids.forEach(k=>{k.style.opacity='0';k.style.transform='translateY(6px)'});let ri=0;const rt=setInterval(()=>{if(!w.isConnected||ri>=kids.length)return clearInterval(rt);const k=kids[ri++];k.style.transition='opacity .3s ease,transform .3s ease';k.style.opacity='1';k.style.transform='none';sc.scrollTop=1e9},110)}
 async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);const w=bubble('m','');const TH=['بيفكّر 🤔','بيراجع المعلومات 📚','بيظبط الشرح ✍️','بيدوّر على أحسن مثال 💡','بيلخّص الفكرة 🧠'];let thi=0;w.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="thk">'+TH[0]+'</span>';const thk=setInterval(()=>{const e=w.querySelector('.thk');if(!e||!w.isConnected)return clearInterval(thk);thi=(thi+1)%TH.length;e.textContent=TH[thi]},1900);
- try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(imgMode)body.img=true;if(file)body.file=file;
+ try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
   const r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});const j=await r.json();
   if(r.status===401){w.parentElement.remove();showAuth();if(vmode)vOn(false);return}
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
@@ -321,7 +322,7 @@ async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();retu
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  await ensureConv(game?'🎮 '+GN[game]:text);
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(fresh?'\n[مرفق: '+fresh.name+']':'')});lastFile=file;
- saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
+ saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
  el.remove();msgs.pop();await run(lastFile?{mime:lastFile.mime,data:lastFile.data,more:lastFile.more}:null)}
@@ -335,7 +336,7 @@ function side(on){$('side').classList.toggle('open',on);$('ov').classList.toggle
 $('menu').onclick=()=>{loadList();side(true)};$('ov').onclick=()=>side(false);
 
 function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';
- return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يوم مذاكرة حلو.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ نذاكر إيه النهاردة؟':'مساء الخير'+nn+' 🌙 جاهز نخلّص مذاكرتنا؟'}
+ return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يومنا.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ أقدر أساعدك في إيه؟':'مساء الخير'+nn+' 🌙 تحب نعمل إيه؟'}
 const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبمثال',()=>{q.value='اشرحلي ببساطة وبمثال: ';q.focus()}],
 ['🎨','ولّدلي صورة','اوصفها وأنا أرسمها',()=>{setImg(true)}],
 ['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك',()=>openDaily()],
@@ -344,7 +345,7 @@ const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبم�
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
 ['📅','جدول مذاكرة','اعمله على قد وقتك',()=>{q.value='اعملّي جدول مذاكرة لمدة أسبوع لمادة: ';q.focus()}],
 ['💡','نصيحة سريعة','تركيز وتنظيم وقت',()=>ask('اديني نصيحة عملية قصيرة تخليني أذاكر بتركيز أكتر النهاردة')]];
-function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"></div>';r.firstChild.textContent=greet()+' أنا محمد، مدرّسك الذكي. اسألني أو اختار من اللي تحت:';list.append(r);
+function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"></div>';r.firstChild.textContent=greet()+' أنا محمد، مساعدك الذكي. اسألني في أي حاجة (مذاكرة، برمجة، شغل، أو أي سؤال) أو اختار من اللي تحت:';list.append(r);
  const g=document.createElement('div');g.className='starts';g.id='chips';STARTS.forEach(s=>{const b=document.createElement('button');b.className='st';b.innerHTML=s[0]+' <b></b><small></small>';b.querySelector('b').textContent=s[1];b.querySelector('small').textContent=s[2];b.onclick=()=>{g.remove();s[3]()};g.append(b)});list.append(g)}
 function confetti(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','✨','⭐','🎊'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.append(e);setTimeout(()=>e.remove(),3200)}}
 function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob');d.showModal();
@@ -352,8 +353,8 @@ function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob
  $('obgo').onclick=()=>fin(true);$('obx').onclick=()=>fin(false)}
 function resetUI(){home();return;list.innerHTML='<div class="row b"><div class="bub">مرحباً! أنا محمد، مساعدك الذكي للمذاكرة. اسألني، أو الصق جزء من المحاضرة، أو ارفع صورة أو PDF.</div></div>'}
 function setGame(g){game=g;$('gname').textContent=g?'🎮 '+GN[g]:'';$('gbar').style.display=g?'flex':'none'}
-function setImg(on){imgMode=!!on;$('ibar').style.display=on?'flex':'none';$('imode').classList.toggle('on',!!on);q.placeholder=on?'اوصف الصورة اللي عايزها بالتفصيل...':'اسأل محمد أي حاجة في مذاكرتك...';if(on)q.focus()}
-$('imode').onclick=()=>setImg(!imgMode);$('iexit').onclick=()=>setImg(false);
+function setImg(on){imgMode=!!on;$('ibar').style.display=on?'flex':'none';$('imode').classList.toggle('on',!!on);q.placeholder=on?'اوصف الصورة اللي عايزها بالتفصيل...':'اسأل محمد أي حاجة...';if(on)q.focus()}
+$('imode').onclick=()=>setImg(!imgMode);$('pro').onclick=()=>{proOn=!proOn;$('pro').classList.toggle('on',proOn);$('pro').setAttribute('aria-pressed',String(proOn));if(proOn){q.placeholder='🎓 إجابة محترفة (أبطأ وأدق)... اكتب سؤالك';q.focus()}else if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'};$('iexit').onclick=()=>setImg(false);
 function newConv(){if(busy)busy.abort();if(vmode)vOn(false);cur=null;msgs=[];lastFile=null;setGame(null);setImg(false);resetUI();side(false)}
 $('newc').onclick=newConv;
 async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];lastFile=null;resetUI();setGame(x.game&&GN[x.game]?x.game:null);
