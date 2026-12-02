@@ -296,11 +296,11 @@ async function run(file,mode,skipSave){
  catch(e){w.textContent=e.name==='AbortError'?'تم إيقاف الرد.':'تعذّر الاتصال بالسيرفر.';if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode)setTimeout(vResume,900)}
  finally{busy=null;setBusy(false)}}
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
- const file=pend;if(!text&&!file)return;if(!text)text='حلّل الملف المرفق ولخّصه.';
- const shown=(file?'📎 '+file.name+'\n':'')+text;
+ const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text='حلّل الملف المرفق ولخّصه.';
+ const shown=(fresh?'📎 '+fresh.name+'\n':'')+text;
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  await ensureConv(game?'🎮 '+GN[game]:text);
- if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(file?'\n[مرفق: '+file.name+']':'')});lastFile=file;
+ if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(fresh?'\n[مرفق: '+fresh.name+']':'')});lastFile=file;
  saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
@@ -336,14 +336,14 @@ function setImg(on){imgMode=!!on;$('ibar').style.display=on?'flex':'none';$('imo
 $('imode').onclick=()=>setImg(!imgMode);$('iexit').onclick=()=>setImg(false);
 function newConv(){if(busy)busy.abort();if(vmode)vOn(false);cur=null;msgs=[];lastFile=null;setGame(null);setImg(false);resetUI();side(false)}
 $('newc').onclick=newConv;
-async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];resetUI();setGame(x.game&&GN[x.game]?x.game:null);
+async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];lastFile=null;resetUI();setGame(x.game&&GN[x.game]?x.game:null);
  const r=await sbr('messages?conv_id=eq.'+x.id+'&select=id,role,content&order=id.asc&limit=400')||[];
  r.forEach((m,k)=>{if(m.role==='user'){msgs.push({r:'u',t:m.content});if(!(game&&k===0))bubble('u',m.content)}else{msgs.push({r:'m',t:m.content});const b=bubble('m',m.content,m.id);b.dataset.raw=m.content}});
  loadList()}
 const GN={quiz:'تحدّي الأسئلة',tf:'صح أم غلط',riddle:'ألغاز وفوازير',math:'سرعة الحساب',cards:'بطاقات المراجعة',term:'اعرف المصطلح',hang:'المشنقة',q20:'٢٠ سؤال',story:'لغز المحقق',chain:'سلسلة الكلمات'};
 const GS={quiz:'ابدأ اللعبة واسألني أي موضوع أحب.',cards:'ابدأ واطلب مني ألصق المادة.',story:'ابدأ القصة.'};
-document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close();if(busy)return;cur=null;msgs=[];setImg(false);resetUI();setGame(b.dataset.g);gask(GS[game]||'ابدأ اللعبة.',true)});
-$('gexit').onclick=()=>{setGame(null);cur=null;msgs=[];add('خرجنا من اللعبة. تقدر ترجع تسأل عادي.','b')};
+document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close();if(busy)return;cur=null;msgs=[];lastFile=null;setImg(false);resetUI();setGame(b.dataset.g);gask(GS[game]||'ابدأ اللعبة.',true)});
+$('gexit').onclick=()=>{setGame(null);cur=null;msgs=[];lastFile=null;add('خرجنا من اللعبة. تقدر ترجع تسأل عادي.','b')};
 $('clip').onclick=()=>$('file').click();
 $('attx').onclick=()=>{pend=null;$('att').style.display='none'};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -624,7 +624,7 @@ function renderPanel(v){const p=$('panel');
  else if(v==='me')p.innerHTML='<div class="ptitle">حسابي</div><div class="tgrid">'+cards(ME)+'</div>';
  if(v==='tools')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>TOOLS[+b.dataset.i][3]());
  else if(v==='me')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>ME[+b.dataset.i][3]());
- else if(v==='games')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{if(busy)return;const g=b.dataset.g;cur=null;msgs=[];setImg(false);resetUI();setGame(g);view('chat');gask(GS[g]||'ابدأ اللعبة.',true)})}
+ else if(v==='games')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{if(busy)return;const g=b.dataset.g;cur=null;msgs=[];lastFile=null;setImg(false);resetUI();setGame(g);view('chat');gask(GS[g]||'ابدأ اللعبة.',true)})}
 function view(v){document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  const c=v==='chat';$('list').style.display=c?'':'none';$('panel').style.display=c?'none':'';
  $('bar').style.display=c?'':'none';$('gbar').style.display=c&&game?'flex':'none';$('ibar').style.display=c&&imgMode?'flex':'none';
