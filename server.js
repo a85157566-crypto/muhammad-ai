@@ -156,6 +156,12 @@ module.exports=async(req,res)=>{
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     let {q,mode,game,msgs,file,memory,exam,img,dbg}=await body(req);
+    if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
+     const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
+     const old=typeof memory==='string'?memory.slice(0,1500):'';
+     const pr='ده ملف معلومات محفوظ عن طالب جامعي:\n"""'+old+'"""\n\nوده جزء من محادثته مع المدرّس:\n"""'+ch+'"""\n\nحدّث الملف: احتفظ بالمعلومات القديمة المفيدة، وأضف فقط معلومات ثابتة قالها الطالب عن نفسه بوضوح (التخصص، السنة، المواد، مواعيد الامتحانات، طريقة الشرح المفضلة، الأهداف). ممنوع تضيف أي حاجة مش قالها صراحة أو معلومات حساسة (أرقام، عناوين، باسوردات). اكتب الناتج كنقط قصيرة بالعامية المصرية في أقل من ١٢٠٠ حرف، والناتج هو نص الملف المحدّث فقط.';
+     const t2=await gemini('أنت بتحدّث ملف معلومات الطالب بدقة وأمانة.',[{role:'user',parts:[{text:pr}]}],{maxOutputTokens:700});
+     const facts=String(t2||'').replace(/^```\w*|```$/g,'').trim().slice(0,1500);if(!facts)return send(res,502,{error:'مقدرتش أحدّث الذاكرة، حاول تاني'});return send(res,200,{facts})}
     if(exam){if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
