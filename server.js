@@ -165,7 +165,7 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':32000,'gemini-3.6-flash':20000}}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite']:(isHard?null:FAST);
+    const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':27000,'gemini-3.6-flash':16000,'gemini-3.5-flash-lite':8000}}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite']:(isHard?null:FAST);
     let a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
     if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
