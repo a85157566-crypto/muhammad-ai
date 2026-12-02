@@ -237,7 +237,7 @@ function inl(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([
 function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,'')]);return '\u0000'+(blocks.length-1)+'\u0000'});
  const L=t.split('\n');let o='',i=0;
  while(i<L.length){const ln=L[i];let m;
-  if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><span>'+((l==='html'&&/<\/?(html|body|div|script|style|head)/i.test(c))?'<button data-copy="prev">▶ معاينة</button><button data-copy="dl">تحميل</button>':'')+'<button data-copy="code">نسخ</button></span></div><pre>'+c+'</pre></div>';i++}
+  if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><span>'+((l==='html'&&/(<|&lt;)\/?(html|body|div|script|style|head)/i.test(c))?'<button data-copy="prev">▶ معاينة</button><button data-copy="dl">تحميل</button>':'')+'<button data-copy="code">نسخ</button></span></div><pre>'+c+'</pre></div>';i++}
   else if(m=ln.match(/^#{1,4}\s+(.*)/)){o+='<h3>'+inl(m[1])+'</h3>';i++}
   else if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)){o+='<hr>';i++}
   else if(/^\s*[-*•]\s+/.test(ln)){o+='<ul>';while(i<L.length&&/^\s*[-*•]\s+/.test(L[i])){o+='<li>'+inl(L[i].replace(/^\s*[-*•]\s+/,''))+'</li>';i++}o+='</ul>'}
