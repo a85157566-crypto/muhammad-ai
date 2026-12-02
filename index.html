@@ -237,7 +237,7 @@ function inl(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([
 function md(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,'')]);return '\u0000'+(blocks.length-1)+'\u0000'});
  const L=t.split('\n');let o='',i=0;
  while(i<L.length){const ln=L[i];let m;
-  if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><button data-copy="code">نسخ</button></div><pre>'+c+'</pre></div>';i++}
+  if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><span>'+((l==='html'&&/<\/?(html|body|div|script|style|head)/i.test(c))?'<button data-copy="prev">▶ معاينة</button><button data-copy="dl">تحميل</button>':'')+'<button data-copy="code">نسخ</button></span></div><pre>'+c+'</pre></div>';i++}
   else if(m=ln.match(/^#{1,4}\s+(.*)/)){o+='<h3>'+inl(m[1])+'</h3>';i++}
   else if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)){o+='<hr>';i++}
   else if(/^\s*[-*•]\s+/.test(ln)){o+='<ul>';while(i<L.length&&/^\s*[-*•]\s+/.test(L[i])){o+='<li>'+inl(L[i].replace(/^\s*[-*•]\s+/,''))+'</li>';i++}o+='</ul>'}
@@ -254,7 +254,13 @@ async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'
 function bubble(role,text,id){const c0=$('chips');if(c0)c0.remove();const r=document.createElement('div');r.className='row '+(role==='u'?'u':'b');const b=document.createElement('div');b.className='bub';r.append(b);list.append(r);
  if(role==='u')b.textContent=text;else{b.className='bub md';b.innerHTML=md(text);acts(b,text,id)}sc.scrollTop=1e9;return b}
 function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button><button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
-list.addEventListener('click',e=>{const t=e.target;if(t.dataset.copy==='code'){navigator.clipboard.writeText(t.closest('.code').querySelector('pre').textContent);t.textContent='تم ✓';setTimeout(()=>t.textContent='نسخ',1200)}
+function openPrev(code){const o=document.createElement('div');o.id='pv';o.style.cssText='position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column';
+ o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)"><b style="font-size:15px">معاينة الموقع</b><button id="pvx" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 16px;font-size:14px">إغلاق ✕</button></div>';
+ const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='flex:1;border:0;width:100%;background:#fff';f.srcdoc=code;o.append(f);document.body.append(o);o.querySelector('#pvx').onclick=()=>o.remove()}
+list.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.copy==='prev'){openPrev(t.closest('.code').querySelector('pre').textContent);return}
+ if(t.dataset&&t.dataset.copy==='dl'){const b=new Blob([t.closest('.code').querySelector('pre').textContent],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return}
+ if(t.dataset.copy==='code'){navigator.clipboard.writeText(t.closest('.code').querySelector('pre').textContent);t.textContent='تم ✓';setTimeout(()=>t.textContent='نسخ',1200)}
  else if(t.dataset.copy==='msg'){const m=msgs.filter(x=>x.r==='m');const b=t.closest('.bub');navigator.clipboard.writeText(b.dataset.raw||b.innerText.replace(/نسخ\s*🔊 استماع\s*🔗 مشاركة\s*إعادة توليد/,'').trim());t.textContent='تم ✓';setTimeout(()=>t.textContent='نسخ',1200)}
  else if(t.dataset.tts){speak(t)}
  else if(t.dataset.share){const b=t.closest('.bub');const txt=(b.dataset.raw||'').slice(0,1400);if(navigator.share){navigator.share({title:'Muhammad AI',text:txt,url:'https://muhammad-ai.vercel.app'}).catch(()=>{})}else{navigator.clipboard.writeText(txt+'\n\n— Muhammad AI\nhttps://muhammad-ai.vercel.app');t.textContent='اتنسخ ✓';setTimeout(()=>t.textContent='🔗 مشاركة',1400)}}
