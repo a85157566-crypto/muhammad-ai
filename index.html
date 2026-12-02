@@ -167,6 +167,14 @@ body.light #bnav button.on{background:#eceae5}
 .skl{border-radius:10px;background:linear-gradient(90deg,var(--card) 25%,#26262a 50%,var(--card) 75%);background-size:200% 100%;animation:skla 1.2s infinite linear;height:36px;margin:8px 0}
 @keyframes skla{to{background-position:-200% 0}}
 @media print{body>*:not(#cvp){display:none!important}body{background:#fff!important}#cvp{display:block!important;position:static}#cvp .cvsheet{border-radius:0;padding:10px;box-shadow:none}}
+#vav{width:30px;height:30px;border-radius:50%;background:var(--usr);color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;transition:box-shadow .2s}
+#vbar[data-p=speak] #vav{animation:vpulse 1s ease-in-out infinite}
+#vbar[data-p=listen] #vav,#vbar[data-p=rec] #vav{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--usr);animation:vring 1.6s ease-in-out infinite}
+#vbar[data-p=think] #vav{opacity:.6;animation:vpulse 2s ease-in-out infinite}
+#vwave{width:70px;height:22px;flex:none}
+@keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(169,192,196,.6)}50%{box-shadow:0 0 0 9px rgba(169,192,196,0)}}
+@keyframes vring{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#vav{animation:none!important}}
 </style>
 </head>
 <body>
@@ -190,7 +198,7 @@ body.light #bnav button.on{background:#eceae5}
  </header>
  <div id="gbar"><span id="gname"></span><button id="gexit">خروج من اللعبة</button></div>
  <div id="ibar"><span>🎨 وضع الصور: اكتب وصف الصورة وأنا أرسمهالك. كل صورة بتتحسب سؤال من رصيدك. الوصف بيتبعت لخدمة صور خارجية مجانية (Pollinations.ai).</span><button id="iexit">خروج</button></div>
- <div id="vbar"><span id="vstate">🎧 بسمعك...</span><button id="vexit">إيقاف الصوت</button></div>
+ <div id="vbar"><span id="vav">M</span><canvas id="vwave" width="120" height="30"></canvas><span id="vstate">🎧 بسمعك...</span><button id="vexit">إيقاف الصوت</button></div>
  <div id="scroll"><div id="list"></div><div id="panel" style="display:none"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar" id="bar"><div class="inp">
@@ -393,7 +401,7 @@ $('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechReco
 // ---- voice conversation mode
 let vmode=false,vrec=null,vphase=null,vptt=false,vsrErr=0,vmedia=null,vchunks=[];
 const VPH={listen:'🎧 بسمعك... اتكلم براحتك',think:'🤔 لحظة، بفكر...',speak:'🔊 برد عليك — اضغط الشريط عشان توقفني',ptt:'🎤 دوس المايك واتكلم، ودوس تاني لما تخلص',rec:'🔴 بتسجل... دوس المايك لما تخلص كلامك',err:'⚠️ مسمعتكش كويس، جرب تاني'};
-function vSet(p){vphase=p;const e=$('vstate');if(e)e.textContent=VPH[p]||''}
+function vSet(p){vphase=p;const e=$('vstate');if(e)e.textContent=VPH[p]||'';const b=$('vbar');if(b)b.dataset.p=p||''}
 function vResume(){if(!vmode)return;if(vptt){vSet('ptt');return}vStart()}
 function vStart(){if(!vmode)return;if(vptt){vSet('ptt');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return vOn(false);
  try{vrec&&vrec.abort()}catch(_){}
@@ -403,6 +411,16 @@ function vStart(){if(!vmode)return;if(vptt){vSet('ptt');return}const SR=window.S
  vrec.onerror=ev=>{if(!vmode)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){vOn(false);alert('لازم تسمح بالميكروفون عشان المحادثة الصوتية');return}if(ev.error!=='aborted'){vsrErr++;if(vsrErr>=2&&window.MediaRecorder&&navigator.mediaDevices){vptt=true;try{vrec.abort()}catch(_){}vSet('ptt');return}setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},900)}};
  vrec.onend=()=>{if(vmode&&vphase==='listen')setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},350)};
  try{vrec.start()}catch(_){setTimeout(()=>{if(vmode)vStart()},900)}}
+let vac=null,van=null,vmsrc=null,vloop=0,vwired=null,vbuf=null;
+function vCtx(){if(!vac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{vac=new C();van=vac.createAnalyser();van.fftSize=64;vbuf=new Uint8Array(van.frequencyBinCount)}catch(_){vac=null;return null}}if(vac.state==='suspended')vac.resume().catch(()=>{});return vac}
+function vWire(a){try{if(vwired===a)return;const c=vCtx();if(!c)return;const s=c.createMediaElementSource(a);s.connect(van);van.connect(c.destination);vwired=a}catch(_){}}
+function vMic(st){try{const c=vCtx();if(!c)return;try{vmsrc&&vmsrc.disconnect()}catch(_){}vmsrc=c.createMediaStreamSource(st);vmsrc.connect(van)}catch(_){}}
+function vDraw(){const cv=$('vwave');if(!cv||!vmode){vloop=0;return}const g=cv.getContext('2d');const w=cv.width,h=cv.height;g.clearRect(0,0,w,h);
+ let live=false;if(van&&vbuf&&(vphase==='speak'||vphase==='rec')){van.getByteFrequencyData(vbuf);live=true}
+ const n=14,bw=w/n,t=Date.now()/300;g.fillStyle=getComputedStyle(document.body).getPropertyValue('--usr')||'#a9c0c4';
+ for(let i=0;i<n;i++){let a=live?vbuf[Math.min(vbuf.length-1,Math.floor(i*vbuf.length/n))]/255:0.12+0.08*Math.sin(t+i*.7);a=Math.max(.1,Math.min(1,a*(live?1.4:1)));const bh=a*h;g.fillRect(i*bw+1,(h-bh)/2,bw-3,bh)}
+ vloop=requestAnimationFrame(vDraw)}
+function vWave(){if(!vloop)vloop=requestAnimationFrame(vDraw)}
 let vaud=null;
 function vAudio(){if(!vaud){vaud=new Audio();vaud.preload='auto'}return vaud}
 function vTalk(t){if(!vmode)return;const x=(t||'').replace(/\s+/g,' ').trim().slice(0,600);
@@ -411,7 +429,7 @@ function vTalk(t){if(!vmode)return;const x=(t||'').replace(/\s+/g,' ').trim().sl
  const a=vAudio();let fell=false;
  a.onended=()=>{vResume()};
  a.onerror=()=>{if(!fell){fell=true;vTalkLocal(x)}};
- a.src='/api/tts?t='+encodeURIComponent(x);
+ vWire(a);vWave(); a.src='/api/tts?t='+encodeURIComponent(x);
  const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(!fell){fell=true;vTalkLocal(x)}})}
 function vTalkLocal(x){const ss=window.speechSynthesis;if(!ss){vResume();return}
  const u=new SpeechSynthesisUtterance(x);u.lang='ar-EG';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
@@ -420,7 +438,7 @@ function vRecMime(){for(const m of ['audio/mp4','audio/webm;codecs=opus','audio/
 async function vRec(){if(!vmode||!vptt)return;
  if(vmedia&&vmedia.state==='recording'){try{vmedia.stop()}catch(_){}return}
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('لازم تسمح بالميكروفون عشان المحادثة الصوتية');return}
- vSet('rec');vchunks=[];
+ vSet('rec');vMic(st);vWave();vchunks=[];
  const rec=new MediaRecorder(st,vRecMime()?{mimeType:vRecMime()}:undefined);vmedia=rec;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)vchunks.push(e.data)};
  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());vmedia=null;if(!vmode)return;
@@ -438,7 +456,7 @@ function vOn(on){vmode=on;$('vbar').style.display=on?'flex':'none';$('vmic').cla
  if(on){vsrErr=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){if(window.MediaRecorder&&navigator.mediaDevices){vptt=true}
    else{vmode=false;$('vbar').style.display='none';$('vmic').classList.remove('mic-on');alert('المتصفح ده مش بيدعم المحادثة الصوتية. جرّب Chrome على الموبايل أو الكمبيوتر');return}}
-  vTalk('أهلا بيك في المحادثة الصوتية. اتكلم وأنا هسمعك وأرد عليك بصوتي.')}
+  vCtx();vWave();vTalk('أهلا بيك في المحادثة الصوتية. اتكلم وأنا هسمعك وأرد عليك بصوتي.')}
  else{vphase=null;vptt=false;try{vrec&&vrec.abort()}catch(_){}vrec=null;if(vmedia&&vmedia.state==='recording'){try{vmedia.stop()}catch(_){}}vmedia=null;if(vaud){try{vaud.pause();vaud.removeAttribute('src')}catch(_){}}if('speechSynthesis' in window)speechSynthesis.cancel()}}
 $('vmic').onclick=()=>{if(vmode&&vptt)vRec();else vOn(!vmode)};
 $('vexit').onclick=ev=>{ev.stopPropagation();vOn(false)};
