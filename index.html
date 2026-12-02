@@ -175,7 +175,7 @@ body.light #bnav button.on{background:#eceae5}
 @keyframes vpulse{0%,100%{box-shadow:0 0 0 0 rgba(169,192,196,.6)}50%{box-shadow:0 0 0 9px rgba(169,192,196,0)}}
 @keyframes vring{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#vav{animation:none!important}}
-.via{font-size:11px;color:var(--mut);opacity:.7;margin-top:6px}</style>
+</style>
 </head>
 <body>
 <div class="auth" id="auth"><div class="abox">
@@ -309,7 +309,7 @@ async function run(file,mode,skipSave){
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
   if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();return}
   const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
-  w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');if(j.via){const vl=String(j.via);const lb=vl.startsWith('openrouter:')?'OpenRouter · '+vl.slice(11):vl.startsWith('groq')?'Groq':vl.startsWith('gemini')?'Gemini':vl;const vd=document.createElement('div');vd.className='via';vd.textContent='⚡ '+lb+(j.pro?' · إجابة محترفة':'');w.appendChild(vd)}
+  w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');
   const fol=document.createElement('div');fol.className='fol';suggests().forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
   msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode)vTalk(store);
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
