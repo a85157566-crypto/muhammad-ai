@@ -236,6 +236,9 @@ async function sbAuth(path,b){const r=await fetch(cfg.url+'/auth/v1/'+path,{meth
 
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function inl(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
+function mmLoad(){if(!window.__mmp){window.__mmp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.1/mermaid.min.js';s.onload=()=>{try{mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:document.body.classList.contains('light')?'default':'dark',fontFamily:'inherit'});ok()}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)})}return window.__mmp}
+function mapSrc(n){const cl=t=>String(t).replace(/[()\[\]{}"'`:;,#<>&\\]/g,' ').replace(/\s+/g,' ').trim()||'-';let o='mindmap\n  root(('+cl(n.t)+'))\n';const w=(x,d)=>{(x.c||[]).forEach(c=>{o+=' '.repeat(d*2)+cl(c.t)+'\n';w(c,d+1)})};w(n,2);return o}
+async function mapDraw(tree,box){try{await mmLoad();const r=await mermaid.render('mp'+Math.random().toString(36).slice(2),mapSrc(tree));const d=document.createElement('div');d.style.cssText='background:var(--card);border-radius:12px;padding:10px;margin:0 0 10px;overflow:auto;direction:ltr;text-align:center';d.innerHTML=r.svg;const sv=d.querySelector('svg');if(sv){sv.style.maxWidth='100%';sv.style.height='auto'}box.prepend(d)}catch(_){document.querySelectorAll('[id^=dmp]').forEach(e=>e.remove())}}
 function mm(root){try{const bl=[...root.querySelectorAll('.code')].filter(c=>!c.dataset.mm&&/mermaid/i.test((c.querySelector('.ch span')||{}).textContent||''));if(!bl.length)return;
  if(!window.__mmp){window.__mmp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.1/mermaid.min.js';s.onload=()=>{try{mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:document.body.classList.contains('light')?'default':'dark',fontFamily:'inherit'});ok()}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)})}
  window.__mmp.then(async()=>{for(const c of bl){if(c.dataset.mm)continue;c.dataset.mm=1;const src=c.querySelector('pre').textContent;try{const id='mm'+Math.random().toString(36).slice(2);const r=await mermaid.render(id,src);const d=document.createElement('div');d.className='mmd';d.style.cssText='background:var(--card,#1b1b22);border-radius:12px;padding:10px;margin:8px 0;overflow:auto;direction:ltr;text-align:center';d.innerHTML=r.svg;const sv=d.querySelector('svg');if(sv){sv.style.maxWidth='100%';sv.style.height='auto'}c.parentNode.insertBefore(d,c);c.style.display='none';const t=document.createElement('button');t.textContent='عرض الكود';t.style.cssText='font-size:12px;background:none;border:0;color:var(--mut,#999);cursor:pointer';t.onclick=()=>{c.style.display=c.style.display==='none'?'':'none'};d.after(t)}catch(_){document.querySelectorAll('[id^=dmm]').forEach(e=>e.remove())}}}).catch(()=>{})}catch(_){}}
@@ -514,7 +517,7 @@ $('mpgo').onclick=async()=>{const t=$('mpt').value.trim();if(!t&&!pend)return al
   const r=await api('/api/chat',{method:'POST',body:JSON.stringify(body)});const j=r.j;
   if(j.wall){$('mpd').close();wall();return}
   if(!j.map){alert(j.error||'حصل خطأ');return}
-  cnt(j);$('mpv').innerHTML='';const ul=document.createElement('ul');ul.className='mtree';ul.append(mtree(j.map));$('mpv').append(ul);
+  cnt(j);$('mpv').innerHTML='';const ul=document.createElement('ul');ul.className='mtree';ul.append(mtree(j.map));$('mpv').append(ul);mapDraw(j.map,$('mpv'));
   if(pend){pend=null;$('att').style.display='none'}}
  catch(_){alert('تعذّر الاتصال')}finally{b.disabled=false;b.textContent='اعمل الخريطة'}};
 const DLK='dlc';
