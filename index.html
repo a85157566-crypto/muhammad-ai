@@ -194,7 +194,7 @@ body.light #bnav button.on{background:#eceae5}
  <div id="scroll"><div id="list"></div><div id="panel" style="display:none"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar" id="bar"><div class="inp">
-  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf" hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة في مذاكرتك..."></textarea>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
  </div><div class="note">الردود من الذكاء الاصطناعي وقد تحتوي أخطاء، راجع مادتك الأساسية.</div></div>
@@ -301,10 +301,10 @@ async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();retu
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  await ensureConv(game?'🎮 '+GN[game]:text);
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(fresh?'\n[مرفق: '+fresh.name+']':'')});lastFile=file;
- saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data}:null,m0)}
+ saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة في مذاكرتك...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
- el.remove();msgs.pop();await run(lastFile?{mime:lastFile.mime,data:lastFile.data}:null)}
+ el.remove();msgs.pop();await run(lastFile?{mime:lastFile.mime,data:lastFile.data,more:lastFile.more}:null)}
 function ask(t,m){return send(t,{mode:m})}
 async function gask(t,hidden){return send(t,{hidden})}
 async function loadList(){const c=$('convs');c.innerHTML='<div class="skl"></div><div class="skl"></div><div class="skl"></div>';const r=await sbr('conversations?select=id,title,game&order=updated_at.desc&limit=60');c.innerHTML='';
@@ -351,7 +351,11 @@ async function pdfText(f){if(!window.pdfjsLib){await loadJS('https://cdnjs.cloud
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';const n=Math.min(d.numPages,120);
  for(let i=1;i<=n&&out.length<90000;i++){const p=await d.getPage(i);const c=await p.getTextContent();out+='\n[صفحة '+i+']\n'+c.items.map(x=>x.str).join(' ')}
  return out.slice(0,90000)+(d.numPages>n?'\n[تم قراءة أول '+n+' صفحة فقط]':'')}
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';const f=fl[0];if(!f)return;
+ if(fl.length>1){if(!fl.every(x=>x.type.startsWith('image/')))return alert('اختار صور بس لو هترفع أكتر من ملف، أو PDF واحد.');
+  try{const out=[];for(const x of fl.slice(0,4)){const img=await createImageBitmap(x);const s=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);out.push(c.toDataURL('image/jpeg',.8).split(',')[1])}
+   pend={name:out.length+' صور',mime:'image/jpeg',data:out[0],more:out.slice(1)};$('attn').textContent='📎 '+out.length+' صور';$('att').style.display='flex'}catch(_){alert('تعذّر قراءة الصور')}return}
+
  try{let data,mime=f.type;
   if(f.type==='application/pdf'){
    if(f.size>25e6)return alert('حجم الـ PDF لازم يكون أقل من ٢٥ ميجا');
