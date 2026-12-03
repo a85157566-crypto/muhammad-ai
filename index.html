@@ -464,6 +464,12 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 #splash .sl svg{display:block}
 #splash .sl path{fill:none;stroke:url(#sg);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1s .06s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+#scroll:has(.dhome){display:flex;flex-direction:column}
+#scroll:has(.dhome) #list{margin:auto 0;width:100%}
+.dhome{padding:0}
+@media(max-height:760px){.dstage{zoom:.8}.dhero{font-size:22px}.dtag{display:none}}
+@media(max-height:680px){.dstage{zoom:.62}.dsub{display:none}.dchips{margin-top:9px}.dhero{font-size:21px}}
+@media(max-height:560px){.dstage{display:none}}
 </style>
 <style>/* call UI */
 #call{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 18%,#143a46 0%,#0c1220 62%,#070b14 100%);color:#e8f1f5;--lv:0;text-align:center}
@@ -1012,7 +1018,7 @@ async function boot(){
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
  if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
  $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});$('out').style.display='block';cnt(r.j);refClaim();
- annLoad();if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:auto;right:80px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
+ annLoad();if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:12px;right:auto;top:52px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
 // ---- referrals
 (function(){try{const u=new URL(location.href);const r=u.searchParams.get('r');if(r){localStorage.setItem('refCode',r);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search)}}catch(_){}})();
 async function refClaim(){const c=localStorage.getItem('refCode');if(!c||!tok)return;try{const r=await api('/api/ref/claim',{method:'POST',body:JSON.stringify({code:c})});if(r.j&&(r.j.ok||r.j.err))localStorage.removeItem('refCode')}catch(_){}}
