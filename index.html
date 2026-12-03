@@ -430,14 +430,18 @@ function reveal(w){const kids=[...w.children];kids.forEach(k=>{k.style.opacity='
 async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);const w=bubble('m','');const TH=['بيفكّر 🤔','بيراجع المعلومات 📚','بيظبط الشرح ✍️','بيدوّر على أحسن مثال 💡','بيلخّص الفكرة 🧠'];let thi=0;w.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="thk">'+TH[0]+'</span>';const thk=setInterval(()=>{const e=w.querySelector('.thk');if(!e||!w.isConnected)return clearInterval(thk);thi=(thi+1)%TH.length;e.textContent=TH[thi]},1900);
  try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
-  body.stream=true;if(localStorage.getItem('dbg'))body.dbg=true;const t0=performance.now();
-  const r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});let j;
-  if((r.headers.get('content-type')||'').includes('ndjson')&&r.body){let acc='',buf='',fin=null,raf=0,ft=0;const dec=new TextDecoder(),rd=r.body.getReader();
-   const paint=()=>{raf=0;w.innerHTML=md(acc);sc.scrollTop=1e9};
-   try{while(true){const x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln)continue;let o;try{o=JSON.parse(ln)}catch(_){continue}if(o.d){if(!ft)ft=Math.round(performance.now()-t0);acc+=o.d;if(!raf)raf=requestAnimationFrame(paint)}else if(o.done)fin=o}}}catch(e){if(e.name==='AbortError')throw e}
-   if(raf)cancelAnimationFrame(raf);window.__ttft=ft;window.__tot=Math.round(performance.now()-t0);
-   j=fin&&(fin.answer||fin.error)?fin:(acc.length>40?{answer:acc}:{error:'تعذّر إكمال الرد، حاول تاني'});if(fin&&fin.dbg)window.__dbg=fin.dbg}
-  else j=await r.json();
+  if(localStorage.getItem('dbg'))body.dbg=true;const t0=performance.now();let r,j=null;
+  for(let at=0;at<2&&j===null;at++){
+   try{body.stream=at===0;
+    r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
+    if((r.headers.get('content-type')||'').includes('ndjson')&&r.body){let acc='',buf='',fin=null,raf=0,ft=0;const dec=new TextDecoder(),rd=r.body.getReader();
+     const paint=()=>{raf=0;w.innerHTML=md(acc);sc.scrollTop=1e9};
+     try{while(true){const x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln)continue;let o;try{o=JSON.parse(ln)}catch(_){continue}if(o.d){if(!ft)ft=Math.round(performance.now()-t0);acc+=o.d;if(!raf)raf=requestAnimationFrame(paint)}else if(o.done)fin=o}}}catch(e){if(e.name==='AbortError')throw e}
+     if(raf)cancelAnimationFrame(raf);window.__ttft=ft;window.__tot=Math.round(performance.now()-t0);
+     if(fin&&(fin.answer||fin.error)){j=fin;window.__dbg=fin.dbg}else if(acc.length>40)j={answer:acc};else if(at===1)j={error:'تعذّر إكمال الرد، حاول تاني'}}
+    else j=await r.json()}
+   catch(e){if(e.name==='AbortError'||at===1)throw e}}
+  if(j===null)j={error:'تعذّر الاتصال بالسيرفر.'};
   if(r.status===401){w.parentElement.remove();showAuth();if(vmode)vOn(false);return}
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
   if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();return}
