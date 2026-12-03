@@ -27,6 +27,9 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <div style="color:var(--mut);font-size:13px">آخر إعلان مفعّل بيظهر كشريط لكل المستخدمين جوه الموقع (وكل مستخدم يقدر يخفيه).</div>
 <div class="box"><textarea id="annt" rows="2" maxlength="500" placeholder="اكتب الإعلان هنا..." style="width:100%;background:#101012;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit"></textarea><button id="annp" style="margin-top:6px">نشر الإعلان</button></div>
 <div id="annl"></div>
+<h2>الإحالات 🎁</h2>
+<div style="color:var(--mut);font-size:13px">كل مستخدم معاه لينك دعوة خاص بيه. كل صاحب يسجّل من اللينك بيتحسبله، وأول ما يوصل ١٠ بياخد اشتراك مجاني شهر تلقائيًا.</div>
+<div id="rfl"></div>
 <h2>التحديات اليومية</h2>
 <div style="color:var(--mut);font-size:13px">لو فيه تحدي مفعّل لتاريخ النهاردة بيظهر للمستخدمين، ولو مفيش بيختار تحدي عشوائي من اللي من غير تاريخ، ولو مفيش خالص بيتولّد بالذكاء الاصطناعي زي الأول.</div>
 <div id="chl"></div><button id="chnew" style="margin-top:8px">+ تحدي جديد</button>
@@ -103,5 +106,6 @@ document.getElementById('aisend').onclick=aiAsk;
 document.getElementById('aiq').onkeydown=e=>{if(e.key==='Enter')aiAsk()};
 async function loadAnn(){try{const L=await J('/api/admin/ann');const w=document.getElementById('annl');w.innerHTML='';L.forEach(a=>{const d=el('div','box');d.append(el('div','',a.text),el('small','',D(a.created_at)+' · '+(a.active?'مفعّل':'متوقف')));const t=el('button','o',a.active?'سحب الإعلان':'إعادة تفعيل');t.onclick=async()=>{await J('/api/admin/ann/set',{id:a.id,active:!a.active});loadAnn()};const x=el('button','d','حذف');x.onclick=async()=>{if(confirm('حذف الإعلان؟')){await J('/api/admin/ann/del',{id:a.id});loadAnn()}};d.append(t,x);w.append(d)});if(!L.length)w.append(el('div','box','مفيش إعلانات.'))}catch(e){}}
 document.getElementById('annp').onclick=async()=>{const t=document.getElementById('annt').value.trim();if(!t)return;await J('/api/admin/ann/add',{text:t});document.getElementById('annt').value='';loadAnn()};
-loadAct();loadCh();loadAnn();
+async function loadRef(){try{const L=await J('/api/admin/referrals');const w=document.getElementById('rfl');w.innerHTML='';L.forEach(x=>{const d=el('div','box');d.append(el('div','',x.email+' · '+ar(x.count||0)+'/10'+(x.rewarded?' · 🎁 كسب الاشتراك المجاني':'')),el('small','','كود الدعوة: '+(x.code||'—')));w.append(d)});if(!L.length)w.append(el('div','box','مفيش إحالات لسه.'))}catch(e){}}
+loadAct();loadCh();loadAnn();loadRef();
 </script></body></html>
