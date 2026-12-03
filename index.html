@@ -283,6 +283,7 @@ async function runPy(btn){const box=btn.closest('.code');const code=box.querySel
  try{if(!window.__pyok){btn.textContent='⏳ تحميل بايثون...';out.innerHTML='<div class="pyn">أول تشغيل بيحمّل محرك بايثون (حوالي ١٠ ميجا)، استنى شوية...</div>'}
   const py=await pyLoad();window.__pyok=1;btn.textContent='⏳ بيشتغل...';
   let so='',se='';py.setStdout({batched:s=>{so+=s+'\n'}});py.setStderr({batched:s=>{se+=s+'\n'}});
+  if(/\binput\s*\(/.test(code)){py.globals.set('__jin',p=>{const r=window.prompt((p==null||p==='')?'اكتب القيمة:':String(p));return r==null?'':r});py.runPython("import builtins\nbuiltins.input=lambda p='':str(__jin(p))")}
   try{await Promise.race([py.runPythonAsync(code),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),30000))])}catch(e){se+=(e.message==='timeout'?'التنفيذ خد أكتر من ٣٠ ثانية واتوقف.':e.message)}
   let h='';if(so)h+='<pre>'+esc(so)+'</pre>';if(se)h+='<pre class="pye">'+esc(se)+'</pre>';if(!h)h='<div class="pyn">تم التشغيل من غير مخرجات. جرّب تضيف print عشان تشوف النتيجة.</div>';
   out.innerHTML='<div class="pyh"><span>المخرجات</span><span class="pyx">✕</span></div>'+h;out.querySelector('.pyx').onclick=()=>{out.style.display='none'}}
