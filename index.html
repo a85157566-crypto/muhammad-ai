@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muhammad AI">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/api/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <title>Muhammad AI</title><!-- v8 -->
@@ -366,7 +366,7 @@ body.light .inp{background:#fbfaf6;border-color:#d8d3c7}
 }
 @keyframes breathe2{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-/* professional pass v3 call */
+/* professional pass v3 call pwa */
 header{padding:12px 16px 6px}
 header .hb{position:absolute;top:12px;height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-weight:600;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);line-height:1}
 header .hic{width:36px;padding:0;font-size:16px}
@@ -1003,7 +1003,7 @@ document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.datase
 ;(function(){var bar=document.getElementById('inst'),txt=document.getElementById('instx'),btn=document.getElementById('instb'),dis=document.getElementById('instd'),dp=null;
 var standalone=(matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 if(standalone)return;
-var dismissed=localStorage.getItem('instDismiss');
+var sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);var dismissed=localStorage.getItem('instDismiss')||(sa?'1':'');
 var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 window.__showInst=function(kind){if(kind==='ios'){txt.textContent='📲 ثبّت التطبيق: مشاركة ← «إضافة إلى الشاشة الرئيسية»';btn.style.display='none'}else{txt.textContent='📲 ثبّت تطبيق Muhammad AI على موبايلك، بيفتح أسرع وزي أي تطبيق';btn.style.display=''}bar.classList.add('show');clearTimeout(window.__ih);window.__ih=setTimeout(function(){bar.classList.remove('show')},15000)};
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!dismissed)window.__showInst('android')});
