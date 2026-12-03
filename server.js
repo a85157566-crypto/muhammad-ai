@@ -142,7 +142,7 @@ function wavWrap(pcm,rate){const h=Buffer.alloc(44),ds=pcm.length;
  return Buffer.concat([h,pcm])}
 async function geminiTTS(text){
  const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({contents:[{parts:[{text:'اقرأ النص التالي بصوت طبيعي ودافئ وواضح: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}})});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({contents:[{parts:[{text:'اقرأ النص ده بلهجة مصرية عامية أصيلة زي ما المصريين بيتكلموا في الحياة اليومية (مش فصحى)، بصوت دافئ وواثق ومحترف زي مساعد في مكالمة تليفون، وبإيقاع طبيعي مش بطيء: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}})});
  const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
  if(!d)throw new Error('gemini-tts-'+(j.error?(j.error.code+' '+(j.error.status||'')):'noaudio'));
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
@@ -249,8 +249,8 @@ module.exports=async(req,res)=>{
     const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:SYS;
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
     let a=null;
-    if(stream===true&&!file&&!isCode&&!isMath&&!pro&&mode!=='voice'){
-     const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:SYSF)+mem;const maxT=game?1200:2200;let op=null;
+    if(stream===true&&!file&&!isCode&&!isMath&&!pro){
+     const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:SYSF)+mem;const maxT=mode==='voice'?450:(game?1200:2200);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b'];
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
      if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>24000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
