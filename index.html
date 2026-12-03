@@ -467,9 +467,10 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 #scroll:has(.dhome){display:flex;flex-direction:column}
 #scroll:has(.dhome) #list{margin:auto 0;width:100%}
 .dhome{padding:0}
-@media(max-height:760px){.dstage{zoom:.8}.dhero{font-size:22px}.dtag{display:none}}
-@media(max-height:680px){.dstage{zoom:.4}.dsub,.dhey,.note{display:none}.dchips{margin-top:8px}.dhero{font-size:21px;margin-top:2px}}
-@media(max-height:560px){.dstage{display:none}}
+.dhome[data-l="1"] .dtag,.dhome[data-l="1"] .dhey{display:none}
+.dhome[data-l="2"] .dtag,.dhome[data-l="2"] .dhey{display:none}.dhome[data-l="2"] .dstage{zoom:.72}
+.dhome[data-l="3"] .dtag,.dhome[data-l="3"] .dhey,.dhome[data-l="3"] .dsub{display:none}.dhome[data-l="3"] .dstage{zoom:.55}
+.dhome[data-l="4"] .dtag,.dhome[data-l="4"] .dhey,.dhome[data-l="4"] .dsub,.dhome[data-l="4"] .dstage{display:none}
 </style>
 <style>/* call UI */
 #call{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 18%,#143a46 0%,#0c1220 62%,#070b14 100%);color:#e8f1f5;--lv:0;text-align:center}
@@ -1199,5 +1200,11 @@ if(ios&&!dismissed)setTimeout(function(){window.__showInst('ios')},4000);
 btn.onclick=async function(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(_){}dp=null;bar.classList.remove('show')};
 dis.onclick=function(){localStorage.setItem('instDismiss','1');bar.classList.remove('show')};
 addEventListener('appinstalled',function(){bar.classList.remove('show');localStorage.setItem('instDismiss','1')})})();
+
+(function(){const sc=document.getElementById('scroll'),ls=document.getElementById('list');if(!sc||!ls)return;let t;
+function fit(){const d=ls.querySelector('.dhome');if(!d)return;for(let l=0;l<=4;l++){d.dataset.l=l;if(sc.scrollHeight<=sc.clientHeight+1)break}}
+function q(){clearTimeout(t);t=setTimeout(fit,30)}
+new MutationObserver(q).observe(ls,{childList:true});
+if(window.ResizeObserver)new ResizeObserver(q).observe(sc);addEventListener('resize',q);q()})();
 </script>
 </body></html>
