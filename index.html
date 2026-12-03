@@ -226,9 +226,64 @@ body.light .btn{background:#2b2d31;color:#f4f1ea;box-shadow:none;font-weight:600
 body.light .row.u .bub{background:#d8ecf3;color:#16202a}
 body.light .freepill{background:#fbfaf6;border-color:#d8d3c7;color:#2b2d31}
 body.light #bnav button.on{color:#2b2d31;background:#eceae5}
+/* motion layer: CSS-only, GPU-friendly, reduced-motion safe */
+.glow{position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(600px 400px at 18% 28%,rgba(45,212,191,.08),transparent 60%),radial-gradient(700px 500px at 82% 72%,rgba(251,146,60,.06),transparent 60%)}
+body.light .glow{display:none}
+@media (prefers-reduced-motion: no-preference){
+.glow{animation:bgDrift 20s ease-in-out infinite alternate}
+.logo{animation:mPulse 3.4s ease-in-out infinite}
+.abox{animation:fadeUp .6s ease both}
+.abox .logo{animation:mPulse 3.4s ease-in-out infinite,fadeUp .55s ease both}
+.abox .brand{animation:fadeUp .55s .08s ease both}
+.abox .tag{animation:fadeUp .55s .16s ease both}
+.abox .feats{animation:fadeUp .55s .24s ease both}
+.abox .freepill{animation:fadeUp .55s .32s ease both}
+.abox #atitle,.abox input,.abox #abtn,.abox #alnk{animation:fadeUp .5s .4s ease both}
+header .logo{animation:mPulse 3.4s ease-in-out infinite,fadeUp .5s ease both}
+header .brand{animation:fadeUp .5s .1s ease both}
+.row{animation:msgIn .28s ease both}
+#panel .tc{animation:fadeUp .4s ease both}
+#panel .tc:nth-child(2){animation-delay:.05s}
+#panel .tc:nth-child(3){animation-delay:.1s}
+#panel .tc:nth-child(4){animation-delay:.15s}
+#panel .tc:nth-child(5){animation-delay:.2s}
+#panel .tc:nth-child(6){animation-delay:.25s}
+#panel .tc:nth-child(n+7){animation-delay:.3s}
+dialog[open]{animation:pop .28s cubic-bezier(.2,1.4,.4,1) both}
+#inst.show{animation:fadeUp .4s ease both}
+#abar{animation:slideDown .4s ease both}
+.btn,.subbtn,#bnav button,.tc{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease,background .2s ease}
+.btn:active{transform:scale(.96)}
+.subbtn:active{transform:scale(.94)}
+#bnav button:active{transform:scale(.9)}
+.tc:active{transform:scale(.97)}
+.btn:hover{box-shadow:0 6px 24px rgba(45,212,191,.35)}
+}
+@keyframes mPulse{0%,100%{box-shadow:0 0 22px rgba(45,212,191,.5),0 0 70px rgba(45,212,191,.18);transform:scale(1)}50%{box-shadow:0 0 32px rgba(45,212,191,.8),0 0 95px rgba(45,212,191,.32);transform:scale(1.05)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bgDrift{from{transform:translate3d(-2%,-1.5%,0)}to{transform:translate3d(2%,1.5%,0)}}
+/* premium polish layer */
+.tc{background:linear-gradient(165deg,#172137,#111a2e);box-shadow:0 2px 14px rgba(0,0,0,.28)}
+.tc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px rgba(45,212,191,.25)}
+.tc b{font-weight:800}
+dialog{box-shadow:0 24px 70px rgba(0,0,0,.55);border-color:#2b3a5c}
+.abox input,#ob input{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(45,212,191,.16)}
+.brand{font-size:clamp(24px,6vw,30px);letter-spacing:.5px}
+#bnav{border-top:1px solid #22304e;box-shadow:0 -6px 24px rgba(0,0,0,.3)}
+.row.b .bub{border:1px solid #22304e}
+body.light .tc{background:#fbfaf6;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+body.light .tc:hover{box-shadow:0 4px 14px rgba(0,0,0,.1)}
+body.light dialog{border-color:#d8d3c7}
+body.light input:focus,body.light textarea:focus{border-color:#2b2d31;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+body.light #bnav{border-top-color:#d8d3c7;box-shadow:none}
+body.light .row.b .bub{border-color:#d8d3c7}
 </style>
 </head>
-<body><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
+<body><div class="glow" aria-hidden="true"></div><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
 <div class="brand">Muhammad AI</div>
