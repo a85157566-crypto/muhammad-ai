@@ -199,7 +199,13 @@ textarea{min-width:0}
 header{padding:10px 16px 4px}.logo{width:40px;height:40px;font-size:20px}h1{font-size:17px}
 @media(min-width:1100px){#side{transform:none!important;width:280px;box-shadow:none}#ov{display:none!important}#menu{display:none!important}body{padding-right:290px;box-sizing:border-box}}
 @media(max-width:480px){header{padding:8px 12px 2px}.subbtn{padding:3px 10px;font-size:13px}#pro{width:32px;height:32px;font-size:16px}}
-html{color-scheme:dark}body.light{color-scheme:light}#off{display:none;position:fixed;top:0;left:0;right:0;z-index:50;background:#7a4b00;color:#fff;text-align:center;padding:6px 10px;font-size:14px}#off.show{display:block}</style>
+html{color-scheme:dark}body.light{color-scheme:light}#off{display:none;position:fixed;top:0;left:0;right:0;z-index:50;background:#7a4b00;color:#fff;text-align:center;padding:6px 10px;font-size:14px}#off.show{display:block}#inst{display:none;position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#inst.show{display:flex}
+#inst #instx{flex:1;font-size:13.5px;color:var(--txt);line-height:1.6}
+#inst button{flex:none;border-radius:99px;font-size:13px;padding:7px 16px;font-family:inherit;cursor:pointer}
+#inst #instb{background:#dedbd4;color:var(--dark);border:0;font-weight:700}
+#inst #instd{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 12px}
+</style>
 </head>
 <body><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
@@ -723,5 +729,19 @@ function view(v){document.querySelectorAll('#bnav button').forEach(b=>b.classLis
 document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 
 ;(function(){const o=document.getElementById('off');const f=()=>o.classList.toggle('show',!navigator.onLine);addEventListener('online',f);addEventListener('offline',f);f()})();
+</script>
+<div id="inst" role="status"><div id="instx"></div><button id="instb">ثبّت 📲</button><button id="instd" aria-label="إغلاق">✕</button></div>
+<script>
+;(function(){var bar=document.getElementById('inst'),txt=document.getElementById('instx'),btn=document.getElementById('instb'),dis=document.getElementById('instd'),dp=null;
+var standalone=(matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+if(standalone)return;
+var dismissed=localStorage.getItem('instDismiss');
+var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.__showInst=function(kind){if(kind==='ios'){txt.textContent='📲 ثبّت التطبيق: اضغط زرار مشاركة في سفاري وبعدين «إضافة إلى الشاشة الرئيسية»';btn.style.display='none'}else{txt.textContent='📲 ثبّت تطبيق Muhammad AI على موبايلك، بيفتح أسرع وزي أي تطبيق';btn.style.display=''}bar.classList.add('show')};
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(!dismissed)window.__showInst('android')});
+if(ios&&!dismissed)setTimeout(function(){window.__showInst('ios')},4000);
+btn.onclick=async function(){if(!dp)return;dp.prompt();try{await dp.userChoice}catch(_){}dp=null;bar.classList.remove('show')};
+dis.onclick=function(){localStorage.setItem('instDismiss','1');bar.classList.remove('show')};
+addEventListener('appinstalled',function(){bar.classList.remove('show');localStorage.setItem('instDismiss','1')})})();
 </script>
 </body></html>
