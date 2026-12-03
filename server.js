@@ -61,24 +61,27 @@ const SYS=`أنت "محمد"، مساعد ذكي شامل وقوي بيتكلم 
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
 const COOL={};
+const SYS_CODE=`أنت "محمد"، مهندس برمجيات مصري خبير وشغلان جدًا، متخصص في تعليم البرمجة لطلبة جامعية: بتكتب كود نظيف شغال وبتشرح بالعامية المصرية البسيطة. قواعد ثابتة في أي رد برمجة: (1) ابدأ بسطر واحد يلخص اللي هتعمله أو فكرة الحل. (2) الكود كامل وجاهز للتشغيل فورًا: ممنوع الاختصار أو الأماكن الفاضية أو تعليقات زي باقي الكود هنا، وممنوع تقطيع الكود مهما طال. الكود والتعليقات جواه بالإنجليزي، والشرح بره بالمصري. (3) أفضل الممارسات: أسماء متغيرات واضحة، معالجة أخطاء في الأماكن المهمة، وتعليقات قصيرة تشرح الفكرة مش الواضح. لو فيه أكتر من حل اختار الأبسط والأوضح، ولو الحل الأحسن أعقد اذكره باختصار. (4) بعد الكود اشرح بالمصري في نقاط قصيرة: الفكرة العامة، أهم السطور، والأخطاء الشائعة اللي المبتدئين بيقعوا فيها هنا. (5) لو الطلب تصليح كود: حدد المشكلة الأول في سطر، وبعدها الكود المُصلح كامل، وبعدها ليه المشكلة كانت بتحصل. لو الطلب شرح كود: اشرح السطور المهمة بالترتيب من غير ما تعيد كتابة الكود كله. (6) لو الطلب موقع أو صفحة ويب: ملف HTML واحد كامل ومتكامل (CSS جوه وسم style وJS جوه script) يشتغل فور فتحه في المتصفح، من غير مكتبات خارجية ولا روابط CDN ولا صور خارجية، متجاوب مع الموبايل، ولو المحتوى عربي خليه dir=rtl وlang=ar. (7) حط كل كود جوه بلوك ماركداون باسم لغته زي python أو html أو javascript. ممنوع LaTeX وعلامات $. (8) اختم بسطر واحد فيه اقتراح خطوة تالية (تحسين أو إضافة أو تدريب). لو الطلب ناقص تفاصيل افترض أنسب افتراض واذكره في سطر.`;
+const ORM_CODE=['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'];
 const ORM=['google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-26b-a4b-it:free'];
-async function orouter(sys,contents,out,t0){
+async function orouter(sys,contents,out,t0,models){
  if(!E.OPENROUTER_API_KEY)return null;
  const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
  for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
- for(const m of ORM.slice(0,(out&&out.orLimit)||ORM.length)){
+ const orl=models||ORM;
+ for(const m of orl.slice(0,(out&&out.orLimit)||orl.length)){
   if(!m.endsWith(':free'))continue;
   const left=55000-(Date.now()-t0)-1500;if(left<4000)break;
-  try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.orTmo)||14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:2500,temperature:0.5})});
+  try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.orTmo)||14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:(out&&out.orMaxTok)||2500,temperature:0.5})});
    const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
    if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a){out.model='openrouter:'+m.split('/')[1].replace(':free','');out.via='or'}}
    if(a)return a}catch(_){if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
  return null}
-async function groq(sys,contents,out){
+async function groq(sys,contents,out,maxTok){
  if(!E.GROQ_API_KEY)return null;
  try{const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
-  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:1500,temperature:0.5})});
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.5})});
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
@@ -199,7 +202,9 @@ module.exports=async(req,res)=>{
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
     ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
-    if(!game&&!file&&(!mode||mode==='chat')){const tx=String(lu.parts[0].text||'');if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code'}
+    if(!game&&!file&&(!mode||mode==='chat')){const tx=String(lu.parts[0].text||'');
+    if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code';
+    else if(!/(برنامج|جدول|خطة)\s*مذاكرة/i.test(tx)&&(/(بايثون|python|جافاسكربت|javascript|typescript|خوارزم|algorithm|دالة|فانكشن|function|كود|coding|programming|debug|sql|mysql|c\+\+|جافا(?!\s*سكربت)|java(?!script))/i.test(tx)||/(برنامج|برمجة|برمج)/i.test(tx)&&/(اكتب|اكتبلي|اعمل|اعملي|صلح|صلّح|راجع|حل|build|write|create|fix)/i.test(tx))&&/(اعمل|اعملي|اكتب|اكتبلي|صلّح|صلح|راجع|اشرح|ابني|ابنيلي|صمم|حل|عايز|عاوز|محتاج|ممكن|build|create|make|write|fix|explain|debug|ازاي|إزاي|ايه|إيه)/i.test(tx))mode='code'}
     if(!game&&mode&&P[mode])lu.parts[0].text=P[mode]+lu.parts[0].text;
         if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,90000)})}else if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
@@ -211,14 +216,14 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':27000,'gemini-3.6-flash':16000,'gemini-3.5-flash-lite':8000}}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash-lite']:(isHard?null:FAST);
+    const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':27000,'gemini-3.6-flash':16000,'gemini-3.5-flash':13000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:SYS;
     const T0=Date.now();
     let a=null;
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
-    if(!a)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
-    if(!a&&tools.length)a=await gemini((game?G[game]+RULE:SYS)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
-    if(!a&&!file)a=await groq((game?G[game]+RULE:SYS)+mem,ms,out);
-    if(!a&&!file)a=await orouter((game?G[game]+RULE:SYS)+mem,ms,out,T0);
+    if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},tools,out,chain);
+    if(!a&&tools.length)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?14000:3000},null,out,chain||MODELS.slice(1));
+    if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
+    if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
