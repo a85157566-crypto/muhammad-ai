@@ -15,6 +15,9 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 </style></head>
 <body><div class="w"><a href="/">← رجوع للموقع</a><h1>لوحة الأدمن</h1><div id="m" style="color:var(--mut)"></div>
 <div class="cards" id="cards"></div>
+<h2>مساعد الأدمن 🤖</h2>
+<div class="box"><div id="aichat" style="max-height:340px;overflow:auto"><div class="msg model">اسألني عن الموقع: كام مستخدم، نشاط النهاردة، محادثات حديثة... أو اطلب إجراء زي "صفر عدّاد فلان" أو "ضيف تحدي"، وهعرضهولك للتأكيد قبل التنفيذ.</div></div>
+<div class="bar" style="margin-top:8px"><input id="aiq" placeholder="اسأل أو اطلب إجراء..." style="direction:rtl;text-align:right"><button id="aisend" style="flex:none">إرسال</button></div></div>
 <h2>المستخدمين</h2><div class="bar"><input id="s" placeholder="ابحث بالإيميل..."><select id="f"><option value="all">الكل</option><option value="sub">مشتركين</option><option value="free">مجاني</option><option value="exp7">ينتهي خلال ٧ أيام</option><option value="full">خلّصوا الأسئلة المجانية</option></select><button class="o" id="rf">تحديث</button></div>
 <div class="tw"><table><thead><tr><th>الإيميل</th><th>الحالة</th><th>الأسئلة (الحالية / الإجمالي)</th><th>محادثات / رسائل</th><th>آخر نشاط</th><th>إجراءات</th></tr></thead><tbody id="t"></tbody></table></div>
 <h2>آخر نشاط</h2><ul class="act" id="act"></ul>
@@ -76,5 +79,23 @@ function chForm(c){dgt.textContent=c?'تعديل تحدي':'تحدي جديد';d
 async function loadCh(){try{const L=await J('/api/admin/challenges');const w=document.getElementById('chl');w.innerHTML='';L.forEach(c=>{const d=el('div','box');d.append(el('b','',c.title||'تحدي #'+c.id),el('small','',' · '+ar(c.qs.length)+' سؤال · '+(c.day?'يوم '+c.day:'عشوائي')+' · '+(c.active?'مفعّل':'متوقف')));const e=el('button','o','تعديل');e.onclick=()=>chForm(c);const x=el('button','d','حذف');x.onclick=async()=>{if(confirm('حذف التحدي؟')){await J('/api/admin/challenge/del',{id:c.id});loadCh()}};d.append(e,x);w.append(d)});if(!L.length)w.append(el('div','box','مفيش تحديات من عندك، الموقع بيولّد تحدي بالذكاء الاصطناعي.'))}catch(e){document.getElementById('chl').textContent='خطأ: '+e.message}}
 document.getElementById('chnew').onclick=()=>chForm(null);
 document.getElementById('s').oninput=draw;document.getElementById('f').onchange=draw;
+let AIH=[];
+function aiBubble(role,text,action){const c=document.getElementById('aichat');const d=el('div','msg '+(role==='u'?'user':'model'),text);c.append(d);
+ if(action){const card=el('div','box');card.style.border='1px solid #6c7fd8';
+  const desc={reset_quota:'تصفير عدّاد الأسئلة لـ ',set_sub:'ضبط اشتراك ',delete_user:'حذف حساب نهائيًا: ',del_challenge:'حذف التحدي رقم ',add_challenge:'إضافة تحدي جديد: '}[action.type]||action.type;
+  card.append(el('b','','إجراء مقترح: '+desc+(action.email||action.title||action.id||'')+(action.type==='set_sub'?' لـ '+(action.days||0)+' يوم':'')));
+  if(action.found===false&&action.email){const w=el('div','','الإيميل ده مش في قائمة المستخدمين - متنفذش');w.style.color='#d99';card.append(w)}
+  else{const ok=el('button','','تأكيد التنفيذ');const no=el('button','o','إلغاء');
+   ok.onclick=async()=>{ok.disabled=true;no.disabled=true;ok.textContent='...';try{const r=await J('/api/admin/ai/act',{action});const rd=el('div','',r.result);rd.style.color=r.ok?'#8fbf9a':'#d99';card.append(rd);AIH.push({r:'m',t:'[نتيجة تنفيذ '+action.type+': '+r.result+']'});load();loadCh()}catch(e){const rd=el('div','','خطأ: '+e.message);rd.style.color='#d99';card.append(rd)}ok.remove();no.remove()};
+   no.onclick=()=>{card.remove();AIH.push({r:'m',t:'[اتلغى إجراء '+action.type+']'})};
+   card.append(ok,no)}
+  c.append(card)}
+ c.scrollIntoView(false)}
+async function aiAsk(){const inp=document.getElementById('aiq');const t=inp.value.trim();if(!t)return;inp.value='';aiBubble('u',t);AIH.push({r:'u',t});
+ const d=el('div','msg model','...');document.getElementById('aichat').append(d);d.scrollIntoView(false);
+ try{const r=await J('/api/admin/ai',{msgs:AIH.slice(-10)});d.remove();aiBubble('m',r.answer,r.action);AIH.push({r:'m',t:r.answer})}
+ catch(e){d.textContent='خطأ: '+e.message}}
+document.getElementById('aisend').onclick=aiAsk;
+document.getElementById('aiq').onkeydown=e=>{if(e.key==='Enter')aiAsk()};
 loadAct();loadCh();
 </script></body></html>
