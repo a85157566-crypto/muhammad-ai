@@ -1,1 +1,54 @@
-{"version": 2, "builds": [{"src": "server.js", "use": "@vercel/node", "config": {"maxDuration": 60}}, {"src": "*.html", "use": "@vercel/static"}, {"src": "manifest.json", "use": "@vercel/static"}, {"src": "sw.js", "use": "@vercel/static"}, {"src": "icon-192.png", "use": "@vercel/static"}, {"src": "icon-512.png", "use": "@vercel/static"}], "routes": [{"src": "/api/(.*)", "dest": "/server.js"}, {"src": "/admin", "dest": "/admin.html"}, {"src": "/", "dest": "/index.html"}]}
+{
+ "version": 2,
+ "builds": [
+  {
+   "src": "server.js",
+   "use": "@vercel/node",
+   "config": {
+    "maxDuration": 60
+   }
+  },
+  {
+   "src": "*.html",
+   "use": "@vercel/static"
+  },
+  {
+   "src": "manifest.json",
+   "use": "@vercel/static"
+  },
+  {
+   "src": "sw.js",
+   "use": "@vercel/static"
+  },
+  {
+   "src": "icon-192.png",
+   "use": "@vercel/static"
+  },
+  {
+   "src": "icon-512.png",
+   "use": "@vercel/static"
+  }
+ ],
+ "routes": [
+  {
+   "src": "/(apple-touch-icon|apple-touch-icon-precomposed)\\.png",
+   "dest": "/server.js"
+  },
+  {
+   "src": "/favicon\\.ico",
+   "dest": "/server.js"
+  },
+  {
+   "src": "/api/(.*)",
+   "dest": "/server.js"
+  },
+  {
+   "src": "/admin",
+   "dest": "/admin.html"
+  },
+  {
+   "src": "/",
+   "dest": "/index.html"
+  }
+ ]
+}
