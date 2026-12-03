@@ -426,7 +426,9 @@ body.light .note::after{color:#0f766e}
 @media (prefers-reduced-motion:reduce){#cav::before,#cav::after{animation:none!important}#call[data-p=think] #cav{animation:none!important}}
 </style>
 </head>
-<body><div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl">M</div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
+<body>
+<div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cbtns"><button class="cb" id="cmute" aria-label="كتم الميكروفون" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="إنهاء المكالمة">📞</button><button class="cb" id="cstop" aria-label="إيقاف الرد">⏹</button></div></div>
+<div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl">M</div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
 <div class="brand">Muhammad AI</div>
@@ -1010,5 +1012,4 @@ btn.onclick=async function(){if(!dp)return;dp.prompt();try{await dp.userChoice}c
 dis.onclick=function(){localStorage.setItem('instDismiss','1');bar.classList.remove('show')};
 addEventListener('appinstalled',function(){bar.classList.remove('show');localStorage.setItem('instDismiss','1')})})();
 </script>
-<div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cbtns"><button class="cb" id="cmute" aria-label="كتم الميكروفون" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="إنهاء المكالمة">📞</button><button class="cb" id="cstop" aria-label="إيقاف الرد">⏹</button></div></div>
 </body></html>
