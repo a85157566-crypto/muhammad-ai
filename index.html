@@ -2,17 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15171a">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muhammad AI">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <title>Muhammad AI</title><!-- v8 -->
 <style>
-:root{--bg:#15171a;--bot:#272a2f;--usr:#a9c0c4;--card:#1e2125;--line:#33373d;--txt:#dcdad4;--mut:#9da1a6;--dark:#111316}
+:root{--bg:#0c1220;--bot:#182239;--usr:#7de3d4;--card:#131b2e;--line:#26334f;--txt:#e9edf5;--mut:#8fa0bd;--dark:#0a0f1c;--acc:#2dd4bf;--acc2:#fb923c}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
 :focus-visible{outline:2px solid #9fbcc2;outline-offset:2px;border-radius:8px}
@@ -205,6 +205,27 @@ html{color-scheme:dark}body.light{color-scheme:light}#off{display:none;position:
 #inst button{flex:none;border-radius:99px;font-size:13px;padding:7px 16px;font-family:inherit;cursor:pointer}
 #inst #instb{background:#dedbd4;color:var(--dark);border:0;font-weight:700}
 #inst #instd{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 12px}
+/* brand refresh: deep navy, glowing M, teal/orange */
+body{background:radial-gradient(1100px 650px at 50% -12%,#17223d 0%,var(--bg) 58%)}
+.auth{background:radial-gradient(900px 520px at 50% -8%,#1a2745 0%,var(--bg) 62%)}
+.logo{background:radial-gradient(circle at 35% 30%,#2b3d63,#0d1526);border:2px solid var(--acc);color:#eafaf6;box-shadow:0 0 22px rgba(45,212,191,.5),0 0 70px rgba(45,212,191,.18);text-shadow:0 0 14px rgba(125,227,212,.9)}
+.brand{background:linear-gradient(90deg,var(--acc),#7dd3fc 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:linear-gradient(135deg,var(--acc),#14b8a6);color:#052925;font-weight:700;box-shadow:0 4px 18px rgba(45,212,191,.22)}
+.row.u .bub{background:linear-gradient(135deg,#5eead4,#67e8f9);color:#062521}
+.freepill{border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.1);color:#fdba74}
+.feats span{border-color:var(--line)}
+#bnav button.on{color:var(--acc);background:rgba(45,212,191,.12)}
+.subbtn:hover{border-color:var(--acc);color:var(--acc)}
+.tc:hover,.tc:focus-visible{border-color:var(--acc)}
+#inst #instb{background:linear-gradient(135deg,var(--acc),#14b8a6);color:#052925}
+body.light{background:#f4f1ea}
+body.light .auth{background:#f4f1ea}
+body.light .logo{background:radial-gradient(circle at 35% 30%,#fff,#e9e7e2);color:#2a2a2d;border-color:#9a9894;box-shadow:0 0 14px rgba(0,0,0,.08);text-shadow:none}
+body.light .brand{background:none;-webkit-background-clip:border-box;color:#2a2a2d}
+body.light .btn{background:#2b2d31;color:#f4f1ea;box-shadow:none;font-weight:600}
+body.light .row.u .bub{background:#d8ecf3;color:#16202a}
+body.light .freepill{background:#fbfaf6;border-color:#d8d3c7;color:#2b2d31}
+body.light #bnav button.on{color:#2b2d31;background:#eceae5}
 </style>
 </head>
 <body><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
