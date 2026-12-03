@@ -322,6 +322,50 @@ header .brand{animation:fadeUp .5s .1s ease both,shine 5s 1s linear infinite}
 @keyframes navPop{from{transform:scale(.85)}to{transform:scale(1)}}
 @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes bubGlow{0%{box-shadow:0 0 0 1px rgba(45,212,191,.7),0 0 26px rgba(45,212,191,.45)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0),0 0 0 rgba(45,212,191,0)}}
+/* showpiece layer */
+.auth{overflow-y:auto;align-items:flex-start}.abox{margin:auto}
+.abox .logo{width:78px;height:78px;font-size:38px;margin-bottom:10px}
+.abox .brand{font-size:clamp(30px,9vw,38px);font-weight:800;letter-spacing:.4px;margin-bottom:2px}
+.abox .tag{font-size:14.5px}
+.feats span{background:linear-gradient(145deg,rgba(45,212,191,.09),rgba(255,255,255,.02) 55%);border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.freepill{box-shadow:0 0 22px rgba(251,146,60,.18)}
+.hero{text-align:center;padding:18px 6px 6px;position:relative}
+.hero::before{content:"";position:absolute;left:50%;top:-10px;width:300px;height:190px;margin-left:-150px;background:radial-gradient(closest-side,rgba(45,212,191,.2),rgba(56,189,248,.07) 55%,transparent);pointer-events:none}.hero>*{position:relative}
+.hg{font-size:clamp(21px,6.2vw,27px);font-weight:800;line-height:1.6;background:linear-gradient(100deg,#e9fffb,var(--acc) 45%,#7dd3fc 75%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hs{color:var(--mut);font-size:14.5px;line-height:1.9;margin:2px 0 12px}
+.hp{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.hp span{font-size:12.5px;padding:4px 11px;border-radius:99px;background:rgba(45,212,191,.09);border:1px solid rgba(45,212,191,.28);color:#a7f3e8}
+.row.b .bub:has(.hero){border:0;background:none;box-shadow:none;animation:none}
+.st{position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(45,212,191,.10),rgba(255,255,255,.025) 42%,rgba(17,26,46,.85));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.28)}
+.st:hover{border-color:rgba(45,212,191,.45)}
+.ei{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:8px;font-style:normal;font-size:20px;background:linear-gradient(145deg,rgba(45,212,191,.28),rgba(56,189,248,.12));border:1px solid rgba(45,212,191,.35);box-shadow:0 0 18px rgba(45,212,191,.28)}
+.st b{display:block;font-weight:800;font-size:15px}
+.tc{border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.26)}
+header{background:linear-gradient(180deg,rgba(21,32,58,.85),rgba(12,18,32,0))}
+.inp{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,rgba(45,212,191,.6),rgba(56,189,248,.25) 50%,rgba(251,146,60,.45)) border-box;box-shadow:0 8px 30px rgba(0,0,0,.4),0 0 24px rgba(45,212,191,.12);transition:box-shadow .25s}
+.inp:focus-within{box-shadow:0 8px 30px rgba(0,0,0,.4),0 0 32px rgba(45,212,191,.35)}
+.row.u .bub{box-shadow:0 6px 22px rgba(45,212,191,.26)}
+.row.b .bub:not(:has(.hero)){background:linear-gradient(160deg,rgba(26,38,64,.92),rgba(16,24,42,.8));border:1px solid rgba(255,255,255,.08);border-radius:18px 18px 18px 4px;padding:12px 15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 20px rgba(0,0,0,.25)}
+.send{background:linear-gradient(135deg,var(--acc),#14b8a6);color:#052925;box-shadow:0 4px 16px rgba(45,212,191,.4)}
+body.light .hg{background:none;color:#2a2a2d;-webkit-background-clip:border-box}
+body.light .hero::before{display:none}
+body.light .hp span{background:#eceae5;border-color:#d8d3c7;color:#2b2d31}
+body.light .st{background:#fbfaf6;border-color:#d8d3c7;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+body.light .ei{background:#eceae5;border-color:#d8d3c7;box-shadow:none}
+body.light .row.b .bub:not(:has(.hero)){background:transparent;border:0;box-shadow:none;padding:6px 4px}
+body.light header,body.light .inp{box-shadow:none}
+body.light .inp{background:#fbfaf6;border-color:#d8d3c7}
+@media (prefers-reduced-motion: no-preference){
+.hero{animation:fadeUp .6s .1s ease both}
+.hero::before{animation:breathe2 5s ease-in-out infinite}
+.hp span{animation:fadeUp .5s ease both}.hp span:nth-child(2){animation-delay:.1s}.hp span:nth-child(3){animation-delay:.2s}
+.st{animation:fadeUp .5s ease both}
+.st:nth-child(2){animation-delay:.07s}.st:nth-child(3){animation-delay:.14s}.st:nth-child(4){animation-delay:.21s}.st:nth-child(5){animation-delay:.28s}.st:nth-child(6){animation-delay:.35s}.st:nth-child(7){animation-delay:.42s}.st:nth-child(8){animation-delay:.49s}
+.ei{animation:floaty 3.6s ease-in-out infinite}.st:nth-child(2n) .ei{animation-delay:.9s}.st:nth-child(3n) .ei{animation-delay:1.8s}
+.hg{background-size:200% 100%;animation:shine 6s linear infinite}
+}
+@keyframes breathe2{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 </style>
 </head>
 <body><div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl">M</div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 أنت أوفلاين، الأسئلة محتاجة إنترنت. المحادثات القديمة لسه قدامك.</div>
@@ -522,8 +566,8 @@ const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبم�
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
 ['📅','جدول مذاكرة','اعمله على قد وقتك',()=>{q.value='اعملّي جدول مذاكرة لمدة أسبوع لمادة: ';q.focus()}],
 ['💡','نصيحة سريعة','تركيز وتنظيم وقت',()=>ask('اديني نصيحة عملية قصيرة تخليني أذاكر بتركيز أكتر النهاردة')]];
-function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"></div>';r.firstChild.textContent=greet()+' أنا محمد، مساعدك الذكي. اسألني في أي حاجة (مذاكرة، برمجة، شغل، أو أي سؤال) أو اختار من اللي تحت:';list.append(r);
- const g=document.createElement('div');g.className='starts';g.id='chips';STARTS.forEach(s=>{const b=document.createElement('button');b.className='st';b.innerHTML=s[0]+' <b></b><small></small>';b.querySelector('b').textContent=s[1];b.querySelector('small').textContent=s[2];b.onclick=()=>{g.remove();s[3]()};g.append(b)});list.append(g)}
+function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"><div class="hero"><div class="hg"></div><div class="hs">أنا محمد، مساعدك الذكي. اسألني في أي حاجة أو اختار من اللي تحت 👇</div><div class="hp"><span>⚡ ردود فورية</span><span>🇪🇬 بالمصري</span><span>🎓 مذاكرة وبرمجة</span></div></div></div>';r.querySelector('.hg').textContent=greet();list.append(r);
+ const g=document.createElement('div');g.className='starts';g.id='chips';STARTS.forEach(s=>{const b=document.createElement('button');b.className='st';b.innerHTML='<i class="ei"></i><b></b><small></small>';b.querySelector('.ei').textContent=s[0];b.querySelector('b').textContent=s[1];b.querySelector('small').textContent=s[2];b.onclick=()=>{g.remove();s[3]()};g.append(b)});list.append(g)}
 function confetti(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','✨','⭐','🎊'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.append(e);setTimeout(()=>e.remove(),3200)}}
 function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob');d.showModal();
  const fin=save=>{localStorage.setItem('ob_done','1');const n=$('obn').value.trim(),m=$('obm').value.trim();if(save&&(n||m)){if(n)localStorage.setItem('nm',n);const f='اسمي '+(n||'—')+(m?'، بدرس '+m:'')+'.';memo=memo?memo:f;sbr('user_memory?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({facts:memo,updated_at:new Date().toISOString()})})}d.close();if(!msgs.length)home()};
