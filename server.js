@@ -86,6 +86,30 @@ async function groq(sys,contents,out,maxTok){
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
+
+const sleep0=ms=>new Promise(z=>setTimeout(z,ms));
+async function* sseLines(body){const dec=new TextDecoder();let buf='';for await(const ch of body){buf+=dec.decode(ch,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(ln)yield ln}}if(buf.trim())yield buf.trim()}
+/* open a streaming provider; resolves {it,abort} once the FIRST text delta has arrived (TTFB-bounded), or null */
+async function openStream(kind,sys,contents,model,ttfb,maxTok,out){
+ const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ttfb);const tag=kind+':'+model.split('/').pop();const t1=Date.now();
+ try{let r;
+  if(kind==='groq'){
+   if(!E.GROQ_API_KEY){clearTimeout(tm);return null}
+   const msgs=[{role:'system',content:String(sys).slice(0,14000)}];
+   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
+   const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.5,stream:true};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
+   r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:ac.signal,body:JSON.stringify(bd)})}
+  else{
+   r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:maxTok}})})}
+  if(!r.ok||!r.body){clearTimeout(tm);if(out)(out.attempts=out.attempts||[]).push(tag+':'+r.status+'@'+(Date.now()-t1));if(kind==='gemini'){if(r.status===429)COOL[model]=Date.now()+60000;else if(r.status===503)COOL[model]=Date.now()+12000}try{ac.abort()}catch(_){}return null}
+  const parse=ln=>{if(!ln.startsWith('data:'))return '';const d=ln.slice(5).trim();if(!d||d==='[DONE]')return '';try{const j=JSON.parse(d);if(kind==='groq'){const c=j.choices&&j.choices[0]&&j.choices[0].delta;return (c&&c.content)||''}const cd=j.candidates&&j.candidates[0]&&j.candidates[0].content;return cd?(cd.parts||[]).map(p=>p.text||'').join(''):''}catch(_){return ''}};
+  const it=sseLines(r.body)[Symbol.asyncIterator]();let first='';
+  while(!first){const n=await it.next();if(n.done)break;first=parse(n.value)}
+  clearTimeout(tm);
+  if(!first){if(out)(out.attempts=out.attempts||[]).push(tag+':empty@'+(Date.now()-t1));try{ac.abort()}catch(_){}return null}
+  if(out)(out.attempts=out.attempts||[]).push(tag+':ok@'+(Date.now()-t1));
+  return {first,model:kind==='groq'?'groq':model,abort:()=>{try{ac.abort()}catch(_){}},next:async()=>{while(true){const n=await it.next();if(n.done)return null;const t=parse(n.value);if(t)return t}}}
+ }catch(_){clearTimeout(tm);if(out)(out.attempts=out.attempts||[]).push(tag+':net@'+(Date.now()-t1));try{ac.abort()}catch(_2){}return null}}
 async function condense(t){
  if(t.length<=6000)return t;
  t=t.slice(0,60000);const parts=[];let i=0;
@@ -163,7 +187,7 @@ module.exports=async(req,res)=>{
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -224,6 +248,19 @@ module.exports=async(req,res)=>{
     const isCode=mode==='code'&&!game;const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:SYS;
     const T0=Date.now();out.t0=T0;
     let a=null;
+    if(stream===true&&!file&&!isCode&&!isMath&&!pro&&mode!=='voice'){
+     const sysS=(game?G[game]+RULE:sysBase)+mem;const maxT=game?1200:3500;let op=null;
+     const gm=E.GROQ_MODEL||'openai/gpt-oss-120b';
+     if(!COOL.groq||COOL.groq<Date.now()){op=await openStream('groq',sysS,ms,gm,6000,maxT,out);if(!op){COOL.groq=Date.now()+20000}}
+     if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T0>20000)break;op=await openStream('gemini',sysS,ms,M,5000,maxT,out);if(op)break}}
+     if(op){
+      res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
+      const ttft=Date.now()-T0;let full=op.first;res.write(JSON.stringify({d:op.first})+'\n');
+      try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T0>54000){op.abort();break}}}catch(_){}
+      if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
+      const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
+      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T0,stream:true,attempts:out.attempts||[]}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
+    }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},tools,out,chain);
     if(!a&&tools.length)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
