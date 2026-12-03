@@ -366,7 +366,7 @@ body.light .inp{background:#fbfaf6;border-color:#d8d3c7}
 }
 @keyframes breathe2{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-/* professional pass v3 call pwa */
+/* professional pass v3 call pwa xm */
 header{padding:12px 16px 6px}
 header .hb{position:absolute;top:12px;height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-weight:600;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);line-height:1}
 header .hic{width:36px;padding:0;font-size:16px}
@@ -424,6 +424,43 @@ body.light .note::after{color:#0f766e}
 #call[data-p=rec] #cptt{background:#ef4444;color:#fff}
 .vwrap{display:none}
 @media (prefers-reduced-motion:reduce){#cav::before,#cav::after{animation:none!important}#call[data-p=think] #cav{animation:none!important}}
+</style>
+<style>/* exam v2 */
+#exd .xh b{font-size:20px;background:linear-gradient(90deg,#2dd4bf,#7dd3fc,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#exd .xs{color:var(--mut);font-size:13px;margin:6px 0 12px;line-height:1.7}
+.xseg{display:flex;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.xseg button{flex:1;background:none;border:0;color:var(--mut);border-radius:10px;padding:9px 4px;font:inherit;font-size:14px}
+.xseg button.on{background:linear-gradient(135deg,rgba(45,212,191,.25),rgba(56,189,248,.15));color:var(--txt);box-shadow:inset 0 0 0 1px rgba(45,212,191,.45)}
+.xdrop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed rgba(45,212,191,.5);border-radius:16px;padding:22px 12px;margin:4px 0 12px;background:rgba(45,212,191,.05);cursor:pointer}
+.xdrop .xdi{font-size:30px}.xdrop small{color:var(--mut)}
+.xrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.xrow select{margin:4px 0 8px!important;padding:9px 6px!important;font-size:14px}.xrow label{font-size:12.5px}
+.xe{color:#e99;min-height:20px;font-size:14px;margin:2px 0 6px}
+.xgo{width:100%}
+.xtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.xcnt{color:var(--mut);font-size:14px}
+.xtm{font-variant-numeric:tabular-nums;background:rgba(45,212,191,.14);border:1px solid rgba(45,212,191,.4);border-radius:99px;padding:4px 12px;font-size:15px;font-weight:700;direction:ltr}
+.xtm.warn{background:rgba(251,146,60,.18);border-color:rgba(251,146,60,.6);color:#fdba74}.xtm.crit{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5;animation:xpulse 1s ease-in-out infinite}
+@keyframes xpulse{50%{transform:scale(1.07)}}
+.xbar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:14px}.xbar i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#38bdf8);border-radius:9px;transition:width .35s ease}
+.xq{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 14px 8px}
+.xq p{font-size:17.5px;line-height:1.8;margin:6px 0 12px}.xtag{font-size:12px;color:var(--acc)}
+.xopt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:11px 12px;margin:8px 0;font:inherit;font-size:16px;transition:transform .12s,border-color .15s,background .15s}
+.xopt i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:14px}
+.xopt.sel{border-color:#2dd4bf;background:rgba(45,212,191,.14);box-shadow:0 0 0 1px rgba(45,212,191,.35),0 6px 18px rgba(45,212,191,.12)}.xopt.sel i{background:#2dd4bf;color:#06201c}
+.xopt:active{transform:scale(.985)}
+.xta{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font:inherit;font-size:16px;margin-bottom:8px}
+.xnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.xnav .btn{flex:1}
+.xres{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 10px}
+.xring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(#2dd4bf calc(var(--p)*1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 30px rgba(45,212,191,.25);transition:background .8s}
+.xring::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--card)}.xring span{position:relative;z-index:1;font-size:24px;font-weight:800}
+.xverd{font-size:17px;font-weight:700}.xtu{background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.5);border-radius:12px;padding:8px;text-align:center;margin-bottom:8px;font-size:14px}
+.xchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.xchips span{border-radius:99px;padding:4px 12px;font-size:13.5px;border:1px solid var(--line)}
+.xchips .ok{color:#86efac;border-color:rgba(134,239,172,.4)}.xchips .bad{color:#fca5a5;border-color:rgba(252,165,165,.4)}.xchips .mid{color:#fdba74;border-color:rgba(253,186,116,.4)}
+.xweak{background:linear-gradient(160deg,rgba(251,146,60,.12),rgba(251,146,60,.04));border:1px solid rgba(251,146,60,.35);border-radius:16px;padding:12px 14px;margin:6px 0}.xweak p{margin:6px 0 0;line-height:1.8;font-size:15px}
+.xr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;border-right:3px solid #ef4444}.xr.ok{border-right-color:#22c55e}.xr.mid{border-right-color:#f59e0b}
+.xr small{display:block;color:var(--mut);margin-top:4px;line-height:1.7}.xr small.rg{color:#86efac}.xrh{display:flex;gap:8px;line-height:1.7}.xrh i{font-style:normal;flex:none}
+.xnav2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}.xnav2 .btn{flex:1 1 100%}
+body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt i{background:#eee}body.light .xring::after{background:#fbfaf6}
+@media (prefers-reduced-motion:reduce){.xtm.crit{animation:none}.xring{transition:none}}
 </style>
 </head>
 <body>
@@ -798,6 +835,75 @@ async function exFinish(){clearInterval(tmr);if(!ex||ex.done)return;ex.done=true
  $('exx').onclick=()=>exd.close();$('exnw').onclick=exSetup}
 exd.addEventListener('close',()=>{clearInterval(tmr)});
 $('sx').onclick=exSetup;
+// ---- exam v2 (mock exam from PDF / text / topic)
+let xm=null,xmT=null,xmSrc='file',xmFile=null;
+const XCSS='';
+function xmClose(){clearInterval(xmT);exd.close()}
+function xmSetup(){side(false);clearInterval(xmT);xm=null;xmFile=null;
+ exd.innerHTML='<div class="xh"><b>📝 وضع الامتحان التجريبي</b><div class="xs">ارفع المحاضرة أو الصق النص، وهجهزلك امتحان متوقّت بتصحيح تلقائي وتحليل لنقاط ضعفك. التجهيز يُحسب سؤال واحد.</div></div>'+
+ '<div class="xseg" role="tablist"><button data-s="file" class="on">📄 ملف PDF</button><button data-s="text">✍️ نص</button><button data-s="topic">💡 موضوع</button></div>'+
+ '<div id="xsrc"></div>'+
+ '<div class="xrow"><div><label>عدد الأسئلة</label><select id="xn"><option value="0">تلقائي</option><option>5</option><option selected>10</option><option>15</option></select></div><div><label>المستوى</label><select id="xl"><option>سهل</option><option selected>متوسط</option><option>صعب</option></select></div><div><label>الوقت</label><select id="xt"><option value="auto" selected>تلقائي</option><option value="0">بدون وقت</option><option value="300">٥ دقائق</option><option value="600">١٠ دقائق</option><option value="1200">٢٠ دقيقة</option></select></div></div>'+
+ '<div id="xe" class="xe"></div><button class="btn xgo" id="xgo">ابدأ الامتحان</button><br><button class="x" id="xx">إغلاق</button>';
+ exd.showModal();$('xx').onclick=xmClose;
+ const draw=()=>{const h=$('xsrc');
+  if(xmSrc==='file')h.innerHTML='<label class="xdrop" id="xdrop"><input type="file" id="xf" accept="application/pdf,.pdf" hidden><span class="xdi">📄</span><span id="xfn">'+(xmFile?EH(xmFile.name):'اضغط هنا واختار ملف PDF للمحاضرة')+'</span><small>'+(xmFile?(xmFile.note||''):'لحد ٢٥ ميجا، والنص لازم يكون قابل للقراءة')+'</small></label>';
+  else if(xmSrc==='text')h.innerHTML='<label>الصق نص المحاضرة</label><textarea id="xtx" rows="6" placeholder="الصق هنا ملخص أو نص المادة..." style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font:inherit;margin:4px 0 10px"></textarea>';
+  else h.innerHTML='<label>المادة / الموضوع</label><input id="xtp" placeholder="مثال: مقدمة المحاسبة - القيد المزدوج">';
+  const f=$('xf');if(f)f.onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.type!=='application/pdf'&&!/\.pdf$/i.test(fl.name))return $('xe').textContent='ارفع ملف PDF بس';
+   if(fl.size>25e6)return $('xe').textContent='حجم الملف لازم يكون أقل من ٢٥ ميجا';$('xe').textContent='';$('xfn').textContent='⏳ بقرأ الملف...';
+   try{const t=await pdfText(fl);if(t.length>=200){xmFile={name:fl.name,text:t,note:'تمت قراءة '+ar(Math.round(t.length/1000))+' ألف حرف ✓'}}
+    else if(fl.size<3.5e6){const b=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(fl)});xmFile={name:fl.name,file:{mime:'application/pdf',data:b},note:'ملف ممسوح، هقراه بالذكاء الاصطناعي ✓'}}
+    else{xmFile=null;$('xe').textContent='الملف ده صور ممسوحة وكبير. جرّب ملف أصغر من ٣ ميجا أو الصق النص.'}}
+   catch(_){xmFile=null;$('xe').textContent='تعذّر قراءة الملف'}draw()}};
+ exd.querySelectorAll('.xseg button').forEach(b=>b.onclick=()=>{xmSrc=b.dataset.s;exd.querySelectorAll('.xseg button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ xmSrc='file';draw();
+ $('xgo').onclick=async()=>{const e=$('xe');e.textContent='';let ex2={v2:true,level:$('xl').value,n:+$('xn').value||0};
+  if(xmSrc==='file'){if(!xmFile)return e.textContent='اختار ملف PDF الأول';if(xmFile.text)ex2.text=xmFile.text;else ex2.file=xmFile.file;ex2.subject=xmFile.name.replace(/\.pdf$/i,'')}
+  else if(xmSrc==='text'){const t=($('xtx').value||'').trim();if(t.length<80)return e.textContent='الصق نص أطول شوية (٨٠ حرف على الأقل)';ex2.text=t;ex2.subject='نص ملصوق'}
+  else{const t=($('xtp').value||'').trim();if(!t)return e.textContent='اكتب الموضوع';ex2.subject=t}
+  const tsel=$('xt').value;
+  $('xgo').disabled=true;const steps=['بقرأ المادة 📖','بحدد أهم النقط 🎯','بألّف الأسئلة ✍️','بظبط الإجابات ✅'];let si=0;$('xgo').textContent=steps[0];const st=setInterval(()=>{si=Math.min(steps.length-1,si+1);$('xgo').textContent=steps[si]},4500);
+  try{const {j}=await api('/api/chat',{method:'POST',body:JSON.stringify({exam:ex2})});clearInterval(st);
+   if(j.wall){xmClose();wall();return}if(!j.exam){e.textContent=j.error||'حصل خطأ';$('xgo').disabled=false;$('xgo').textContent='ابدأ الامتحان';return}
+   cnt(j);const left=tsel==='auto'?(j.secs||j.exam.length*70):(+tsel);xm={subject:ex2.subject,qs:j.exam,i:0,ans:[],left,total:left,level:ex2.level};xmRender();
+   if(left){xmT=setInterval(()=>{xm.left--;xmTick();if(xm.left<=0){clearInterval(xmT);xmFinish(true)}},1000)}}
+  catch(_){clearInterval(st);e.textContent='تعذّر الاتصال';$('xgo').disabled=false;$('xgo').textContent='ابدأ الامتحان'}}}
+function xmTick(){const t=$('xtm');if(!t||!xm)return;t.textContent='⏱ '+fmt(Math.max(0,xm.left));t.className='xtm'+(xm.left<=20?' crit':xm.left<=60?' warn':'')}
+function xmRender(){const q0=xm.qs[xm.i],n=xm.qs.length,last=xm.i===n-1;
+ const body=q0.t==='sa'?'<textarea id="xans" class="xta" rows="5" placeholder="اكتب إجابتك هنا...">'+EH(xm.ans[xm.i]||'')+'</textarea>':q0.o.map((o,k)=>'<button class="xopt'+(xm.ans[xm.i]===k?' sel':'')+'" data-k="'+k+'"><i>'+['أ','ب','ج','د'][k]+'</i><span>'+EH(o)+'</span></button>').join('');
+ exd.innerHTML='<div class="xtop"><span class="xcnt">سؤال '+ar(xm.i+1)+' من '+ar(n)+'</span>'+(xm.total?'<span id="xtm" class="xtm"></span>':'')+'</div><div class="xbar"><i style="width:'+Math.round((xm.i+1)*100/n)+'%"></i></div>'+
+ '<div class="xq"><div class="xtag">'+(q0.t==='sa'?'إجابة قصيرة ✍️':'اختيار من متعدد')+'</div><p>'+EH(q0.q)+'</p>'+body+'</div>'+
+ '<div class="xnav">'+(xm.i>0?'<button class="x" id="xpv">السابق</button>':'<span></span>')+'<button class="btn" id="xnx">'+(last?'إنهاء وتصحيح 🏁':'التالي')+'</button></div>';
+ xmTick();
+ exd.querySelectorAll('.xopt').forEach(b=>b.onclick=()=>{xm.ans[xm.i]=+b.dataset.k;exd.querySelectorAll('.xopt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
+ const sv=()=>{const a=$('xans');if(a)xm.ans[xm.i]=a.value};
+ $('xnx').onclick=()=>{sv();if(last)xmFinish(false);else{xm.i++;xmRender()}};const pv=$('xpv');if(pv)pv.onclick=()=>{sv();xm.i--;xmRender()}}
+async function xmFinish(timeUp){if(!xm||xm.done)return;const a0=$('xans');if(a0&&xm.qs[xm.i]&&xm.qs[xm.i].t==='sa')xm.ans[xm.i]=a0.value;xm.done=true;clearInterval(xmT);
+ const n=xm.qs.length;let mc=0,mt=0;xm.qs.forEach((x,k)=>{if(x.t!=='sa'){mt++;if(xm.ans[k]===x.a)mc++}});
+ const sat=xm.qs.filter(x=>x.t==='sa').length;
+ exd.innerHTML=(timeUp?'<div class="xtu">⏰ الوقت خلص، اتسلّمت إجاباتك</div>':'')+'<div class="xres"><div class="xring" id="xring"><span id="xsc">…</span></div><div id="xverd" class="xverd">بصحّح إجاباتك...</div></div><div class="xchips" id="xchips"></div><div id="xweak" class="xweak"><div class="skl"></div><div class="skl" style="width:70%"></div></div><div id="xrev"></div><div class="xnav2"><button class="btn" id="xnw">امتحان جديد</button><button class="x" id="xrt" style="display:none">أعد الأسئلة الغلط</button><button class="x" id="xx">إغلاق</button></div>';
+ $('xx').onclick=xmClose;$('xnw').onclick=xmSetup;
+ let sg=null,weak='';
+ const items=xm.qs.map((x,k)=>x.t==='sa'?{t:'sa',q:x.q,m:x.m,u:String(xm.ans[k]||'').slice(0,1500)}:{t:'mcq',q:x.q,c:x.o[x.a],p:xm.ans[k]!=null?x.o[xm.ans[k]]:'',ok:xm.ans[k]===x.a});
+ try{const {j}=await api('/api/chat',{method:'POST',body:JSON.stringify({grade:{subject:xm.subject,items}})});if(j&&Array.isArray(j.g)){sg=j.g;weak=j.weak||''}}catch(_){}
+ const sc=xm.qs.map((x,k)=>{if(x.t!=='sa')return xm.ans[k]===x.a?1:0;const g=sg&&sg.find(z=>z.i===k);const v=g&&typeof g.s==='number'?g.s:(String(xm.ans[k]||'').trim()?0:0);return Math.max(0,Math.min(1,v))});
+ const tot=sc.reduce((a,b)=>a+b,0),pct=Math.round(tot*100/n);
+ const wrongIdx=sc.map((v,k)=>v<1?k:-1).filter(k=>k>=0);
+ const ring=$('xring'),scEl=$('xsc');ring.style.setProperty('--p',pct);let c0=0;const target=tot;const stp=()=>{c0=Math.min(target,c0+Math.max(.1,target/22));scEl.textContent=ar((Math.round(c0*2)/2).toString().replace('.5','٫٥'))+' / '+ar(n);if(c0<target)requestAnimationFrame(stp)};stp();
+ $('xverd').textContent=ar(pct)+'٪ · '+(pct>=85?'ممتاز 👏':pct>=60?'كويس، كمّل 💪':'محتاج مراجعة 📚');
+ if(pct>=85)confetti();
+ $('xchips').innerHTML='<span class="ok">✓ '+ar(sc.filter(v=>v>=1).length)+' صح</span><span class="bad">✗ '+ar(sc.filter(v=>v===0).length)+' غلط</span>'+(sc.some((v,k)=>xm.qs[k].t==='sa'&&v>0&&v<1)?'<span class="mid">◐ '+ar(sc.filter((v,k)=>xm.qs[k].t==='sa'&&v>0&&v<1).length)+' جزئي</span>':'')+(sat?'<span class="mid">✍️ '+ar(sat)+' قصيرة</span>':'');
+ $('xweak').innerHTML=weak?'<b>🎯 نقاط ضعفك</b><p>'+EH(weak)+'</p>':(wrongIdx.length?'<b>🎯 نقاط ضعفك</b><p>راجع الأسئلة اللي غلطت فيها تحت، وركّز على الشرح بتاعها.</p>':'<b>🌟 أداء ممتاز</b><p>مفيش نقاط ضعف ظاهرة في الامتحان ده.</p>');
+ $('xrev').innerHTML='<b style="display:block;margin:14px 0 6px">مراجعة الأسئلة</b>'+xm.qs.map((x,k)=>{const v=sc[k],cls=v>=1?'ok':v>0?'mid':'bad';const g=sg&&sg.find(z=>z.i===k);
+  const you=x.t==='sa'?(String(xm.ans[k]||'').trim()||'(بدون إجابة)'):(xm.ans[k]!=null?x.o[xm.ans[k]]:'(بدون إجابة)');const right=x.t==='sa'?x.m:x.o[x.a];
+  return '<div class="xr '+cls+'"><div class="xrh"><i>'+(v>=1?'✓':v>0?'◐':'✗')+'</i><span>'+ar(k+1)+'. '+EH(x.q)+'</span></div><small>إجابتك: '+EH(you)+'</small>'+(v<1?'<small class="rg">الإجابة الصح: '+EH(right||'')+'</small>':'')+(g&&g.f?'<small>'+EH(g.f)+'</small>':'')+(x.e?'<small>'+EH(x.e)+'</small>':'')+'</div>'}).join('');
+ const wr=wrongIdx.filter(k=>xm.qs[k]).map(k=>({subject:xm.subject.slice(0,80),q:xm.qs[k].q,correct:String(xm.qs[k].t==='sa'?xm.qs[k].m:xm.qs[k].o[xm.qs[k].a]||'').slice(0,500),picked:String((xm.qs[k].t==='sa'?xm.ans[k]:(xm.ans[k]!=null?xm.qs[k].o[xm.ans[k]]:''))||'(بدون إجابة)').slice(0,500),explain:String(xm.qs[k].e||'').slice(0,500)}));
+ if(wr.length)sbr('exam_mistakes',{method:'POST',body:JSON.stringify(wr)});
+ if(wrongIdx.length&&wrongIdx.length<n){const rt=$('xrt');rt.style.display='';rt.onclick=()=>{const qs=wrongIdx.map(k=>xm.qs[k]);clearInterval(xmT);xm={subject:xm.subject,qs,i:0,ans:[],left:0,total:0};xmRender()}}}
+exd.addEventListener('close',()=>{clearInterval(xmT)});
+$('sx').onclick=xmSetup;
+
 async function mistakes(){side(false);const r=await sbr('exam_mistakes?select=id,subject,q,correct,picked,explain&order=id.desc&limit=100')||[];
  exd.innerHTML='<b>❌ أخطائي</b>'+(r.length?'<button class="btn" id="exrv">🔁 مراجعة ذكية بالتكرار المتباعد</button>':'')+(r.length?r.map(w=>'<div class="mk" data-id="'+w.id+'"><small>'+EH(w.subject)+'</small>'+EH(w.q)+'<small>إجابتك: '+EH(w.picked)+'</small><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>'+EH(w.explain)+'</small><button class="x" data-del="'+w.id+'">حذف</button></div>').join(''):'<p style="color:var(--mut)">مفيش أخطاء محفوظة لسه.</p>')+'<br><button class="x" id="exx">إغلاق</button>';
  exd.showModal();$('exx').onclick=()=>exd.close();exd.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await sbr('exam_mistakes?id=eq.'+b.dataset.del,{method:'DELETE'});b.closest('.mk').remove()});if(r.length)$('exrv').onclick=()=>srStart(r)}
