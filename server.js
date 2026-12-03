@@ -152,6 +152,8 @@ module.exports=async(req,res)=>{
    const g=await sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'});const p=await g.json();
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/announcement'){const r=await sb('/rest/v1/rpc/current_announcement',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);const an=Array.isArray(j)&&j[0];return send(res,200,an?{id:an.id,text:an.text,at:an.created_at}:{})}
+   if(url==='/api/ref/me'){const r=await sb('/rest/v1/rpc/ref_me',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);return send(res,200,j||{})}
+   if(url==='/api/ref/claim'&&req.method==='POST'){const b=await body(req);const ip=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||null;const r=await sb('/rest/v1/rpc/ref_claim',t,{method:'POST',body:JSON.stringify({p_code:String((b&&b.code)||'').slice(0,20),p_ip:ip})});const j=await r.json().catch(()=>null);return send(res,200,j&&j.ok!==undefined?j:{ok:false,err:'server'})}
    if(url==='/api/stt'&&req.method==='POST'){
     let {audio,mime}=await body(req);
     if(!audio||typeof audio!=='string'||audio.length>6e6)return send(res,400,{error:'empty'});
@@ -248,6 +250,7 @@ module.exports=async(req,res)=>{
     if(url==='/api/admin/challenges'){const r=await rpc('admin_challenges');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(url==='/api/admin/activity'){const r=await rpc('admin_activity');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(url==='/api/admin/ann'){const r=await rpc('admin_announcements');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/referrals'){const r=await rpc('admin_referrals');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(req.method==='POST'&&['/api/admin/convs','/api/admin/msgs','/api/admin/challenge','/api/admin/challenge/del'].includes(url)){const b=await body(req);const UU=/^[0-9a-f-]{36}$/i;let r;
      if(url==='/api/admin/convs'){if(!UU.test(String(b.uid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_convs',{uid:b.uid})}
      else if(url==='/api/admin/msgs'){if(!UU.test(String(b.cid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_msgs',{cid:b.cid})}
@@ -270,9 +273,9 @@ module.exports=async(req,res)=>{
     if(url==='/api/admin/ai'&&req.method==='POST'){const b=await body(req);
      const amsgs=(Array.isArray(b.msgs)?b.msgs:[]).slice(-10).map(m=>({r:m.r==='m'?'m':'u',t:String(m.t||'').slice(0,2000)}));while(amsgs.length&&amsgs[0].r!=='u')amsgs.shift();
      if(!amsgs.length||amsgs[amsgs.length-1].r!=='u')return send(res,400,{error:'اكتب سؤال'});
-     const [st,us,act,lg]=await Promise.all([rpc('admin_stats'),rpc('admin_users'),rpc('admin_activity'),rpc('admin_recent_actions')]);
+     const [st,us,act,lg,rf]=await Promise.all([rpc('admin_stats'),rpc('admin_users'),rpc('admin_activity'),rpc('admin_recent_actions'),rpc('admin_referrals')]);
      const users=(us.ok&&Array.isArray(us.j)?us.j:[]).slice(0,60).map(x=>({id:x.id,email:x.email,sub:!!x.is_subscribed,sub_until:x.sub_until||null,used:x.used,total:x.total_asked,convs:x.convs,msgs:x.msgs,last_active:x.last_active}));
-     const ctx={today:new Date().toISOString().slice(0,10),stats:st.ok?st.j:{},users,per_day:act.ok?(act.j.per_day||[]):[],per_mode:act.ok?(act.j.per_mode||[]):[],recent_user_msgs:act.ok?(act.j.recent||[]).slice(0,10).map(x=>({email:x.email,at:x.created_at,text:String(x.content||'').slice(0,180)})):[],recent_admin_actions:lg.ok?lg.j:[]};
+     const ctx={today:new Date().toISOString().slice(0,10),stats:st.ok?st.j:{},users,per_day:act.ok?(act.j.per_day||[]):[],per_mode:act.ok?(act.j.per_mode||[]):[],recent_user_msgs:act.ok?(act.j.recent||[]).slice(0,10).map(x=>({email:x.email,at:x.created_at,text:String(x.content||'').slice(0,180)})):[],recent_admin_actions:lg.ok?lg.j:[],referrals:(rf.ok&&Array.isArray(rf.j)?rf.j:[]).slice(0,30).map(x=>({email:x.email,count:x.count,rewarded:!!x.rewarded}))};
      const ASYS='أنت مساعد الأدمن جوه لوحة تحكم موقع "Muhammad AI". بتكلم الأدمن (محمد، صاحب الموقع) بالعامية المصرية، باختصار وبدقة. معاك صورة حية من بيانات الموقع في JSON تحت. قواعد: (1) جاوب من البيانات دي بس، وماتخترعش أرقام؛ لو معلومة ناقصة قول مش موجودة. (2) الأرقام بأرقام عربية عادية. (3) لو الأدمن طلب إجراء تغيير: متنفذوش بنفسك، اكتب شرح قصير للإجراء اللي هيتم، وبعده في سطر لوحده في الآخر JSON بالشكل: ACTION {"type":"...","...":"..."}. الأنواع المتاحة بس: reset_quota {"type":"reset_quota","email":"..."} لتصفير عدّاد الأسئلة المجانية لمستخدم؛ set_sub {"type":"set_sub","email":"...","days":30} لتفعيل أو تمديد الاشتراك (days=0 يلغي)؛ delete_user {"type":"delete_user","email":"..."} لحذف حساب نهائيًا (حذّر إنه نهائي)؛ del_challenge {"type":"del_challenge","id":5} لحذف تحدي؛ announce {"type":"announce","text":"..."} لنشر إعلان يظهر لكل المستخدمين جوه الموقع؛ add_challenge {"type":"add_challenge","title":"...","qs":[{"q":"سؤال","o":["أ","ب","ج"],"a":0,"e":"شرح"}],"day":null} لإضافة تحدي يومي (a رقم الإجابة الصحيحة بدءًا من 0). ممنوع أي إجراء تاني. لو الطلب قراءة أو سؤال، جاوب عادي من غير ACTION خالص. (4) المستخدمين والتحديات في البيانات؛ استخدم إيميل المستخدم زي ما هو مكتوب بالظبط.';
      const gmsgs=amsgs.map(m=>({role:m.r==='m'?'model':'user',parts:[{text:m.t}]}));
      const aout={t0:Date.now()};let a=null;
