@@ -173,9 +173,10 @@ module.exports=async(req,res)=>{
    catch(e){return send(res,502,{error:'tts-failed'})}}
 
   if(url.startsWith('/api/')){
-   const t=(req.headers.authorization||'').replace(/^Bearer /,'');const u=await user(t);
+   const t=(req.headers.authorization||'').replace(/^Bearer /,'');
+   const [u,g]=await Promise.all([user(t),sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'}).catch(()=>null)]);
    if(!u)return send(res,401,{error:'سجّل الدخول الأول'});
-   const g=await sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'});const p=await g.json();
+   const p=g?await g.json().catch(()=>null):null;
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/announcement'){const r=await sb('/rest/v1/rpc/current_announcement',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);const an=Array.isArray(j)&&j[0];return send(res,200,an?{id:an.id,text:an.text,at:an.created_at}:{})}
    if(url==='/api/ref/me'){const r=await sb('/rest/v1/rpc/ref_me',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);return send(res,200,j||{})}
