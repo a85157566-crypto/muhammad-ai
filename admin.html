@@ -23,6 +23,10 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <h2>آخر نشاط</h2><ul class="act" id="act"></ul>
 <h2>النشاط (آخر ١٤ يوم)</h2><div class="box"><div id="pd"></div><div id="pm" style="margin-top:12px"></div></div>
 <h2>آخر الرسائل (من المستخدمين)</h2><div class="box" id="rc"></div>
+<h2>الإعلانات 📢</h2>
+<div style="color:var(--mut);font-size:13px">آخر إعلان مفعّل بيظهر كشريط لكل المستخدمين جوه الموقع (وكل مستخدم يقدر يخفيه).</div>
+<div class="box"><textarea id="annt" rows="2" maxlength="500" placeholder="اكتب الإعلان هنا..." style="width:100%;background:#101012;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit"></textarea><button id="annp" style="margin-top:6px">نشر الإعلان</button></div>
+<div id="annl"></div>
 <h2>التحديات اليومية</h2>
 <div style="color:var(--mut);font-size:13px">لو فيه تحدي مفعّل لتاريخ النهاردة بيظهر للمستخدمين، ولو مفيش بيختار تحدي عشوائي من اللي من غير تاريخ، ولو مفيش خالص بيتولّد بالذكاء الاصطناعي زي الأول.</div>
 <div id="chl"></div><button id="chnew" style="margin-top:8px">+ تحدي جديد</button>
@@ -82,11 +86,11 @@ document.getElementById('s').oninput=draw;document.getElementById('f').onchange=
 let AIH=[];
 function aiBubble(role,text,action){const c=document.getElementById('aichat');const d=el('div','msg '+(role==='u'?'user':'model'),text);c.append(d);
  if(action){const card=el('div','box');card.style.border='1px solid #6c7fd8';
-  const desc={reset_quota:'تصفير عدّاد الأسئلة لـ ',set_sub:'ضبط اشتراك ',delete_user:'حذف حساب نهائيًا: ',del_challenge:'حذف التحدي رقم ',add_challenge:'إضافة تحدي جديد: '}[action.type]||action.type;
-  card.append(el('b','','إجراء مقترح: '+desc+(action.email||action.title||action.id||'')+(action.type==='set_sub'?' لـ '+(action.days||0)+' يوم':'')));
+  const desc={reset_quota:'تصفير عدّاد الأسئلة لـ ',set_sub:'ضبط اشتراك ',delete_user:'حذف حساب نهائيًا: ',del_challenge:'حذف التحدي رقم ',add_challenge:'إضافة تحدي جديد: ',announce:'نشر إعلان لكل المستخدمين: '}[action.type]||action.type;
+  card.append(el('b','','إجراء مقترح: '+desc+(action.email||action.title||action.text||action.id||'')+(action.type==='set_sub'?' لـ '+(action.days||0)+' يوم':'')));
   if(action.found===false&&action.email){const w=el('div','','الإيميل ده مش في قائمة المستخدمين - متنفذش');w.style.color='#d99';card.append(w)}
   else{const ok=el('button','','تأكيد التنفيذ');const no=el('button','o','إلغاء');
-   ok.onclick=async()=>{ok.disabled=true;no.disabled=true;ok.textContent='...';try{const r=await J('/api/admin/ai/act',{action});const rd=el('div','',r.result);rd.style.color=r.ok?'#8fbf9a':'#d99';card.append(rd);AIH.push({r:'m',t:'[نتيجة تنفيذ '+action.type+': '+r.result+']'});load();loadCh()}catch(e){const rd=el('div','','خطأ: '+e.message);rd.style.color='#d99';card.append(rd)}ok.remove();no.remove()};
+   ok.onclick=async()=>{ok.disabled=true;no.disabled=true;ok.textContent='...';try{const r=await J('/api/admin/ai/act',{action});const rd=el('div','',r.result);rd.style.color=r.ok?'#8fbf9a':'#d99';card.append(rd);AIH.push({r:'m',t:'[نتيجة تنفيذ '+action.type+': '+r.result+']'});load();loadCh();loadAnn()}catch(e){const rd=el('div','','خطأ: '+e.message);rd.style.color='#d99';card.append(rd)}ok.remove();no.remove()};
    no.onclick=()=>{card.remove();AIH.push({r:'m',t:'[اتلغى إجراء '+action.type+']'})};
    card.append(ok,no)}
   c.append(card)}
@@ -97,5 +101,7 @@ async function aiAsk(){const inp=document.getElementById('aiq');const t=inp.valu
  catch(e){d.textContent='خطأ: '+e.message}}
 document.getElementById('aisend').onclick=aiAsk;
 document.getElementById('aiq').onkeydown=e=>{if(e.key==='Enter')aiAsk()};
-loadAct();loadCh();
+async function loadAnn(){try{const L=await J('/api/admin/ann');const w=document.getElementById('annl');w.innerHTML='';L.forEach(a=>{const d=el('div','box');d.append(el('div','',a.text),el('small','',D(a.created_at)+' · '+(a.active?'مفعّل':'متوقف')));const t=el('button','o',a.active?'سحب الإعلان':'إعادة تفعيل');t.onclick=async()=>{await J('/api/admin/ann/set',{id:a.id,active:!a.active});loadAnn()};const x=el('button','d','حذف');x.onclick=async()=>{if(confirm('حذف الإعلان؟')){await J('/api/admin/ann/del',{id:a.id});loadAnn()}};d.append(t,x);w.append(d)});if(!L.length)w.append(el('div','box','مفيش إعلانات.'))}catch(e){}}
+document.getElementById('annp').onclick=async()=>{const t=document.getElementById('annt').value.trim();if(!t)return;await J('/api/admin/ann/add',{text:t});document.getElementById('annt').value='';loadAnn()};
+loadAct();loadCh();loadAnn();
 </script></body></html>
