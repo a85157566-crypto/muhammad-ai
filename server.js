@@ -264,14 +264,15 @@ module.exports=async(req,res)=>{
      const amsgs=(Array.isArray(b.msgs)?b.msgs:[]).slice(-10).map(m=>({r:m.r==='m'?'m':'u',t:String(m.t||'').slice(0,2000)}));while(amsgs.length&&amsgs[0].r!=='u')amsgs.shift();
      if(!amsgs.length||amsgs[amsgs.length-1].r!=='u')return send(res,400,{error:'اكتب سؤال'});
      const [st,us,act,lg]=await Promise.all([rpc('admin_stats'),rpc('admin_users'),rpc('admin_activity'),rpc('admin_recent_actions')]);
-     const users=(us.ok&&Array.isArray(us.j)?us.j:[]).slice(0,60).map(x=>({email:x.email,sub:!!x.is_subscribed,sub_until:x.sub_until||null,used:x.used,total:x.total_asked,convs:x.convs,msgs:x.msgs,last_active:x.last_active}));
+     const users=(us.ok&&Array.isArray(us.j)?us.j:[]).slice(0,60).map(x=>({id:x.id,email:x.email,sub:!!x.is_subscribed,sub_until:x.sub_until||null,used:x.used,total:x.total_asked,convs:x.convs,msgs:x.msgs,last_active:x.last_active}));
      const ctx={today:new Date().toISOString().slice(0,10),stats:st.ok?st.j:{},users,per_day:act.ok?(act.j.per_day||[]):[],per_mode:act.ok?(act.j.per_mode||[]):[],recent_user_msgs:act.ok?(act.j.recent||[]).slice(0,10).map(x=>({email:x.email,at:x.created_at,text:String(x.content||'').slice(0,180)})):[],recent_admin_actions:lg.ok?lg.j:[]};
      const ASYS='أنت مساعد الأدمن جوه لوحة تحكم موقع "Muhammad AI". بتكلم الأدمن (محمد، صاحب الموقع) بالعامية المصرية، باختصار وبدقة. معاك صورة حية من بيانات الموقع في JSON تحت. قواعد: (1) جاوب من البيانات دي بس، وماتخترعش أرقام؛ لو معلومة ناقصة قول مش موجودة. (2) الأرقام بأرقام عربية عادية. (3) لو الأدمن طلب إجراء تغيير: متنفذوش بنفسك، اكتب شرح قصير للإجراء اللي هيتم، وبعده في سطر لوحده في الآخر JSON بالشكل: ACTION {"type":"...","...":"..."}. الأنواع المتاحة بس: reset_quota {"type":"reset_quota","email":"..."} لتصفير عدّاد الأسئلة المجانية لمستخدم؛ set_sub {"type":"set_sub","email":"...","days":30} لتفعيل أو تمديد الاشتراك (days=0 يلغي)؛ delete_user {"type":"delete_user","email":"..."} لحذف حساب نهائيًا (حذّر إنه نهائي)؛ del_challenge {"type":"del_challenge","id":5} لحذف تحدي؛ add_challenge {"type":"add_challenge","title":"...","qs":[{"q":"سؤال","o":["أ","ب","ج"],"a":0,"e":"شرح"}],"day":null} لإضافة تحدي يومي (a رقم الإجابة الصحيحة بدءًا من 0). ممنوع أي إجراء تاني. لو الطلب قراءة أو سؤال، جاوب عادي من غير ACTION خالص. (4) المستخدمين والتحديات في البيانات؛ استخدم إيميل المستخدم زي ما هو مكتوب بالظبط.';
      const gmsgs=amsgs.map(m=>({role:m.r==='m'?'model':'user',parts:[{text:m.t}]}));
-     const aout={};let a=null;
-     try{a=await gemini(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,12000),gmsgs,{temperature:0.3,maxOutputTokens:2500},null,aout,null)}catch(_){}
-     if(!a){try{a=await groq(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,10000),gmsgs,aout,2500)}catch(_){}}
-     if(!a){try{a=await orouter(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,8000),gmsgs,aout,Date.now())}catch(_){}}
+     const aout={t0:Date.now()};let a=null;
+     for(let tr=0;tr<2&&!a;tr++){if(tr)await new Promise(r=>setTimeout(r,2000));
+      try{a=await gemini(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,12000),gmsgs,{temperature:0.3,maxOutputTokens:2500},null,aout,null)}catch(_){}
+      if(!a){try{a=await groq(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,10000),gmsgs,aout,2500)}catch(_){}}
+      if(!a){try{a=await orouter(ASYS+'\n\nبيانات الموقع الحالية:\n'+JSON.stringify(ctx).slice(0,8000),gmsgs,aout,aout.t0)}catch(_){}}}
      if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني'});
      let action=null;const m2=String(a).match(/ACTION\s+(\{[\s\S]*?\})\s*$/);
      let clean=String(a);
