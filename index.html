@@ -684,15 +684,15 @@ $('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechReco
 let vmode=false,vrec=null,vphase=null,vptt=false,vsrErr=0,vmedia=null,vchunks=[];
 const VPH={listen:'🎧 بسمعك... اتكلم براحتك',think:'🤔 لحظة، بفكر...',speak:'🔊 برد عليك — اضغط الشريط عشان توقفني',ptt:'🎤 دوس المايك واتكلم، ودوس تاني لما تخلص',rec:'🔴 بتسجل... دوس المايك لما تخلص كلامك',err:'⚠️ مسمعتكش كويس، جرب تاني'};
 const CPH={listen:'بسمعك... اتكلم',think:'بفكّر...',speak:'بيرد عليك',ptt:'دوس على المايك واتكلم',rec:'بسجّل... دوس تاني لما تخلص',err:'مسمعتكش كويس، جرّب تاني',muted:'الميكروفون مكتوم'};
-let vmuted=false,vcT=0,vcS=0;
+let vmuted=false,vcT=0,vcS=0,vfz=0;
 function vSet(p){vphase=p;const e=$('vstate');if(e)e.textContent=VPH[p]||'';const b=$('vbar');if(b)b.dataset.p=p||'';const c=$('call');if(c){c.dataset.p=p||'';$('cstate').textContent=CPH[p]||''}}
 function vCap(t,w){const e=$('ccap');if(!e)return;e.dataset.w=w;e.textContent=t.length>220?'…'+t.slice(-220):t}
 function vResume(){if(!vmode)return;if(vmuted){vSet('muted');return}if(vptt){vSet('ptt');return}vStart()}
 function vStart(){if(!vmode||vmuted)return;if(vptt){vSet('ptt');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return vOn(false);
  try{vrec&&vrec.abort()}catch(_){}
  vrec=new SR();vrec.lang='ar-EG';vrec.interimResults=true;vrec.continuous=false;vSet('listen');
- vrec.onresult=e=>{let fin='',all='';for(const r of e.results){all+=r[0].transcript;if(r.isFinal)fin+=r[0].transcript}if(all)vCap(all,'me');
-  if(fin.trim()){try{vrec.stop()}catch(_){}vSet('think');send(fin.trim(),{mode:'voice'})}};
+ vrec.onresult=e=>{let fin='',all='';for(const r of e.results){all+=r[0].transcript;if(r.isFinal)fin+=r[0].transcript}if(all)vCap(all,'me');clearTimeout(vfz);if(all.trim().length>2&&!fin.trim()&&vphase==='listen')vfz=setTimeout(()=>{if(vphase!=='listen'||!vmode)return;const t=all.trim();try{vrec.stop()}catch(_){}vSet('think');send(t,{mode:'voice'})},800);
+  if(fin.trim()){clearTimeout(vfz);try{vrec.stop()}catch(_){}vSet('think');send(fin.trim(),{mode:'voice'})}};
  vrec.onerror=ev=>{if(!vmode)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){vOn(false);alert('لازم تسمح بالميكروفون عشان المحادثة الصوتية');return}if(ev.error!=='aborted'){vsrErr++;if(vsrErr>=2&&window.MediaRecorder&&navigator.mediaDevices){vptt=true;try{vrec.abort()}catch(_){}vSet('ptt');return}setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},900)}};
  vrec.onend=()=>{if(vmode&&vphase==='listen')setTimeout(()=>{if(vmode&&vphase==='listen')vStart()},350)};
  try{vrec.start()}catch(_){setTimeout(()=>{if(vmode)vStart()},900)}}
@@ -733,7 +733,7 @@ async function vNext(){if(vplay||!vmode)return;const it=vq.shift();if(!it){if(vd
  if(it.err||!it.u){loc();return}
  const a=vAudio();let fell=false;a.onended=fin;a.onerror=()=>{if(!fell){fell=true;loc()}};vWire(a);vWave();a.src=it.u;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(!fell){fell=true;loc()}})}
 function vFinish(){vdone=true;if(!vplay)vNext()}
-function vFeed(acc){vCap(acc,'ai');if(vfirst)return;const m=acc.match(/^[\s\S]{14,}?[.!؟?\n]/);if(m){vfirst=true;vsent=m[0].length;vQAdd(m[0])}}
+function vFeed(acc){vCap(acc,'ai');if(vfirst)return;const m=acc.match(/^[\s\S]{10,}?[.!؟?\n،,]/);if(m){vfirst=true;vsent=m[0].length;vQAdd(m[0])}}
 function vStopTalk(){vq=[];vdone=true;vplay=false;if(vaud){try{vaud.pause()}catch(_){}}if('speechSynthesis' in window)speechSynthesis.cancel();vResume()}
 function vRecMime(){for(const m of ['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
 async function vRec(){if(!vmode||!vptt)return;
