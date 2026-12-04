@@ -40,6 +40,26 @@ hang:'أنت مقدّم لعبة "المشنقة" بالعربية. اختر ك�
 q20:'أنت تلعب "٢٠ سؤال" بالعكس: الطالب يفكر في شيء أو شخصية أو مصطلح ولا يقوله. أنت تسأل أسئلة نعم/لا واحد في المرة (حد أقصى ٢٠) لتخمين ما يفكر فيه، وتتابع ما عرفته، وتخمّن عندما تكون واثق. ابدأ بتعليمات قصيرة.',
 story:'أنت راوي لعبة "لغز المحقق". اكتب مشهد جريمة قصير مشوّق بأسلوب مناسب، ٣ مشتبه بهم وأدلة. في كل رد قدّم تقدم القصة (٥-٧ أسطر) وأعطه ٣ اختيارات لما يفعله، أو يكتب فعله. بعد حوالي ٦ خطوات اطلب منه اتهام شخص واكشف الحل.',
 chain:'أنت لاعب "سلسلة الكلمات" بالعربية: كل كلمة لازم تبدأ بآخر حرف من الكلمة السابقة، وممنوع التكرار. الطالب يبدأ، ثم ترد بكلمة واحدة، ويفضّل كلمات من مجال دراسته. لو أخطأ نبّهه بلطف واحسب النقاط. وسّع معناها بجملة قصيرة في كل مرة.'};
+
+const STOPW=new Set('ايه إيه هو هي ده دي دا يعني ازاي إزاي ليه امتى إمتى فين مين اشرح اشرحلي عرف عرّف وضح وضحلي لو سمحت ممكن عايز عاوز عايزة قولي قوللي اتكلم عن في من على الى إلى ما ماذا كيف لماذا متى أين هل الفرق بين بين وبين وايه واي أي اي كل حاجة معلومات'.split(' '));
+const WQ=/(ايه|إيه|ما هو|ما هي|ماذا|مين|من هو|من هي|امتى|إمتى|متى|فين|أين|ليه|لماذا|يعني|عرّف|عرف|اشرح|اشرحلي|الفرق بين|تاريخ|نبذة|معلومات عن|حدثني|قولي عن|هو ايه|هي ايه)/;
+async function wikiCtx(text){
+ try{const s=String(text||'').replace(/[\u064B-\u0652]/g,'').trim();
+  if(s.length<6||s.length>220||!/[\u0600-\u06FF]/.test(s)||!WQ.test(s))return null;
+  if(/(عامل ايه|عامل إيه|اخبارك|أخبارك|ازيك|إزيك|عاملة ايه|كود|برنامج|بايثون|python|احسب|معادلة|جدول مذاكرة|امتحنّي|اعملّي|اعملي|اكتبلي)/i.test(s))return null;
+  const toks=s.replace(/[؟?!.,،:؛"'()\[\]]/g,' ').split(/\s+/).map(w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'')).filter(w=>w.length>=3&&!STOPW.has(w)&&!STOPW.has('ال'+w));
+  if(!toks.length)return null;const qs=toks.slice(0,6).join(' ');
+  const url='https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(qs)+'&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&formatversion=2&redirects=1';
+  const r=await fetch(url,{headers:{'User-Agent':'MuhammadAI/1.0 (https://muhammad-ai.vercel.app)'},signal:AbortSignal.timeout(1800)});if(!r.ok)return null;
+  const j=await r.json();const pg=((j.query||{}).pages||[]).sort((a,b)=>a.index-b.index);
+  const norm=w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'').replace(/[ةه]$/,'');const tn=toks.map(norm);
+  let ok=pg.filter(p=>p.extract&&p.extract.length>60&&!/\(توضيح\)/.test(p.title)&&tn.some(w=>{const tt=p.title.split(/\s+/).map(norm);return tt.some(x=>x===w||(w.length>3&&x.startsWith(w)))}));
+  const hit=p=>{const tt=p.title.split(/\s+/).map(norm);return tn.filter(w=>tt.some(x=>x===w||(w.length>3&&x.startsWith(w)))).length};
+  ok=ok.filter((p,i)=>i===0||hit(p)>=2).slice(0,2);
+  if(!ok.length)return null;
+  const ctx='\n\n[مصادر من ويكيبيديا العربية، استخدمها لو ليها علاقة مباشرة بالسؤال وبسّطها بالمصري، وماتنقلش جمل حرفية طويلة، ولو مش مفيدة تجاهلها ومتتكلمش عنها، ومتخترعش معلومة مش موجودة فيها أو في معرفتك]\n'+ok.map(p=>'«'+p.title+'»: '+p.extract.replace(/\s+/g,' ').slice(0,650)).join('\n');
+  return{ctx,src:ok.map(p=>({t:p.title,u:'https://ar.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))}))};
+ }catch(_){return null}}
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
 const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
@@ -265,8 +285,9 @@ module.exports=async(req,res)=>{
         if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,90000)})}else if(file){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
-    const mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
+    let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     const lastTxt=String(lu.parts[0].text||'');
+    let wsrc=null;if(!game&&!file&&(!mode||mode==='chat')){const w=await wikiCtx(lastTxt);if(w){mem+=w.ctx;wsrc=w.src}}
     const plain=!game&&mode!=='voice';
     const isMath=plain&&mode!=='code'&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%٪]|[+\-×x*\/÷=^√%٪]\s*[\d٠-٩]|احسب|مسألة|معادلة|نسبة|خصم|فاض|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
@@ -286,7 +307,7 @@ module.exports=async(req,res)=>{
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[]}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
+      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(wsrc?{src:wsrc}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[]}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},tools,out,chain);
