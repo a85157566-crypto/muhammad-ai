@@ -138,11 +138,12 @@ async function groq(sys,contents,out,maxTok){
 async function visFB(sys,ms,out,T0){
  const m=[{role:'system',content:String(sys).slice(0,6000)}];
  for(const c of ms){const t=c.parts.filter(p=>p.text).map(p=>p.text).join('\n');const im=c.parts.filter(p=>p.inlineData&&/^image\//.test(p.inlineData.mimeType)).map(p=>({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}}));if(!t&&!im.length)continue;m.push({role:c.role==='model'?'assistant':'user',content:im.length?[{type:'text',text:t.slice(0,4000)},...im]:t.slice(0,4000)})}
- const ms2=[m[0],...m.slice(-3)];const at=out.attempts=out.attempts||[];
- for(const [u,k,md,tg] of [['https://api.groq.com/openai/v1/chat/completions',E.GROQ_API_KEY,'meta-llama/llama-4-scout-17b-16e-instruct','groq'],['https://openrouter.ai/api/v1/chat/completions',E.OPENROUTER_API_KEY,'google/gemma-4-31b-it:free','or']]){
-  if(!k)continue;const left=57000-(Date.now()-T0);if(left<5000)break;
-  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},signal:AbortSignal.timeout(Math.min(22000,left-1500)),body:JSON.stringify({model:md,messages:ms2,max_tokens:2500,temperature:0.4})});
-   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;at.push('v:'+tg+':'+(a?'ok':r.status));if(a){out.model='vision-'+tg;return a}}catch(_){at.push('v:'+tg+':net')}}
+ const ms2=[m[0],...m.slice(-3)],at=out.attempts=out.attempts||[],G='https://api.groq.com/openai/v1/',O='https://openrouter.ai/api/v1/';let L=[];
+ if(E.GROQ_API_KEY){try{const r=await fetch(G+'models',{headers:{Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(3000)});const j=await r.json();for(const x of (j.data||[]))if(L.length<2&&/scout|maverick|vision|vl\b/i.test(x.id))L.push([G,E.GROQ_API_KEY,x.id,'groq']);if(!L.length)at.push('v:groq:nomodel')}catch(_){at.push('v:groq:list')}}
+ if(E.OPENROUTER_API_KEY)for(const x of ['google/gemma-4-26b-a4b-it:free','nvidia/nemotron-3.5-super-vl:free','google/gemma-4-31b-it:free'])L.push([O,E.OPENROUTER_API_KEY,x,'or']);
+ for(const [u,k,md,tg] of L.slice(0,5)){const left=57000-(Date.now()-T0);if(left<5000)break;
+  try{const r=await fetch(u+'chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},signal:AbortSignal.timeout(Math.min(20000,left-1500)),body:JSON.stringify({model:md,messages:ms2,max_tokens:2500,temperature:0.4})});
+   const j=await r.json(),a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;at.push('v:'+tg+':'+md.split('/').pop().slice(0,18)+':'+(a?'ok':r.status));if(a){out.model='vision-'+tg;return a}}catch(_){at.push('v:'+tg+':net')}}
  return null}
 const sleep0=ms=>new Promise(z=>setTimeout(z,ms));
 async function* sseLines(body){const dec=new TextDecoder();let buf='';for await(const ch of body){buf+=dec.decode(ch,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(ln)yield ln}}if(buf.trim())yield buf.trim()}
