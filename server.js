@@ -135,7 +135,7 @@ async function groq(sys,contents,out,maxTok){
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
 
-async function vfb(sys,ms,out,T0){
+async function visFB(sys,ms,out,T0){
  const m=[{role:'system',content:String(sys).slice(0,6000)}];
  for(const c of ms){const t=c.parts.filter(p=>p.text).map(p=>p.text).join('\n');const im=c.parts.filter(p=>p.inlineData&&/^image\//.test(p.inlineData.mimeType)).map(p=>({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}}));if(!t&&!im.length)continue;m.push({role:c.role==='model'?'assistant':'user',content:im.length?[{type:'text',text:t.slice(0,4000)},...im]:t.slice(0,4000)})}
  const ms2=[m[0],...m.slice(-3)];const at=out.attempts=out.attempts||[];
@@ -418,7 +418,7 @@ module.exports=async(req,res)=>{
     const isImg=!!file&&/^image\//.test(file.mime);if(isImg)out.t0=T0-17000;
     if(!a&&!(isImg&&dbg&&vfb))a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},tools,out,chain);
     if(!a&&tools.length&&!(isImg&&dbg&&vfb))a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
-    if(!a&&isImg)a=await vfb(sysBase+mem,ms,out,T0);
+    if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
