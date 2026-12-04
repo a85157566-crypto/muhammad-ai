@@ -1,0 +1,91 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad AI — Direction 2 (Clean app)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#12151a;--mut:#7b8390;--line:#eceef2;--acc:#0f9d8a;--acc2:#e9f7f4;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.shell{width:100%;max-width:520px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;padding:0 16px 96px;position:relative}
+@media(min-width:900px){.shell{max-width:760px;padding:0 24px 110px}}
+.top{display:flex;align-items:center;gap:12px;padding:18px 2px 14px}
+.av{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#0f9d8a,#12b39c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 6px 16px rgba(15,157,138,.28)}
+.hi{flex:1;min-width:0}
+.hi b{display:block;font-size:16px;font-weight:800}
+.hi span{font-size:12.5px;color:var(--mut)}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:#3d4551;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.ic:active{transform:scale(.94)}
+.ic:hover{box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+.ask{padding:16px;display:flex;align-items:center;gap:10px;margin-top:4px;opacity:0;transform:translateY(10px);animation:up .5s .05s ease forwards}
+.ask input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:none;color:var(--ink);min-width:0}
+.ask input::placeholder{color:#a9b0ba}
+.ask .go{width:44px;height:44px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-size:18px;cursor:pointer;transition:transform .15s;box-shadow:0 8px 18px rgba(15,157,138,.3)}
+.ask .go:active{transform:scale(.92)}
+.chips{display:flex;gap:8px;overflow:auto;padding:14px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:#3d4551;cursor:pointer;transition:.15s}
+.chip:hover{border-color:#cfe9e4;background:var(--acc2);color:#0b7a6b}
+.sect{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
+.sect b{font-size:15px;font-weight:800}
+.sect span{font-size:12.5px;color:var(--acc);font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:16px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7);cursor:pointer;transition:transform .18s,box-shadow .18s;opacity:0;transform:translateY(14px);animation:up .5s ease forwards}
+.tile:nth-child(1){animation-delay:.10s}.tile:nth-child(2){animation-delay:.16s}.tile:nth-child(3){animation-delay:.22s}.tile:nth-child(4){animation-delay:.28s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(16,24,40,.10)}
+.tile .em{width:40px;height:40px;border-radius:13px;background:var(--acc2);display:grid;place-items:center;font-size:19px;margin-bottom:10px}
+.tile b{display:block;font-size:14.5px;font-weight:800;margin-bottom:3px}
+.tile span{font-size:12px;color:var(--mut);line-height:1.6}
+.rec{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7);margin-bottom:10px;cursor:pointer;transition:transform .16s}
+.rec:hover{transform:translateX(-3px)}
+.rec .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+.rec .txt{flex:1;min-width:0}
+.rec .txt b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .txt span{font-size:11.5px;color:var(--mut)}
+.rec .ar{color:#c3c9d2;font-size:14px}
+.tabs{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 32px));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 34px rgba(16,24,40,.12);display:flex;padding:7px;z-index:5}
+@media(min-width:900px){.tabs{width:min(728px,calc(100% - 48px))}}
+.tab{flex:1;border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:#8a929e;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;cursor:pointer;transition:.2s}
+.tab i{font-style:normal;font-size:17px}
+.tab.on{background:var(--acc2);color:#0b7a6b}
+@keyframes up{to{opacity:1;transform:none}}
+</style></head><body>
+<div class="shell">
+ <div class="top">
+  <div class="av">M</div>
+  <div class="hi"><b>أهلاً محمد 👋</b><span>باقي لك ٩ من ١٠ سؤال مجاني</span></div>
+  <button class="ic" aria-label="تبديل المظهر">☀️</button>
+  <button class="ic" aria-label="محادثاتي">☰</button>
+ </div>
+
+ <div class="card ask">
+  <input placeholder="اسأل محمد أي حاجة..." aria-label="سؤالك">
+  <button class="go" aria-label="إرسال">↑</button>
+ </div>
+
+ <div class="chips">
+  <button class="chip">🎙️ ذاكر معايا</button>
+  <button class="chip">📄 لخّص محاضرة</button>
+  <button class="chip">✍️ امتحنّي</button>
+  <button class="chip">🎨 ارسملي</button>
+ </div>
+
+ <div class="sect"><b>أدواتك</b><span>الكل</span></div>
+ <div class="grid">
+  <div class="tile"><div class="em">📝</div><b>وضع الامتحان</b><span>أسئلة وتصحيح فوري</span></div>
+  <div class="tile"><div class="em">❌</div><b>أخطائي</b><span>راجع غلطاتك القديمة</span></div>
+  <div class="tile"><div class="em">🧠</div><b>ذاكرتي</b><span>اللي اتعلمته قبل كده</span></div>
+  <div class="tile"><div class="em">📅</div><b>جدول مذاكرة</b><span>خطة على قد وقتك</span></div>
+ </div>
+
+ <div class="sect"><b>آخر المحادثات</b><span>الكل</span></div>
+ <div class="rec"><span class="dot"></span><div class="txt"><b>يعني ايه الضوء ببساطة</b><span>النهاردة · ٤ رسائل</span></div><span class="ar">‹</span></div>
+ <div class="rec"><span class="dot"></span><div class="txt"><b>قانون نيوتن التاني</b><span>امبارح · ٧ رسائل</span></div><span class="ar">‹</span></div>
+</div>
+
+<div class="tabs">
+ <button class="tab on"><i>🏠</i>الرئيسية</button>
+ <button class="tab"><i>📚</i>أدوات المذاكرة</button>
+ <button class="tab"><i>🎮</i>ألعاب</button>
+ <button class="tab"><i>👤</i>حسابي</button>
+</div>
+</body></html>
