@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v11</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v12</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -798,9 +798,9 @@ function md0(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)`
   else if(!ln.trim()){i++}
   else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
-const LTRX=/[A-Za-z][A-Za-z0-9_]*(?:\s*[=+\-\u00d7\u00f7*\/^]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3]+)*/g;
+const LTRX=/[A-Za-z][A-Za-z0-9_\u00b2\u00b3]*(?:\s*[=+\-\u00d7\u00f7*\/^]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3\u00b0]+)*/g;
 function ltrDigits(x){return x.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632))}
-function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>'<bdi dir="ltr">'+ltrDigits(r)+'</bdi>')).join('')}).join('')}catch(e){return h}}
+function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>{let t='';while(r.endsWith(')')&&(r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length){r=r.slice(0,-1);t+=')'}return '<bdi dir="ltr">'+ltrDigits(r)+'</bdi>'+t})).join('')}).join('')}catch(e){return h}}
 let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false,oneShot=null,proOn=false;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
  if(r.status===401&&retry){const s=JSON.parse(localStorage.getItem('sess')||'null');if(s&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);return sbr(path,o,false)}}}
