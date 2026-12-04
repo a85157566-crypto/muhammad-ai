@@ -1024,7 +1024,7 @@ $('rsp').onclick=async()=>{const p=$('rsnp').value||'';if(p.length<6){$('rsnmsg'
 $('alnk').onclick=()=>{signup=!signup;$('atitle').textContent=signup?'إنشاء حساب':'سجّل دخولك';$('abtn').textContent=signup?'سجّل':'دخول';$('alnk').textContent=signup?'عندي حساب':'ماعندكش حساب؟ سجّل';$('err').textContent=''};
 $('abtn').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;$('err').textContent='';
  if(!email||password.length<6){$('err').textContent='اكتب إيميل وباسورد (٦ حروف على الأقل)';return}
- const j=await sbAuth(signup?'signup':'token?grant_type=password',{email,password});
+ const j=await sbAuth((signup?'signup':'token?grant_type=password')+(signup?'?redirect_to='+encodeURIComponent(location.origin+'/'):''),{email,password});
  if(j.access_token){sv(j);boot()}
  else if(signup&&j.id){$('err').textContent='الحساب اتعمل. افتح الإيميل وأكّد، وبعدين سجّل دخول.'}
  else $('err').textContent=signup?(j.msg||j.error_description||'التسجيل مانفعش'):'الإيميل أو الباسورد غلط يا صاحبي'};
