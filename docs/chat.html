@@ -276,6 +276,7 @@ function stream(body,done){
 let busy=false;
 function send(text){
  if(busy) return; busy=true;
+ const au=document.getElementById('aura'); if(au) au.style.opacity='0';
  const t=(text||'').trim(); if(!t){busy=false;return;}
  if(thread.classList.contains('em')){ thread.classList.remove('em'); col.innerHTML=''; sugg.innerHTML=''; }
  hdsub.textContent='· '+t.slice(0,28);
@@ -327,6 +328,7 @@ sugg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ ta
 
 /* signature aura: pointer-reactive, capped */
 const aura=document.getElementById('aura');
+if(conv) aura.style.display='none';
 if(!reduce && !conv){
  let tx=0,ty=0,cx=0,cy=0;
  addEventListener('pointermove',e=>{
