@@ -188,7 +188,7 @@ const CFA='https://api.cloudflare.com/client/v4/accounts/d4e0b24bf7e1102e74cc8b4
 async function cfImg(prompt){
  const tk=E.CLOUDFLARE_AI_TOKEN;if(!tk)return{why:'cfnokey'};
  if(CFOFF>=Date.now())return{why:'cfpaused'};
- try{const r=await fetch(CFA,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:AbortSignal.timeout(22000),body:JSON.stringify({prompt:String(prompt).slice(0,1900),steps:2})});
+ try{const r=await fetch(CFA,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:AbortSignal.timeout(22000),body:JSON.stringify({prompt:String(prompt).slice(0,1900),steps:4})});
   let j=null;try{j=await r.json()}catch(_){}
   const b=j&&j.result&&j.result.image;
   if(r.ok&&b)return{img:'data:image/jpeg;base64,'+b,eng:'cf'};
@@ -374,14 +374,14 @@ module.exports=async(req,res)=>{
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
      const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
      if(!pr)return send(res,400,{error:'اكتب وصف الصورة الأول'});
-     const tr=await gemini('You write prompts for an AI image generator. The student wrote a short request in Arabic (often Egyptian). Keep their exact intent. Output exactly two lines. Line 1: "PROMPT: " then one English prompt of 40 to 70 words: the subject and its key parts, a clear style (for diagrams, charts and school topics use a clean flat educational illustration on a plain light background with simple shapes and arrows; for other requests choose the style that fits), composition, colors, lighting. Always end the prompt with: no text, no letters, no words, no watermark. Line 2: "CAPTION: " then the exact Arabic text the student asked to appear written on the picture (for example after the words اكتب عليها or مكتوب عليها), or NONE if they did not ask for any text.',[{role:'user',parts:[{text:pr}]}],{temperature:0.5,maxOutputTokens:260});
+     const tr=await gemini('You write prompts for an AI image generator. The student wrote a short request in Arabic (often Egyptian). Keep their exact intent. Output exactly two lines. Line 1: "PROMPT: " then one English prompt of 40 to 70 words: the subject and its key parts, a clear style (for diagrams, charts and school topics use a clean flat educational illustration on a plain light background with simple shapes and arrows; for other requests choose the style that fits), composition, colors, lighting. Always end the prompt with: no text, no letters, no words, no watermark. Line 2: "CAPTION: " then the exact Arabic text the student asked to appear written on the picture (for example after the words اكتب عليها or مكتوب عليها), or NONE if they did not ask for any text.',[{role:'user',parts:[{text:pr}]}],{temperature:0.5,maxOutputTokens:1200});
      const trs=String(tr||'');const mp=trs.match(/PROMPT:\s*([\s\S]*?)(?:\n\s*CAPTION:|$)/i);const mc=trs.match(/CAPTION:\s*(.+)/i);
      const en=((mp&&mp[1])||trs||pr).replace(/\n+/g,' ').trim().slice(0,700)||pr;
      let cap=mc?mc[1].replace(/^["'«»\s]+|["'«»\s]+$/g,'').slice(0,80):'';if(/^none$/i.test(cap)||!/[\u0600-\u06FF]/.test(cap))cap='';
      const out=await imgGen(en,u.id||u.email||'x');
      if(!out.img)return send(res,503,{error:out.limited?'خدمة الصور المجانية عليها ضغط دلوقتي (بتسمح بصورة كل شوية). جرّب تاني كمان '+(out.wait||45)+' ثانية، ومحسوبتش عليك سؤال.':'خدمة الصور مش شغالة دلوقتي، جرّب بعد شوية، ومحسوبتش عليك سؤال.',diag:out.diag||''});
      const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
-     return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,caption:cap||undefined,eng:out.eng,why:out.why||undefined,...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
+     return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,caption:cap||undefined,eng:out.eng,why:out.why||undefined,pe:en.slice(0,400),...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
     ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
