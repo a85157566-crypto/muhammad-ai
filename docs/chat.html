@@ -351,7 +351,9 @@ if(demo){
   for(const ch of QUESTION){ ta.value+=ch; ta.dispatchEvent(new Event('input')); await wait(38); }
   await wait(500);
   send(ta.value);
-  await wait(5200);
+  const t0=Date.now();
+  while(busy && Date.now()-t0<20000) await wait(60);
+  await wait(700);
   if(innerWidth<=860) app.classList.add('open');
  })();
 }
