@@ -188,6 +188,22 @@ async function geminiTTS(text){
  if(!d)throw new Error('gemini-tts-'+(j.error?(j.error.code+' '+(j.error.status||'')):'noaudio'));
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
  return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'gemini'}}
+
+const RLM=new Map();
+function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
+const TTS_STYLE='شاب مصري ودود وذكي بيتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
+let TTS38OFF=0;
+async function gem38TTS(text){
+ if(TTS38OFF>Date.now())throw new Error('cool');
+ const M=E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts';
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
+ let j=null;try{j=await r.json()}catch(_){}
+ if(!r.ok){if(r.status===429)TTS38OFF=Date.now()+60000;else if(r.status>=500)TTS38OFF=Date.now()+10000;else if(r.status===404||r.status===400)TTS38OFF=Date.now()+300000;throw new Error('g38-'+r.status+':'+String((j&&j.error&&(j.error.message||j.error.status))||'').replace(/[^\x20-\x7e]/g,'').slice(0,80))}
+ let d=null,mt='';(function w(o){if(d||!o||typeof o!=='object')return;if(typeof o.data==='string'&&o.data.length>2000){d=o.data;mt=String(o.mime_type||o.mimeType||'');return}for(const k in o)w(o[k])})(j);
+ if(!d)throw new Error('g38-noaudio');
+ let buf=Buffer.from(d,'base64');
+ if(buf.slice(0,4).toString()==='RIFF')return{buf,ct:'audio/wav',eng:'gemini38'};
+ const rate=parseInt((mt.match(/rate=(\d+)/)||[])[1]||'24000');return{buf:wavWrap(buf,rate),ct:'audio/wav',eng:'gemini38'}}
 async function gTTS(text){
  const parts=[];let cur='';
  for(const seg of text.split(/(?<=[.!؟?،,؛;:\n])/).filter(x=>x)){if((cur+seg).length>180){if(cur)parts.push(cur);cur=seg}else cur+=seg}
@@ -209,14 +225,16 @@ module.exports=async(req,res)=>{
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
   if(url==='/api/tts'){const t=(new URL(req.url,'http://x').searchParams.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
    if(!t)return send(res,400,{error:'empty'});
-   try{const o=await geminiTTS(t).catch(()=>gTTS(t));
-    res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng});return res.end(o.buf)}
+   {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
+   try{let why='';const o=await gem38TTS(t).catch(e=>{why=String(e.message||e).slice(0,90);return geminiTTS(t)}).catch(e=>{why+=' | '+String(e.message||e).slice(0,50);return gTTS(t)});
+    res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,...(why&&o.eng!=='gemini38'?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
    catch(e){return send(res,502,{error:'tts-failed'})}}
 
   if(url.startsWith('/api/')){
    const t=(req.headers.authorization||'').replace(/^Bearer /,'');
    const [u,g]=await Promise.all([user(t),sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'}).catch(()=>null)]);
    if(!u)return send(res,401,{error:'سجّل الدخول الأول'});
+   if(url==='/api/chat'||url==='/api/stt'){const w=rlim(u.id||u.email,'u',url==='/api/chat'?30:30,60000);if(w){res.setHeader('Retry-After',String(w));return send(res,429,{error:'بتبعت طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}}
    const p=g?await g.json().catch(()=>null):null;
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/announcement'){const r=await sb('/rest/v1/rpc/current_announcement',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);const an=Array.isArray(j)&&j[0];return send(res,200,an?{id:an.id,text:an.text,at:an.created_at}:{})}
