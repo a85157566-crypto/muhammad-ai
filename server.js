@@ -82,6 +82,7 @@ async function webCtx(text){
   return{ctx,src:v.slice(0,4).map(x=>({t:String(x.name||x.displayUrl||x.url).slice(0,70),u:String(x.url),k:'w'}))};
  }catch(_){return null}}
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
+const DIG='\n\nالأرقام: في الكلام العادي اكتب الأرقام بالأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩)، لكن خلي المعادلات والأكواد والرموز العلمية بالأرقام اللاتينية (0-9) زي ما هي.';
 const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
@@ -388,7 +389,7 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:(isFree?TEACH+SYS:SYS);
+    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:(isFree?TEACH+SYS:SYS)+DIG;
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
