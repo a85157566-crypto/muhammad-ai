@@ -204,7 +204,7 @@ body.light #bnav button.on{background:#eceae5}
 #pro{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%}
 textarea{min-width:0}
 header{padding:10px 16px 4px}.logo{width:40px;height:40px;font-size:20px}h1{font-size:17px}
-@media(min-width:1100px){#side{transform:none!important;width:280px;box-shadow:none}#ov{display:none!important}#menu{display:none!important}body{padding-right:290px;box-sizing:border-box}}
+
 @media(max-width:480px){header{padding:8px 12px 2px}.subbtn{padding:3px 10px;font-size:13px}#pro{width:32px;height:32px;font-size:16px}}
 html{color-scheme:dark}body.light{color-scheme:light}#off{display:none;position:fixed;top:0;left:0;right:0;z-index:50;background:#7a4b00;color:#fff;text-align:center;padding:6px 10px;font-size:14px}#off.show{display:block}#inst{display:none;position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #inst.show{display:flex}
@@ -552,6 +552,51 @@ body.light .xchips .ok{color:#0b7a5b;border-color:rgba(11,122,91,.35);background
 body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt i{background:#eee}body.light .xring::after{background:#fbfaf6}
 @media (prefers-reduced-motion:reduce){.xtm.crit{animation:none}.xring{transition:none}}
 </style>
+<style>
+/* ---- conversations drawer ---- */
+#menu{display:inline-flex!important}
+#ov{z-index:30;background:rgba(4,8,18,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:block;opacity:0;pointer-events:none;transition:opacity .26s ease}
+#ov.show{opacity:1;pointer-events:auto}
+#side{position:fixed;top:0;bottom:0;right:0;width:330px;max-width:88%;z-index:31;display:flex;flex-direction:column;gap:2px;
+ padding:16px 14px 14px;border:0;border-left:1px solid rgba(45,212,191,.20);border-radius:24px 0 0 24px;
+ background:linear-gradient(168deg,rgba(20,31,54,.98),rgba(10,16,28,.99));
+ box-shadow:-26px 0 80px rgba(0,0,0,.62);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ transform:translateX(108%);transition:transform .3s cubic-bezier(.22,1,.36,1);overflow:hidden}
+#side::before{content:"";position:absolute;top:-90px;left:-70px;width:250px;height:250px;border-radius:50%;
+ background:radial-gradient(circle,rgba(45,212,191,.26),rgba(45,212,191,0) 68%);pointer-events:none}
+#side::after{content:"";position:absolute;bottom:-110px;right:-80px;width:230px;height:230px;border-radius:50%;
+ background:radial-gradient(circle,rgba(251,146,60,.16),rgba(251,146,60,0) 70%);pointer-events:none}
+#side.open{transform:none}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;position:relative;z-index:1}
+.shead h3{margin:0;font-size:17px;font-weight:700;color:var(--txt);letter-spacing:0}
+#sidex{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+ background:rgba(255,255,255,.05);color:var(--txt);font-size:15px;line-height:1;cursor:pointer;transition:.2s}
+#sidex:hover{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.5);transform:rotate(90deg)}
+#newc{width:100%;border:0;border-radius:15px;padding:12px;font:inherit;font-size:15px;font-weight:700;color:#04241f;
+ background:linear-gradient(135deg,#2dd4bf,#22c3a6);box-shadow:0 8px 26px rgba(45,212,191,.30);margin:0 0 12px;cursor:pointer;
+ position:relative;z-index:1;transition:transform .18s,box-shadow .18s}
+#newc:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(45,212,191,.4)}
+.slab{font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--mut);margin:0 4px 8px;position:relative;z-index:1}
+#convs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:0 0 10px;position:relative;z-index:1;scrollbar-width:thin}
+#convs::-webkit-scrollbar{width:6px}
+#convs::-webkit-scrollbar-thumb{background:rgba(45,212,191,.28);border-radius:6px}
+#side .ci{display:flex;align-items:center;gap:4px;border-radius:14px;padding:2px 6px;border:1px solid rgba(255,255,255,.07);
+ background:rgba(255,255,255,.035);transition:.18s}
+#side .ci:hover{background:rgba(255,255,255,.075);border-color:rgba(45,212,191,.35);transform:translateX(-2px)}
+#side .ci.on{background:linear-gradient(90deg,rgba(45,212,191,.20),rgba(45,212,191,.05));border-color:rgba(45,212,191,.55)}
+#side .ci span{flex:1;padding:11px 6px;font-size:14.5px;color:var(--txt);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#side .ci button{background:none;border:0;color:var(--mut);font-size:14px;opacity:.55;cursor:pointer;padding:6px}
+#side .ci button:hover{opacity:1;color:#fb7185}
+#side .skl{height:44px;border-radius:14px;margin:0}
+body.drawer{overflow:hidden}
+body.light #side{background:linear-gradient(168deg,#fdfcf8,#f4f1e8);border-left-color:rgba(13,148,136,.22)}
+body.light #sidex{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#2a2a28}
+body.light #side .ci{background:#fff;border-color:#e6e1d6}
+body.light #side .ci:hover{background:#fff;border-color:rgba(13,148,136,.4)}
+body.light #side .ci.on{background:linear-gradient(90deg,rgba(13,148,136,.14),rgba(13,148,136,.03));border-color:rgba(13,148,136,.5)}
+body.light #side .ci span{color:#2a2a28}
+@media(max-width:520px){#side{width:88%;border-radius:20px 0 0 20px;padding:14px 12px}}
+</style>
 </head>
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
@@ -568,7 +613,7 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
 <div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><button class="lnk" id="rsl" style="margin-top:8px">نسيت كلمة السر؟</button><div id="oauth" style="display:none;margin:10px 0 0"><div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:6px 0"><span style="flex:1;height:1px;background:var(--line)"></span>أو كمّل بحسابك<span style="flex:1;height:1px;background:var(--line)"></span></div><button class="btn" id="sgo" style="display:none;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;margin:6px 0" onclick="oauthGo('google')"><span style="font-weight:900;color:#4285F4;margin-inline-end:6px">G</span> متابعة بجوجل</button><button class="btn" id="sfb" style="display:none;background:#1877F2;color:#fff;border:none;font-weight:700;margin:6px 0" onclick="oauthGo('facebook')"><span style="font-weight:900;margin-inline-end:6px">f</span> متابعة بفيسبوك</button></div><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
 <div class="fine">بعد الأسئلة المجانية: اشتراك ١٥٠ جنيه في الشهر وأسئلة من غير حدود</div>
 </div></div>
-<dialog id="rsd" style="width:92%;max-width:400px"><b>🔑 نسيت كلمة السر</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب إيميلك وهنبعتلك لينك تغيّر منه الباسورد.</div><input id="rsem" type="email" placeholder="الإيميل" aria-label="الإيميل" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsmsg" role="alert"></div><button class="btn" id="rss">ابعتلي اللينك</button><br><button class="lnk" onclick="document.getElementById('rsd').close()">إغلاق</button></dialog><dialog id="rsnd" style="width:92%;max-width:400px"><b>🔑 باسورد جديد</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب باسوردك الجديد وهتدخل على طول.</div><input id="rsnp" type="password" placeholder="الباسورد الجديد (٦+)" aria-label="الباسورد الجديد" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsnmsg" role="alert"></div><button class="btn" id="rsp">حفظ الباسورد</button></dialog><div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
+<dialog id="rsd" style="width:92%;max-width:400px"><b>🔑 نسيت كلمة السر</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب إيميلك وهنبعتلك لينك تغيّر منه الباسورد.</div><input id="rsem" type="email" placeholder="الإيميل" aria-label="الإيميل" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsmsg" role="alert"></div><button class="btn" id="rss">ابعتلي اللينك</button><br><button class="lnk" onclick="document.getElementById('rsd').close()">إغلاق</button></dialog><dialog id="rsnd" style="width:92%;max-width:400px"><b>🔑 باسورد جديد</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب باسوردك الجديد وهتدخل على طول.</div><input id="rsnp" type="password" placeholder="الباسورد الجديد (٦+)" aria-label="الباسورد الجديد" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsnmsg" role="alert"></div><button class="btn" id="rsp">حفظ الباسورد</button></dialog><div id="ov"></div><div id="side" role="dialog" aria-modal="true" aria-label="محادثاتي"><div class="shead"><h3>محادثاتي</h3><button id="sidex" aria-label="إغلاق" title="إغلاق">✕</button></div><button id="newc">+ محادثة جديدة</button><div class="slab">آخر المحادثات</div><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
 <div class="app">
  <header>
   <div class="logo">M</div>
@@ -586,7 +631,7 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v7</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v8</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -742,7 +787,8 @@ async function loadList(){const c=$('convs');c.innerHTML='<div class="skl"></div
  if(!r||!r.length){c.innerHTML='<div style="color:var(--mut);font-size:13.5px;text-align:center;padding:16px 6px;line-height:2">مفيش محادثات لسه 💬<br>ارجع للرئيسية وابدأ أول سؤال</div>';return}
  r.forEach(x=>{const d=document.createElement('div');d.className='ci'+(x.id===cur?' on':'');d.innerHTML='<span></span><button title="حذف">🗑</button>';d.firstChild.textContent=x.title;
   d.firstChild.onclick=()=>openConv(x);d.lastChild.onclick=async()=>{if(!confirm('تحذف المحادثة؟'))return;await sbr('conversations?id=eq.'+x.id,{method:'DELETE'});if(cur===x.id)newConv();loadList()};c.append(d)})}
-function side(on){$('side').classList.toggle('open',on);$('ov').classList.toggle('show',on)}
+function side(on){$('side').classList.toggle('open',on);$('ov').classList.toggle('show',on);document.body.classList.toggle('drawer',!!on)}
+$('sidex').onclick=()=>side(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
 $('menu').onclick=()=>{loadList();side(true)};$('ov').onclick=()=>side(false);
 
 function greetS(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';return h<5?'لسه صاحي'+nn+'؟ 🌙':h<12?'صباح الخير'+nn+' ☀️':h<17?'أهلاً'+nn+' 👋':'مساء الخير'+nn+' 🌙'}
