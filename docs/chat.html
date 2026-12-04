@@ -44,10 +44,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hd .ttl{font-size:14px;font-weight:500;color:var(--mut);flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .hd .ttl b{color:var(--ink);font-weight:600}
 #mb{display:none}
-.thread{flex:1;overflow:auto;padding:0 16px;scrollbar-width:thin}
-.col{max-width:720px;margin:0 auto;padding:22px 0 8px}
+.thread{flex:1;overflow:auto;padding:0 16px;scrollbar-width:thin;display:flex;flex-direction:column}
+.col{width:100%;max-width:720px;margin:0 auto;padding:22px 0 8px;min-height:100%;display:flex;flex-direction:column}
 /* empty state */
-.empty{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:8px;animation:in .5s ease both}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:8px;animation:in .5s ease both}
 .empty h2{font-size:clamp(24px,3.4vw,31px);font-weight:600;letter-spacing:-.015em;margin-bottom:10px}
 .empty p{color:var(--mut);font-size:14.5px;line-height:1.9;max-width:440px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
