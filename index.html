@@ -471,6 +471,7 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 .dhome[data-l="2"] .dtag,.dhome[data-l="2"] .dhey{display:none}.dhome[data-l="2"] .dstage{zoom:.72}
 .dhome[data-l="3"] .dtag,.dhome[data-l="3"] .dhey,.dhome[data-l="3"] .dsub{display:none}.dhome[data-l="3"] .dstage{zoom:.55}
 .dhome[data-l="4"] .dtag,.dhome[data-l="4"] .dhey,.dhome[data-l="4"] .dsub,.dhome[data-l="4"] .dstage{display:none}
+.srcs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut)}.srcs a{color:#7ef2e2;text-decoration:none;border:1px solid rgba(45,212,191,.35);border-radius:99px;padding:3px 10px;background:rgba(45,212,191,.08)}
 </style>
 <style>/* call UI */
 #call{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 18%,#143a46 0%,#0c1220 62%,#070b14 100%);color:#e8f1f5;--lv:0;text-align:center}
@@ -710,7 +711,7 @@ async function run(file,mode,skipSave){
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
   if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();if(vmode){vdone=true;vCap(j.error||'حصل خطأ','ai');setTimeout(vResume,1200)}return}
   const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
-  w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');
+  w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');if((Array.isArray(j.src)&&j.src.length)||j.wq){const sd=document.createElement('div');sd.className='srcs';const L=(arr,lab)=>arr.length?'<span>'+lab+'</span>'+arr.map(x=>'<a target="_blank" rel="noopener" href="'+String(x.u).replace(/"/g,'')+'">'+String(x.t).replace(/[<>&]/g,'')+'</a>').join(''):'';const sr=Array.isArray(j.src)?j.src:[];sd.innerHTML=(j.wq&&!sr.some(x=>x.k==='w')?'<span>⚠️ بحث النت المجاني خلّص حصة النهاردة، هيشتغل تاني بكرة</span>':'')+L(sr.filter(x=>x.k==='w'),'🌐 بحثت على الإنترنت:')+L(sr.filter(x=>x.k!=='w'),'📖 رجعت لويكيبيديا العربية:');w.append(sd)}
   const fol=document.createElement('div');fol.className='fol';suggests().forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
   msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;vQAdd(rest);vCap(store,'ai');vFinish()}else vTalk(store)}
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
