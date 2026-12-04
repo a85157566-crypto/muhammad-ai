@@ -565,7 +565,7 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
 <div class="freepill">🎁 ابدأ بـ ١٠ أسئلة ببلاش، من غير كارت ولا التزام</div>
 <h2 id="atitle">سجّل دخولك</h2>
 <input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="الإيميل"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password" aria-label="الباسورد">
-<div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
+<div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><div id="oauth" style="display:none;margin:10px 0 0"><div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:6px 0"><span style="flex:1;height:1px;background:var(--line)"></span>أو كمّل بحسابك<span style="flex:1;height:1px;background:var(--line)"></span></div><button class="btn" id="sgo" style="display:none;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;margin:6px 0" onclick="oauthGo('google')"><span style="font-weight:900;color:#4285F4;margin-inline-end:6px">G</span> متابعة بجوجل</button><button class="btn" id="sfb" style="display:none;background:#1877F2;color:#fff;border:none;font-weight:700;margin:6px 0" onclick="oauthGo('facebook')"><span style="font-weight:900;margin-inline-end:6px">f</span> متابعة بفيسبوك</button></div><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
 <div class="fine">بعد الأسئلة المجانية: اشتراك ١٥٠ جنيه في الشهر وأسئلة من غير حدود</div>
 </div></div>
 <div id="ov"></div><div id="side"><h3>محادثاتي</h3><button id="newc">+ محادثة جديدة</button><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
@@ -1012,7 +1012,9 @@ document.addEventListener('keydown',e=>{const ae=document.activeElement;
  else if(e.key==='Escape'){document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(ae===q)q.blur();side(false)}});
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sub()}};
 
-function showAuth(){$('auth').classList.add('show')}
+function showAuth(){$('auth').classList.add('show');oauthReady()}
+async function oauthReady(){try{const r=await fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.anon}});const j=await r.json();const ex=(j&&j.external)||{};let any=false;if(ex.google){$('sgo').style.display='';any=true}if(ex.facebook){$('sfb').style.display='';any=true}$('oauth').style.display=any?'':'none'}catch(_){}}
+function oauthGo(p){const rd=location.origin+location.pathname;location.href=cfg.url+'/auth/v1/authorize?provider='+p+'&redirect_to='+encodeURIComponent(rd)}
 $('alnk').onclick=()=>{signup=!signup;$('atitle').textContent=signup?'إنشاء حساب':'سجّل دخولك';$('abtn').textContent=signup?'سجّل':'دخول';$('alnk').textContent=signup?'عندي حساب':'ماعندكش حساب؟ سجّل';$('err').textContent=''};
 $('abtn').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').value;$('err').textContent='';
  if(!email||password.length<6){$('err').textContent='اكتب إيميل وباسورد (٦ حروف على الأقل)';return}
@@ -1024,6 +1026,7 @@ $('out').onclick=()=>{localStorage.removeItem('sess');location.reload()};
 async function annLoad(){try{const r=await api('/api/announcement');const a=r.j;if(!a||!a.id)return;if(localStorage.getItem('ann_d')===String(a.id))return;$('atxt').textContent=a.text;$('abar').style.display='flex';$('ax').onclick=()=>{localStorage.setItem('ann_d',String(a.id));$('abar').style.display='none'}}catch(_){}}
 async function boot(){
  if(!cfg)cfg=await (await fetch('/api/config')).json();
+ try{if(location.hash&&location.hash.indexOf('access_token=')>0){const h=new URLSearchParams(location.hash.slice(1));const at=h.get('access_token');if(at){sv({access_token:at,refresh_token:h.get('refresh_token'),expires_at:Date.now()+Number(h.get('expires_in')||3600)*1000});history.replaceState(null,'',location.pathname+location.search)}else if(h.get('error_description')){localStorage.removeItem('sess')}}else if(location.hash&&location.hash.indexOf('error_description=')>0){const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_description'))localStorage.removeItem('sess')}}catch(_){}
  let s=JSON.parse(localStorage.getItem('sess')||'null');if(!s)return showAuth();tok=s.access_token;
  let r=await api('/api/me');
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
