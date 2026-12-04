@@ -1,0 +1,130 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad AI — Direction 3 (Structured)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f0f1ee;--panel:#fafaf8;--ink:#1b211d;--mut:#6d7a72;--line:#dcdfda;--acc:#37695a;--accbg:#e6ede9;--warm:#b8642f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:Cairo,system-ui,sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:238px 1fr;min-height:100vh;direction:ltr}
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:6px;direction:rtl}
+.rail .b{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;padding:0 4px 16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.rail .b .m{width:26px;height:26px;border:1px solid var(--ink);display:grid;place-items:center;font-family:'IBM Plex Mono';font-size:13px}
+.lbl{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin:14px 4px 6px}
+.nv{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:7px;font-size:13.5px;color:#3a453f;cursor:pointer;transition:background .15s}
+.nv:hover{background:var(--accbg)}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:700}
+.nv i{font-style:normal;font-family:'IBM Plex Mono';font-size:10.5px;color:var(--mut)}
+.rail .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:11.5px;color:var(--mut);line-height:1.9}
+.main{display:flex;flex-direction:column;min-width:0;direction:rtl}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.crumb{font-size:12.5px;color:var(--mut);font-family:'IBM Plex Mono';display:flex;gap:8px;align-items:center}
+.crumb b{color:var(--ink);font-weight:500;font-family:Cairo;font-size:13px}
+.who{display:flex;align-items:center;gap:10px}
+.pill{font-size:11.5px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--mut);background:#fff}
+.pill.warm{color:var(--warm);border-color:#e7d3c4;background:#fdf4ee}
+.sm{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#4a5550;transition:.15s}
+.sm:hover{border-color:var(--acc);color:var(--acc)}
+.body{padding:22px 24px 28px;display:grid;grid-template-columns:1.35fr .95fr;gap:18px;align-items:start;max-width:1180px}
+.zone{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.zh{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.zh b{font-size:12.5px;color:var(--ink);font-weight:700}
+.zb{padding:14px}
+.q{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;transition:border-color .18s,box-shadow .18s}
+.q:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(55,105,90,.10)}
+.q input{flex:1;border:0;outline:0;font:inherit;font-size:14px;background:none;min-width:0}
+.q button{border:0;background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;transition:background .15s}
+.q button:hover{background:#2c5749}
+.hint{font-size:11.5px;color:var(--mut);margin-top:9px;line-height:1.9}
+.shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.sc{font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#3f4a45;cursor:pointer;transition:.15s}
+.sc:hover{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.list{display:flex;flex-direction:column}
+.li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer;transition:background .14s}
+.li:last-child{border-bottom:0}
+.li:hover{background:#f4f6f3}
+.li .no{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--mut)}
+.li .nm{display:flex;flex-direction:column;gap:1px}
+.li .nm b{font-weight:600}
+.li .nm span{font-size:11px;color:var(--mut)}
+.li .st{font-size:11px;color:var(--acc);background:var(--accbg);padding:3px 8px;border-radius:5px}
+.li .st.q2{color:var(--warm);background:#fdf4ee}
+.plan{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:11px;color:var(--mut);font-weight:600;padding:9px 14px;border-bottom:1px solid var(--line);background:#f7f8f6}
+td{padding:11px 14px;border-bottom:1px solid var(--line);color:#333d38}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#f4f6f3}
+.tag{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--mut)}
+.bar2{display:inline-block;width:76px;height:5px;background:#e5e8e4;border-radius:3px;overflow:hidden;vertical-align:middle;margin-inline-end:8px}
+.bar2 i{display:block;height:100%;background:var(--acc);width:0;animation:grow 1.1s .3s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes grow{to{width:var(--w,60%)}}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ .rail{display:none}
+ .body{grid-template-columns:1fr;padding:16px}
+ .bar{padding:12px 16px}
+ .crumb span{display:none}
+}
+</style></head><body>
+<div class="app">
+ <aside class="rail">
+  <div class="b"><span class="m">M</span> Muhammad AI</div>
+  <div class="lbl">المساحة</div>
+  <div class="nv on"><span>🏠 الرئيسية</span><i>01</i></div>
+  <div class="nv"><span>📚 أدوات المذاكرة</span><i>02</i></div>
+  <div class="nv"><span>🎮 ألعاب</span><i>03</i></div>
+  <div class="nv"><span>👤 حسابي</span><i>04</i></div>
+  <div class="lbl">مكتبتي</div>
+  <div class="nv"><span>💬 المحادثات</span><i>12</i></div>
+  <div class="nv"><span>❌ أخطائي</span><i>7</i></div>
+  <div class="nv"><span>📅 الخطة</span><i>3</i></div>
+  <div class="foot">باقي لك ٩ من ١٠ سؤال مجاني<br>Muhammad AI · v8</div>
+ </aside>
+
+ <main class="main">
+  <div class="bar">
+   <div class="crumb">الرئيسية <span>/</span> <b>مساحة المذاكرة</b></div>
+   <div class="who">
+    <span class="pill warm">باقي ٩ من ١٠</span>
+    <button class="sm" aria-label="تبديل المظهر">☀️</button>
+    <button class="sm" aria-label="خروج">⏻</button>
+   </div>
+  </div>
+
+  <div class="body">
+   <section class="zone">
+    <div class="zh"><b>اسأل محمد</b><span>الردود بالمصري</span></div>
+    <div class="zb">
+     <div class="q"><input placeholder="اكتب سؤالك أو الصق سؤال من الكتاب..." aria-label="سؤالك"><button>إرسال</button></div>
+     <div class="hint">بتقدر ترفع صورة أو PDF وتلخّصه، أو تطلب امتحان وتتصحح على طول.</div>
+     <div class="shortcuts">
+      <button class="sc">🎙️ ذاكر معايا</button>
+      <button class="sc">📄 لخّص محاضرة</button>
+      <button class="sc">✍️ امتحنّي</button>
+      <button class="sc">🗺 خريطة ذهنية</button>
+     </div>
+    </div>
+   </section>
+
+   <section class="zone">
+    <div class="zh"><b>مهام النهاردة</b><span>٣ من ٥ خلصوا</span></div>
+    <div class="list">
+     <div class="li"><span class="no">01</span><div class="nm"><b>مراجعة قانون نيوتن</b><span>فيزياء · ٢٥ دقيقة</span></div><span class="st">خلص</span></div>
+     <div class="li"><span class="no">02</span><div class="nm"><b>امتحان تجريبي</b><span>كيمياء · ١٥ سؤال</span></div><span class="st q2">باقي</span></div>
+     <div class="li"><span class="no">03</span><div class="nm"><b>تلخيص محاضرة ٤</b><span>أحياء · PDF</span></div><span class="st">خلص</span></div>
+    </div>
+   </section>
+
+   <section class="zone plan">
+    <div class="zh"><b>خطة الأسبوع</b><span>الأحد ١٠ → الخميس ١٤ ديسمبر</span></div>
+    <table>
+     <tr><th>اليوم</th><th>المادة</th><th>الوقت</th><th>التقدم</th></tr>
+     <tr><td>الأحد</td><td>فيزياء — الكهربية</td><td class="tag">6:00 م</td><td><span class="bar2"><i style="--w:80%"></i></span><span class="tag">80%</span></td></tr>
+     <tr><td>الاثنين</td><td>كيمياء — العضوية</td><td class="tag">7:30 م</td><td><span class="bar2"><i style="--w:45%"></i></span><span class="tag">45%</span></td></tr>
+     <tr><td>الثلاثاء</td><td>أحياء — الوراثة</td><td class="tag">8:00 م</td><td><span class="bar2"><i style="--w:20%"></i></span><span class="tag">20%</span></td></tr>
+    </table>
+   </section>
+  </div>
+ </main>
+</div>
+</body></html>
