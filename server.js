@@ -135,6 +135,15 @@ async function groq(sys,contents,out,maxTok){
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
 
+async function vfb(sys,ms,out,T0){
+ const m=[{role:'system',content:String(sys).slice(0,6000)}];
+ for(const c of ms){const t=c.parts.filter(p=>p.text).map(p=>p.text).join('\n');const im=c.parts.filter(p=>p.inlineData&&/^image\//.test(p.inlineData.mimeType)).map(p=>({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}}));if(!t&&!im.length)continue;m.push({role:c.role==='model'?'assistant':'user',content:im.length?[{type:'text',text:t.slice(0,4000)},...im]:t.slice(0,4000)})}
+ const ms2=[m[0],...m.slice(-3)];const at=out.attempts=out.attempts||[];
+ for(const [u,k,md,tg] of [['https://api.groq.com/openai/v1/chat/completions',E.GROQ_API_KEY,'meta-llama/llama-4-scout-17b-16e-instruct','groq'],['https://openrouter.ai/api/v1/chat/completions',E.OPENROUTER_API_KEY,'google/gemma-4-31b-it:free','or']]){
+  if(!k)continue;const left=57000-(Date.now()-T0);if(left<5000)break;
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},signal:AbortSignal.timeout(Math.min(22000,left-1500)),body:JSON.stringify({model:md,messages:ms2,max_tokens:2500,temperature:0.4})});
+   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;at.push('v:'+tg+':'+(a?'ok':r.status));if(a){out.model='vision-'+tg;return a}}catch(_){at.push('v:'+tg+':net')}}
+ return null}
 const sleep0=ms=>new Promise(z=>setTimeout(z,ms));
 async function* sseLines(body){const dec=new TextDecoder();let buf='';for await(const ch of body){buf+=dec.decode(ch,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(ln)yield ln}}if(buf.trim())yield buf.trim()}
 /* open a streaming provider; resolves {it,abort} once the FIRST text delta has arrived (TTFB-bounded), or null */
@@ -304,7 +313,7 @@ module.exports=async(req,res)=>{
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -406,8 +415,10 @@ module.exports=async(req,res)=>{
       res.write(JSON.stringify({done:1,answer:full,via:op.model,...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[]}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
-    if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},tools,out,chain);
-    if(!a&&tools.length)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
+    const isImg=!!file&&/^image\//.test(file.mime);if(isImg)out.t0=T0-17000;
+    if(!a&&!(isImg&&dbg&&vfb))a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},tools,out,chain);
+    if(!a&&tools.length&&!(isImg&&dbg&&vfb))a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
+    if(!a&&isImg)a=await vfb(sysBase+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
