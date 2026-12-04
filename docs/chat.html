@@ -2,7 +2,8 @@
 <title>Muhammad AI — Chat</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--side:#f8f8f9;--card:#f4f4f5;--hover:#ececee;--line:#e7e7ea;--ink:#191a1e;--mut:#71757e;--mut2:#9a9ea6;--acc:#146c5c;--acc-ink:#fff;--shadow:0 1px 2px rgba(20,22,26,.05),0 10px 30px rgba(20,22,26,.06)}
+:root{--bg:#fff;--side:#f8f8f9;--card:#f4f4f5;--hover:#ececee;--line:#e7e7ea;--ink:#191a1e;--mut:#71757e;--mut2:#9a9ea6;--acc:#146c5c;--acc-ink:#fff;--shadow:0 1px 2px rgba(20,22,26,.05),0 10px 30px rgba(20,22,26,.06);
+--ease:cubic-bezier(.22,1,.36,1);--sl:1;--tf:calc(.16s * var(--sl));--t:calc(.22s * var(--sl));--tm:calc(.34s * var(--sl));--tl:calc(.55s * var(--sl))}
 html[data-theme=dark]{--bg:#0f1012;--side:#141518;--card:#1c1e22;--hover:#232529;--line:#26282d;--ink:#ececf1;--mut:#9aa0a8;--mut2:#71767e;--acc:#2fa896;--acc-ink:#062a25;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px rgba(0,0,0,.35)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -10,51 +11,68 @@ body{background:var(--bg);color:var(--ink);font-family:Cairo,Inter,system-ui,san
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .app{display:flex;height:100dvh;background:var(--bg)}
 /* ---------- sidebar ---------- */
-.sb{width:264px;flex:0 0 264px;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.sb{width:264px;flex:0 0 264px;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;transition:transform var(--t) var(--ease)}
 .sb-top{display:flex;align-items:center;gap:6px;padding:6px 6px 10px}
 .sb-brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;letter-spacing:-.01em;flex:1;min-width:0}
 .sb-brand .dot{width:22px;height:22px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;flex:0 0 auto}
-.ib{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mut);transition:background .15s,color .15s;flex:0 0 auto}
+.ib{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mut);transition:background var(--tf),color var(--tf);flex:0 0 auto}
 .ib:hover{background:var(--hover);color:var(--ink)}
 .ib svg{width:18px;height:18px;stroke-width:1.7}
-.newc{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:500;margin:0 0 12px;transition:background .15s,border-color .15s}
+.newc{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13.5px;font-weight:500;margin:0 0 12px;transition:background var(--tf),border-color var(--tf),transform var(--tf) var(--ease)}
 .newc:hover{background:var(--hover)}
+.newc:active{transform:scale(.99)}
 .newc svg{width:16px;height:16px;stroke-width:1.9}
 .sb-scroll{flex:1;overflow:auto;margin:0 -4px;padding:0 4px}
 .sb-scroll::-webkit-scrollbar{width:0}
 .grp{font-size:11px;font-weight:600;color:var(--mut2);padding:10px 8px 6px;letter-spacing:.01em}
-.cv{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;font-size:13.5px;color:var(--ink);cursor:pointer;transition:background .15s}
+.cv{position:relative;display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;font-size:13.5px;color:var(--ink);cursor:pointer;transition:background var(--tf),transform var(--tf) var(--ease)}
+.cv::before{content:"";position:absolute;inset-inline-start:2px;top:50%;width:2px;height:16px;margin-top:-8px;border-radius:2px;background:var(--acc);transform:scaleY(0);transform-origin:center;transition:transform var(--t) var(--ease)}
+.cv.on::before{transform:scaleY(1)}
 .cv span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cv:hover{background:var(--hover)}
+.cv:hover{background:var(--hover);transform:translateY(-1px)}
 .cv.on{background:var(--card);font-weight:500}
-.cv .more{opacity:0;color:var(--mut2);display:grid;place-items:center;width:22px;height:22px;border-radius:6px}
+.cv .more{opacity:0;color:var(--mut2);display:grid;place-items:center;width:22px;height:22px;border-radius:6px;transition:opacity var(--tf)}
 .cv:hover .more{opacity:1}
 .cv .more:hover{background:var(--hover);color:var(--ink)}
 .sb-foot{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
-.me{display:flex;align-items:center;gap:9px;padding:8px;border-radius:10px;transition:background .15s;cursor:pointer}
+.me{display:flex;align-items:center;gap:9px;padding:8px;border-radius:10px;transition:background var(--tf);cursor:pointer}
 .me:hover{background:var(--hover)}
 .av{width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:0 0 auto}
 .me .t{flex:1;min-width:0}
 .me b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .me i{font-style:normal;font-size:11px;color:var(--mut2)}
-.scrim{position:fixed;inset:0;background:rgba(10,12,14,.4);opacity:0;pointer-events:none;transition:opacity .24s;z-index:30}
+.scrim{position:fixed;inset:0;background:rgba(10,12,14,.42);opacity:0;pointer-events:none;transition:opacity var(--t) var(--ease);z-index:30;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+.app.open .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 /* ---------- main ---------- */
-.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid transparent;min-height:52px}
 .hd .ttl{font-size:14px;font-weight:500;color:var(--mut);flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .hd .ttl b{color:var(--ink);font-weight:600}
 #mb{display:none}
-.thread{flex:1;overflow:auto;padding:0 16px;scrollbar-width:thin;display:flex;flex-direction:column}
+.thread{flex:1;overflow:auto;padding:0 16px;scrollbar-width:thin;display:flex;flex-direction:column;scroll-behavior:smooth}
 .col{width:100%;max-width:720px;margin:0 auto;padding:22px 0 8px;min-height:100%;display:flex;flex-direction:column}
+/* ---------- signature aura (capped, not aurora) ---------- */
+.aura{position:absolute;left:50%;top:40%;width:min(560px,90vw);height:min(380px,56vh);pointer-events:none;z-index:0;will-change:transform;
+background:radial-gradient(closest-side,rgba(20,108,92,.13),rgba(20,108,92,.05) 46%,transparent 72%);
+transform:translate3d(-50%,-50%,0);transition:opacity var(--tl) var(--ease)}
+html[data-theme=dark] .aura{background:radial-gradient(closest-side,rgba(47,168,150,.17),rgba(47,168,150,.06) 46%,transparent 72%)}
+.thread.em,.cw{position:relative;z-index:1}
 /* empty state */
 .thread.em{justify-content:center}
 .thread.em .col{min-height:auto;padding:0}
-.empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:8px;animation:in .5s ease both}
-.empty h2{font-size:clamp(24px,3.4vw,31px);font-weight:600;letter-spacing:-.015em;margin-bottom:10px}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:8px}
+.empty h2{position:relative;font-size:clamp(24px,3.4vw,31px);font-weight:600;letter-spacing:-.015em;margin-bottom:14px;padding-bottom:10px}
+.empty h2::after{content:"";position:absolute;bottom:0;left:50%;width:132px;height:2px;margin-left:-66px;border-radius:2px;
+background:linear-gradient(90deg,transparent,var(--acc),transparent);transform:scaleX(0);transform-origin:center;animation:sweep calc(.8s * var(--sl)) var(--ease) calc(.42s * var(--sl)) forwards}
 .empty p{color:var(--mut);font-size:14.5px;line-height:1.9;max-width:440px}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sweep{to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 /* messages */
-.msg{display:flex;gap:14px;margin:0 0 26px;animation:in .35s ease both}
+.msg{display:flex;gap:14px;margin:0 0 26px}
+.msg.in{animation:rise calc(.4s * var(--sl)) var(--ease) both}
+.msg.user.in{animation-name:slidein}
+@keyframes slidein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 .msg .ava{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:11.5px;font-weight:700;margin-top:2px}
 .msg.ai .ava{background:var(--ink);color:var(--bg)}
 .msg .body{flex:1;min-width:0;font-size:15.5px;line-height:1.95;padding-top:1px}
@@ -65,35 +83,53 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .msg .body code{font-family:Inter,monospace;font-size:14px;background:var(--card);padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block}
 .msg.user{justify-content:flex-start}
 .msg.user .body{background:var(--card);border-radius:16px;padding:11px 16px;flex:0 1 auto;max-width:85%;line-height:1.8;font-size:15px}
-.acts{display:flex;gap:2px;margin-top:10px;opacity:0;transition:opacity .18s}
+.acts{display:flex;gap:2px;margin-top:10px;opacity:0;transition:opacity var(--tf)}
 .msg:hover .acts{opacity:1}
 .acts button{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--mut2)}
 .acts button:hover{background:var(--hover);color:var(--ink)}
 .acts svg{width:15px;height:15px;stroke-width:1.7}
+/* streaming */
+.w{opacity:0;transform:translateY(2px);transition:opacity calc(.18s * var(--sl)) linear,transform calc(.18s * var(--sl)) var(--ease)}
+.w.on{opacity:1;transform:none}
+.body.streaming::after{content:"";display:inline-block;width:7px;height:17px;margin-inline-start:3px;vertical-align:-2px;border-radius:2px;background:var(--acc);animation:caret calc(1s * var(--sl)) steps(1) infinite}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+.skel{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.skel i{display:block;height:11px;border-radius:6px;background:var(--card);animation:shim calc(1.3s * var(--sl)) ease-in-out infinite}
+.skel i:nth-child(1){width:78%}
+.skel i:nth-child(2){width:92%;animation-delay:calc(.12s * var(--sl))}
+.skel i:nth-child(3){width:54%;animation-delay:calc(.24s * var(--sl))}
+@keyframes shim{0%,100%{opacity:.55}50%{opacity:1}}
 /* composer */
 .cw{padding:8px 16px 18px;background:linear-gradient(180deg,transparent,var(--bg) 34%)}
 .cw .col{padding:0}
 .sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
-.sugg button{font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--mut);transition:.16s}
-.sugg button:hover{border-color:var(--mut2);color:var(--ink);background:var(--card)}
-.comp{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:26px;padding:8px 8px 8px 12px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
-.comp:focus-within{border-color:var(--mut2)}
+.sugg button{font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--mut);transition:border-color var(--tf),color var(--tf),background var(--tf),transform var(--tf) var(--ease)}
+.sugg button:hover{border-color:var(--mut2);color:var(--ink);background:var(--card);transform:translateY(-1px)}
+.comp{position:relative;display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:26px;padding:8px 8px 8px 12px;box-shadow:var(--shadow);transition:border-color var(--t),box-shadow var(--t)}
+.comp::after{content:"";position:absolute;inset:-3px;border-radius:29px;border:2px solid var(--acc);opacity:0;transform:scale(.985);pointer-events:none;transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.comp:focus-within{border-color:transparent}
+.comp:focus-within::after{opacity:.5;transform:scale(1)}
 .comp textarea{flex:1;border:0;outline:0;background:none;resize:none;font:inherit;font-size:15px;line-height:1.7;max-height:160px;padding:9px 4px;color:var(--ink)}
 .comp textarea::placeholder{color:var(--mut2)}
 .tools{display:flex;align-items:center;gap:4px;padding-bottom:4px}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;transition:.15s}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;transition:background var(--tf),color var(--tf)}
 .chip:hover{background:var(--card);color:var(--ink)}
 .chip svg{width:12px;height:12px;stroke-width:2}
-.send{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:0 0 auto;transition:transform .15s,opacity .15s}
+.send{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:0 0 auto;transition:transform var(--tf) var(--ease),opacity var(--tf)}
 .send:hover{transform:scale(1.05)}
+.send:active{transform:scale(.9)}
+.send.gen{animation:pulse calc(1.6s * var(--sl)) ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .send svg{width:17px;height:17px;stroke-width:2.2}
 .legal{text-align:center;font-size:11px;color:var(--mut2);margin-top:10px}
 .legal a{color:inherit;text-decoration:underline}
+/* first-load reveal */
+.rv{animation:rise calc(.55s * var(--sl)) var(--ease) both}
+.rv2{animation:pop calc(.6s * var(--sl)) var(--ease) both}
 /* ---------- responsive ---------- */
 @media(max-width:860px){
  .sb{position:fixed;top:0;bottom:0;right:0;z-index:31;transform:translateX(100%);box-shadow:-16px 0 50px rgba(0,0,0,.18);width:280px;flex-basis:280px}
  .app.open .sb{transform:none}
- .app.open .scrim{opacity:1;pointer-events:auto}
  #mb{display:grid}
  .thread{padding:0 12px}
  .cw{padding:6px 12px 12px}
@@ -102,6 +138,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  .msg{gap:10px}
  .sugg{gap:6px}
  .sugg button{font-size:12px;padding:6px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+ .aura{display:none}
+ .w{opacity:1;transform:none}
+ .body.streaming::after{animation:none}
 }
 </style></head>
 <body>
@@ -130,6 +172,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <div class="scrim" id="scrim"></div>
 
  <main class="main">
+  <div class="aura" id="aura" aria-hidden="true"></div>
   <div class="hd">
    <button class="ib" id="mb" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
    <div class="ttl"><b>Muhammad AI</b> <span id="hdsub">· مساعد المذاكرة</span></div>
@@ -144,13 +187,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="cw">
    <div class="col">
     <div class="sugg" id="sugg"></div>
-    <div class="comp">
+    <div class="comp" id="comp">
      <div class="tools">
       <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M21 12a9 9 0 11-3.5-7.1M21 3v6h-6"/></svg> بحث</button>
      </div>
      <textarea id="ta" rows="1" placeholder="اسأل محمد أي حاجة..." aria-label="رسالتك"></textarea>
      <button class="ib" aria-label="إرفاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M21.4 11.05l-8.5 8.5a5 5 0 01-7.07-7.07l8.5-8.5a3.5 3.5 0 014.95 4.95l-8.5 8.5a2 2 0 01-2.83-2.83l7.8-7.8"/></svg></button>
-     <button class="send" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+     <button class="send" id="send" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
     <div class="legal">Muhammad AI ممكن يغلط، راجع مادتك الأساسية.</div>
    </div>
@@ -160,45 +203,155 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <script>
 const q=new URLSearchParams(location.search);
+const SLOW=Math.max(1,Math.min(8,parseFloat(q.get('slow')||'1')));
+document.documentElement.style.setProperty('--sl',SLOW);
 const theme=q.get('theme')==='dark'?'dark':'light';
 document.documentElement.dataset.theme=theme;
 const conv=q.get('conv')==='1';
+const demo=q.get('demo')==='1';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const col=document.getElementById('col'), sugg=document.getElementById('sugg'), hdsub=document.getElementById('hdsub');
+const thread=document.getElementById('thread'), app=document.getElementById('app'), sendBtn=document.getElementById('send');
 
 const CHIPS=['اشرحلي درس','امتحنّي في الفيزياء','لخّص محاضرة PDF','اعملي خطة مذاكرة'];
-const AI=`<div class="msg ai"><div class="ava">M</div><div class="body">
-<p>قانون نيوتن التاني معناه ببساطة: لو دفعت حاجة بقوة أكبر، هتتسارع أكتر، ولو الحاجة تقيلة، التسارع بيقل.</p>
+const QUESTION='مش فاهم قانون نيوتن التاني خالص 😅';
+const AI=`<p>قانون نيوتن التاني معناه ببساطة: لو دفعت حاجة بقوة أكبر، هتتسارع أكتر، ولو الحاجة تقيلة، التسارع بيقل.</p>
 <p>الصيغة: <code>F = m × a</code> يعني القوة = الكتلة × التسارع.</p>
 <ul>
 <li>كرة كتلتها ٢ كجم، لو أثرت عليها قوة ١٠ نيوتن، التسارع = ١٠ ÷ ٢ = ٥ م/ث².</li>
 <li>لو الكتلة زادت والتسارع ثابت، القوة لازم تزيد.</li>
 <li>لو القوة بصفر، الجسم بيفضل ساكن أو ماشي بسرعة ثابتة، وده القانون الأول.</li>
 </ul>
-<p>عايز مثال من حياتك اليومية ولا ندخل على مسائل؟</p>
-<div class="acts">
+<p>عايز مثال من حياتك اليومية ولا ندخل على مسائل؟</p>`;
+const ACTS=`<div class="acts">
 <button aria-label="نسخ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg></button>
 <button aria-label="إعجاب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 22V10l5-8 1.5 1a3 3 0 011 2.6L13 10h6a2 2 0 012 2.3l-1.4 8A2 2 0 0117.6 22H7z"/></svg></button>
 <button aria-label="إعادة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3 12a9 9 0 1015.5-6.2M21 3v6h-6"/></svg></button>
-</div></div></div>`;
+</div>`;
 
+/* ---------- first load reveal ---------- */
+function paintEmpty(){
+ col.innerHTML=`<div class="empty"><h2 class="rv">إزيك يا محمد 👋</h2><p class="rv" style="animation-delay:calc(.1s * var(--sl))">أنا محمد AI. اسألني في أي مادة، اطلب امتحان، أو ارفع محاضرة وأنا ألخّصهالك في دقيقة.</p></div>`;
+ sugg.innerHTML=CHIPS.map((c,i)=>`<button class="rv" style="animation-delay:calc(${(0.22+i*0.05).toFixed(2)}s * var(--sl))">${c}</button>`).join('');
+ document.getElementById('comp').classList.add('rv2');
+ document.getElementById('comp').style.animationDelay='calc(.42s * var(--sl))';
+ thread.classList.add('em');
+}
+
+/* ---------- streaming ---------- */
+function wrapWords(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[]; let n; while(n=walker.nextNode()) nodes.push(n);
+ const words=[];
+ nodes.forEach(node=>{
+  const parts=node.textContent.split(/(\s+)/);
+  const frag=document.createDocumentFragment();
+  parts.forEach(p=>{
+   if(!p) return;
+   if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(p)); return; }
+   const s=document.createElement('span'); s.className='w'; s.textContent=p; frag.appendChild(s); words.push(s);
+  });
+  node.parentNode.replaceChild(frag,node);
+ });
+ return words;
+}
+function stream(body,done){
+ const holder=document.createElement('div');
+ holder.innerHTML=AI;
+ const words=wrapWords(holder);
+ body.innerHTML='';
+ while(holder.firstChild) body.appendChild(holder.firstChild);
+ body.classList.add('streaming');
+ let i=0;
+ const step=reduce?0:Math.max(8,26*SLOW);
+ (function tick(){
+  if(i>=words.length){ body.classList.remove('streaming'); body.insertAdjacentHTML('beforeend',ACTS); done&&done(); return; }
+  words[i].classList.add('on'); i++;
+  thread.scrollTop=thread.scrollHeight;
+  setTimeout(tick,step);
+ })();
+}
+
+/* ---------- send ---------- */
+let busy=false;
+function send(text){
+ if(busy) return; busy=true;
+ const t=(text||'').trim(); if(!t){busy=false;return;}
+ if(thread.classList.contains('em')){ thread.classList.remove('em'); col.innerHTML=''; sugg.innerHTML=''; }
+ hdsub.textContent='· '+t.slice(0,28);
+ const u=document.createElement('div');
+ u.className='msg user in';
+ u.innerHTML='<div class="body"></div>';
+ u.querySelector('.body').textContent=t;
+ col.appendChild(u);
+ const a=document.createElement('div');
+ a.className='msg ai in';
+ a.innerHTML='<div class="ava">M</div><div class="body"><div class="skel"><i></i><i></i><i></i></div></div>';
+ col.appendChild(a);
+ sendBtn.classList.add('gen');
+ thread.scrollTop=thread.scrollHeight;
+ document.getElementById('ta').value='';
+ setTimeout(()=>{
+  const body=a.querySelector('.body');
+  stream(body,()=>{ busy=false; sendBtn.classList.remove('gen'); });
+ }, reduce?0:Math.max(120,650*SLOW));
+}
+
+/* ---------- boot ---------- */
 if(conv){
  hdsub.textContent='· قانون نيوتن التاني';
- col.innerHTML=`<div class="msg user"><div class="body">مش فاهم قانون نيوتن التاني خالص 😅</div></div>`+AI;
+ col.innerHTML='<div class="msg user"><div class="body">'+QUESTION+'</div></div>'
+  +'<div class="msg ai"><div class="ava">M</div><div class="body">'+AI+ACTS+'</div></div>';
+ document.getElementById('comp').classList.add('rv2');
 } else {
- col.innerHTML=`<div class="empty"><h2>إزيك يا محمد 👋</h2><p>أنا محمد AI. اسألني في أي مادة، اطلب امتحان، أو ارفع محاضرة وأنا ألخّصهالك في دقيقة.</p></div>`;
- sugg.innerHTML=CHIPS.map(c=>`<button>${c}</button>`).join('');
+ paintEmpty();
 }
-if(conv) sugg.innerHTML=''; else document.getElementById('thread').classList.add('em');
 
+/* theme toggle */
 document.getElementById('theme').onclick=()=>{
  const d=document.documentElement.dataset.theme==='dark';
  document.documentElement.dataset.theme=d?'light':'dark';
 };
-const app=document.getElementById('app');
+/* drawer */
 document.getElementById('mb').onclick=()=>app.classList.add('open');
 document.getElementById('sbx').onclick=()=>app.classList.remove('open');
 document.getElementById('scrim').onclick=()=>app.classList.remove('open');
+addEventListener('keydown',e=>{ if(e.key==='Escape') app.classList.remove('open'); });
+
+/* composer */
 const ta=document.getElementById('ta');
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,160)+'px'});
+ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(ta.value); } });
+sendBtn.onclick=()=>send(ta.value);
+sugg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ ta.value=b.textContent; send(b.textContent); } });
+
+/* signature aura: pointer-reactive, capped */
+const aura=document.getElementById('aura');
+if(!reduce && !conv){
+ let tx=0,ty=0,cx=0,cy=0;
+ addEventListener('pointermove',e=>{
+  tx=Math.max(-26,Math.min(26,(e.clientX/innerWidth-.5)*52));
+  ty=Math.max(-20,Math.min(20,(e.clientY/innerHeight-.5)*40));
+ });
+ (function loop(){
+  cx+=(tx-cx)*.07; cy+=(ty-cy)*.07;
+  aura.style.transform='translate3d(calc(-50% + '+cx.toFixed(1)+'px),calc(-50% + '+cy.toFixed(1)+'px),0)';
+  requestAnimationFrame(loop);
+ })();
+}
+
+/* demo autoplay for capture */
+if(demo){
+ const wait=ms=>new Promise(r=>setTimeout(r,ms*SLOW));
+ (async()=>{
+  await wait(1500);
+  ta.focus();
+  for(const ch of QUESTION){ ta.value+=ch; ta.dispatchEvent(new Event('input')); await wait(38); }
+  await wait(500);
+  send(ta.value);
+  await wait(5200);
+  if(innerWidth<=860) app.classList.add('open');
+ })();
+}
 </script>
 </body></html>
