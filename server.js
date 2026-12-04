@@ -166,19 +166,39 @@ async function gemini(sys,contents,gc,tools,out,models){
    const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
  return null}
 
-let KEYOFF=0;const IMGU=new Map();let IMGG={d:'',n:0};
+let KEYOFF=0,CFOFF=0;const IMGU=new Map();let IMGG={d:'',n:0};
+const CFA='https://api.cloudflare.com/client/v4/accounts/d4e0b24bf7e1102e74cc8b402a44319d/ai/run/@cf/black-forest-labs/flux-1-schnell';
+async function cfImg(prompt){
+ const tk=E.CLOUDFLARE_AI_TOKEN;if(!tk)return{why:'cfnokey'};
+ if(CFOFF>=Date.now())return{why:'cfpaused'};
+ try{const r=await fetch(CFA,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:AbortSignal.timeout(22000),body:JSON.stringify({prompt:String(prompt).slice(0,1900),steps:2})});
+  let j=null;try{j=await r.json()}catch(_){}
+  const b=j&&j.result&&j.result.image;
+  if(r.ok&&b)return{img:'data:image/jpeg;base64,'+b,eng:'cf'};
+  const em=j&&j.errors&&j.errors[0]?String((j.errors[0].message||j.errors[0].code||'')):'';const m=(em||('http'+r.status)).replace(/[^\x20-\x7e]/g,'');
+  if(/quota|neuron|daily|exceed|alloc/i.test(em))CFOFF=Date.now()+3600e3;else if(r.status===429||r.status>=500)CFOFF=Date.now()+60e3;
+  sentryCapture(new Error('cf-ai '+r.status+' '+m.slice(0,120)),'image-cf');
+  return{why:'cf '+m.slice(0,60)}}
+ catch(e){CFOFF=Date.now()+60e3;sentryCapture(e,'image-cf');return{why:'cfexc '+String(e.name||'')+' '+String(e.message||'').slice(0,50)}}
+}
 async function imgGen(prompt,uid){
- const k=E.POLLINATIONS_API_KEY;const day=new Date().toISOString().slice(0,10);let why=k?'':'nokey';
+ const k=E.POLLINATIONS_API_KEY;const day=new Date().toISOString().slice(0,10);let why='';
  if(IMGG.d!==day)IMGG={d:day,n:0};
  const un=IMGU.get(uid);const uc=un&&un.d===day?un.n:0;
- if(k&&KEYOFF>=Date.now())why='paused';else if(k&&uc>=5)why='usercap';else if(k&&IMGG.n>=90)why='daycap';
- else if(k){
+ let out=null;
+ if(uc>=5)why='usercap';else if(IMGG.n>=90)why='daycap';
+ else{
   IMGG.n++;IMGU.set(uid,{d:day,n:uc+1});
-  try{const r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model=flux&width=1024&height=768&nologo=true&seed='+Math.floor(Math.random()*1e6),{headers:{Authorization:'Bearer '+k},signal:AbortSignal.timeout(25000)});
+  out=await cfImg(prompt);
+  if(out.img)return out;
+  why=out.why||'cf';
+  if(!k)why+=' nokey';
+  else if(KEYOFF>=Date.now())why+=' keypaused';
+  else{try{const r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model=flux&width=1024&height=768&nologo=true&seed='+Math.floor(Math.random()*1e6),{headers:{Authorization:'Bearer '+k},signal:AbortSignal.timeout(25000)});
    const ct=(r.headers.get('content-type')||'').split(';')[0];
-   if(r.ok){const buf=Buffer.from(await r.arrayBuffer());if(buf.length&&buf.length<4.2e6&&ct.startsWith('image/'))return{img:'data:'+ct+';base64,'+buf.toString('base64'),eng:'flux'};why='badbody '+ct+' '+buf.length;sentryCapture(new Error('pollinations-key '+why),'image')}
-   else{why='http'+r.status;let m='';try{m=(await r.text()).replace(/[^\x20-\x7e]/g,'').slice(0,120)}catch(_){}if([401,402,403].includes(r.status))KEYOFF=Date.now()+6*3600e3;else KEYOFF=Date.now()+120e3;sentryCapture(new Error('pollinations-key '+r.status+' '+m),'image')}}
-  catch(e){why='exc '+String(e.name||'')+' '+String(e.message||'').slice(0,60);KEYOFF=Date.now()+60e3;sentryCapture(e,'image-key')}
+   if(r.ok){const buf=Buffer.from(await r.arrayBuffer());if(buf.length&&buf.length<4.2e6&&ct.startsWith('image/'))return{img:'data:'+ct+';base64,'+buf.toString('base64'),eng:'flux'};why+=' badbody '+ct+' '+buf.length;sentryCapture(new Error('pollinations-key '+why),'image')}
+   else{why+=' http'+r.status;let m='';try{m=(await r.text()).replace(/[^\x20-\x7e]/g,'').slice(0,120)}catch(_){}if([401,402,403].includes(r.status))KEYOFF=Date.now()+6*3600e3;else KEYOFF=Date.now()+120e3;sentryCapture(new Error('pollinations-key '+r.status+' '+m),'image')}}
+  catch(e){why+=' exc '+String(e.name||'')+' '+String(e.message||'').slice(0,60);KEYOFF=Date.now()+60e3;sentryCapture(e,'image-key')}}
  }
  const o=await pollinImg(prompt);if(o.img)o.eng='classic';o.why=why;return o}
 let IMGOFF=0;
