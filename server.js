@@ -165,6 +165,20 @@ async function gemini(sys,contents,gc,tools,out,models){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
    const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
  return null}
+
+let KEYOFF=0;const IMGU=new Map();let IMGG={d:'',n:0};
+async function imgGen(prompt,uid){
+ const k=E.POLLINATIONS_API_KEY;const day=new Date().toISOString().slice(0,10);
+ if(IMGG.d!==day)IMGG={d:day,n:0};
+ const un=IMGU.get(uid);const uc=un&&un.d===day?un.n:0;
+ if(k&&KEYOFF<Date.now()&&uc<5&&IMGG.n<90){
+  IMGG.n++;IMGU.set(uid,{d:day,n:uc+1});
+  try{const r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model=flux&width=1024&height=768&nologo=true&seed='+Math.floor(Math.random()*1e6),{headers:{Authorization:'Bearer '+k},signal:AbortSignal.timeout(25000)});
+   if(r.ok){const ct=(r.headers.get('content-type')||'image/jpeg').split(';')[0];const buf=Buffer.from(await r.arrayBuffer());if(buf.length&&buf.length<4.2e6&&ct.startsWith('image/'))return{img:'data:'+ct+';base64,'+buf.toString('base64'),eng:'flux'}}
+   else{if([401,402,403].includes(r.status))KEYOFF=Date.now()+6*3600e3;else if(r.status===429||r.status>=500)KEYOFF=Date.now()+120e3;sentryCapture(new Error('pollinations-key '+r.status),'image')}}
+  catch(e){KEYOFF=Date.now()+60e3}
+ }
+ const o=await pollinImg(prompt);if(o.img)o.eng='classic';return o}
 let IMGOFF=0;
 async function pollinImg(prompt){
  if(IMGOFF>Date.now())return {diag:'limited',limited:true,wait:Math.ceil((IMGOFF-Date.now())/1000)};
@@ -325,7 +339,7 @@ module.exports=async(req,res)=>{
      const trs=String(tr||'');const mp=trs.match(/PROMPT:\s*([\s\S]*?)(?:\n\s*CAPTION:|$)/i);const mc=trs.match(/CAPTION:\s*(.+)/i);
      const en=((mp&&mp[1])||trs||pr).replace(/\n+/g,' ').trim().slice(0,700)||pr;
      let cap=mc?mc[1].replace(/^["'«»\s]+|["'«»\s]+$/g,'').slice(0,80):'';if(/^none$/i.test(cap)||!/[\u0600-\u06FF]/.test(cap))cap='';
-     const out=await pollinImg(en);
+     const out=await imgGen(en,u.id||u.email||'x');
      if(!out.img)return send(res,503,{error:out.limited?'خدمة الصور المجانية عليها ضغط دلوقتي (بتسمح بصورة كل شوية). جرّب تاني كمان '+(out.wait||45)+' ثانية، ومحسوبتش عليك سؤال.':'خدمة الصور مش شغالة دلوقتي، جرّب بعد شوية، ومحسوبتش عليك سؤال.',diag:out.diag||''});
      const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
      return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,caption:cap||undefined,...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
