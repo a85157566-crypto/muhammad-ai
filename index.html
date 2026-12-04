@@ -6,6 +6,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muhammad AI">
+<meta name="description" content="اسأل محمد أي حاجة: مذاكرة، شرح، ألعاب، وكلام صوت بالعربي المصري. مجاني وبيفهمك.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Muhammad AI"><meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://muhammad-ai.vercel.app/"><meta property="og:title" content="Muhammad AI | اسألني أي حاجة، أنا محمد">
+<meta property="og:description" content="مساعد ذكي بالمصري: بيذاكر معاك، يشرحلك، يلعبك ويتكلم معاك صوت. جرّبه ببلاش.">
+<meta property="og:image" content="https://muhammad-ai.vercel.app/og-card.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Muhammad AI - اسألني أي حاجة، أنا محمد">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Muhammad AI | اسألني أي حاجة، أنا محمد"><meta name="twitter:description" content="مساعد ذكي بالمصري: بيذاكر معاك، يشرحلك، يلعبك ويتكلم معاك صوت."><meta name="twitter:image" content="https://muhammad-ai.vercel.app/og-card.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/api/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -472,6 +479,7 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 .dhome[data-l="3"] .dtag,.dhome[data-l="3"] .dhey,.dhome[data-l="3"] .dsub{display:none}.dhome[data-l="3"] .dstage{zoom:.55}
 .dhome[data-l="4"] .dtag,.dhome[data-l="4"] .dhey,.dhome[data-l="4"] .dsub,.dhome[data-l="4"] .dstage{display:none}
 .srcs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut)}.srcs a{color:#7ef2e2;text-decoration:none;border:1px solid rgba(45,212,191,.35);border-radius:99px;padding:3px 10px;background:rgba(45,212,191,.08)}
+.cnote{font-size:10.5px;color:#7d8ea6;text-align:center;padding:0 24px 6px;line-height:1.7;opacity:.85}
 </style>
 <style>/* call UI */
 #call{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 18%,#143a46 0%,#0c1220 62%,#070b14 100%);color:#e8f1f5;--lv:0;text-align:center}
@@ -547,7 +555,7 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
 </head>
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
-<div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
+<div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cnote">الصوت بيتولّد من جوجل (نسخة مجانية)، فنص الرد بيتبعتلها عشان يتحوّل لصوت</div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
 <div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 إنت أوفلاين، والأسئلة محتاجة نت. محادثاتك القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
