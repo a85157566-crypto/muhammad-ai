@@ -586,7 +586,7 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية.</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v7</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -718,7 +718,7 @@ async function run(file,mode,skipSave){
   if(r.status===401){w.parentElement.remove();showAuth();if(vmode)vOn(false);return}
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
   if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();if(vmode){vdone=true;vCap(j.error||'حصل خطأ','ai');setTimeout(vResume,1200)}return}
-  if(j.image){try{j.image=await capImg(j.image,j.caption||'')}catch(_){}}
+  if(j.image){try{j.image=await capImg(j.image,j.caption||'')}catch(e){console.error('Muhammad AI: watermark failed',e)}}
   const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
   w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');if((Array.isArray(j.src)&&j.src.length)||j.wq){const sd=document.createElement('div');sd.className='srcs';const L=(arr,lab)=>arr.length?'<span>'+lab+'</span>'+arr.map(x=>'<a target="_blank" rel="noopener" href="'+String(x.u).replace(/"/g,'')+'">'+String(x.t).replace(/[<>&]/g,'')+'</a>').join(''):'';const sr=Array.isArray(j.src)?j.src:[];sd.innerHTML=(j.wq&&!sr.some(x=>x.k==='w')?'<span>⚠️ بحث النت المجاني خلّص حصة النهاردة، هيشتغل تاني بكرة</span>':'')+L(sr.filter(x=>x.k==='w'),'🌐 بحثت على الإنترنت:')+L(sr.filter(x=>x.k!=='w'),'📖 رجعت لويكيبيديا العربية:');w.append(sd)}
   const fol=document.createElement('div');fol.className='fol';suggests().forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
@@ -1217,8 +1217,10 @@ function brandMark(x,W,H,above){
  x.restore();
 }
 async function capImg(src,cap){
- await (document.fonts&&document.fonts.load?document.fonts.load('800 40px Cairo',cap||'M'):0);
- const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+ let s0=src;
+ if(!/^data:/i.test(s0)){try{const rf=await fetch(s0,{mode:'cors'});const bb=await rf.blob();s0=URL.createObjectURL(bb)}catch(e){console.warn('Muhammad AI: image fetch for watermark failed',e)}}
+ try{await (document.fonts&&document.fonts.load?document.fonts.load('800 40px Cairo',cap||'M'):0)}catch(_){}
+ const im=await new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=s0});
  const W=im.naturalWidth||1024,H=im.naturalHeight||1024,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
  let top=null;
  if(cap&&cap.trim()){
@@ -1233,7 +1235,7 @@ async function capImg(src,cap){
   top=y0-fs;
  }
  brandMark(x,W,H,top);
- return c.toDataURL('image/jpeg',0.9);
+ try{return c.toDataURL('image/jpeg',0.9)}catch(e){console.error('Muhammad AI: watermark export failed',e);return src}
 }
 
 ;(function(){var bar=document.getElementById('inst'),txt=document.getElementById('instx'),btn=document.getElementById('instb'),dis=document.getElementById('instd'),dp=null;
