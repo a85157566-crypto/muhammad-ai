@@ -1200,14 +1200,18 @@ document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.datase
 <div id="inst" role="status"><div id="instx"></div><button id="instb">ثبّت 📲</button><button id="instd" aria-label="إغلاق">✕</button></div>
 <script>
 function brandMark(x,W,H,above){
- const hs=Math.max(20,Math.round(W/24)),pad=Math.round(W/40),fs2=Math.max(12,Math.round(W/56)),gap=Math.round(hs*0.42);
- x.save();x.textBaseline='middle';x.font='700 '+fs2+'px Cairo,Tahoma,sans-serif';const tw=x.measureText('Muhammad AI').width;
- const gw=hs+gap+tw,bx=Math.max(pad,W-pad-gw),by=(above!=null?above-pad-hs:H-pad-hs),r=hs*0.28;
+ const hs=Math.max(20,Math.round(W/24)),pad=Math.round(W/40),fs2=Math.max(12,Math.round(W/56)),gap=Math.round(hs*0.4);
+ x.save();x.textBaseline='middle';x.font='700 '+fs2+'px Cairo,Tahoma,sans-serif';
+ const tw=x.measureText('Muhammad AI').width,ph=Math.round(hs*1.45),pw=Math.round(ph*0.28+hs+gap+tw+ph*0.22);
+ const px=Math.round(W-pad-pw),py=Math.round((above!=null?above-pad-ph:H-pad-ph)),rr=Math.round(ph*0.34);
+ x.globalAlpha=1;x.fillStyle='rgba(12,18,32,.42)';
+ x.beginPath();x.moveTo(px+rr,py);x.arcTo(px+pw,py,px+pw,py+ph,rr);x.arcTo(px+pw,py+ph,px,py+ph,rr);x.arcTo(px,py+ph,px,py,rr);x.arcTo(px,py,px+pw,py,rr);x.closePath();x.fill();
+ const bx=px+Math.round(ph*0.16),by=py+Math.round((ph-hs)/2),r=hs*0.28;
  const g=x.createLinearGradient(bx,by,bx+hs,by+hs);g.addColorStop(0,'#2dd4bf');g.addColorStop(1,'#fb923c');
- x.globalAlpha=.85;x.fillStyle=g;x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+hs,by,bx+hs,by+hs,r);x.arcTo(bx+hs,by+hs,bx,by+hs,r);x.arcTo(bx,by+hs,bx,by,r);x.arcTo(bx,by,bx+hs,by,r);x.closePath();x.fill();
- x.globalAlpha=.95;x.fillStyle='#0c1220';x.font='800 '+Math.round(hs*0.64)+'px Cairo,Tahoma,sans-serif';x.textAlign='center';x.fillText('M',bx+hs/2,by+hs*0.54);
- x.globalAlpha=.7;x.textAlign='left';x.fillStyle='#fff';x.font='700 '+fs2+'px Cairo,Tahoma,sans-serif';x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.max(2,fs2*0.35);
- x.fillText('Muhammad AI',bx+hs+gap,by+hs*0.54);x.restore();
+ x.fillStyle=g;x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+hs,by,bx+hs,by+hs,r);x.arcTo(bx+hs,by+hs,bx,by+hs,r);x.arcTo(bx,by+hs,bx,by,r);x.arcTo(bx,by,bx+hs,by,r);x.closePath();x.fill();
+ x.fillStyle='#0c1220';x.font='800 '+Math.round(hs*0.66)+'px Cairo,Tahoma,sans-serif';x.textAlign='center';x.fillText('M',bx+hs/2,by+hs*0.53);
+ x.textAlign='left';x.fillStyle='#fff';x.font='700 '+fs2+'px Cairo,Tahoma,sans-serif';x.fillText('Muhammad AI',bx+hs+gap,py+ph*0.53);
+ x.restore();
 }
 async function capImg(src,cap){
  await (document.fonts&&document.fonts.load?document.fonts.load('800 40px Cairo',cap||'M'):0);
