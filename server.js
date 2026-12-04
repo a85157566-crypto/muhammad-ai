@@ -421,7 +421,7 @@ module.exports=async(req,res)=>{
     if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
-    if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية'});
+    if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
      proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
