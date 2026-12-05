@@ -741,7 +741,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v37</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v38</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -834,7 +834,7 @@ function bubble(role,text,id){const c0=$('chips');if(c0)c0.remove();const r=docu
 
 let frTxt='',frUrl=null,frReady=false,frHold=false,frVoice=false;
 function frPost(t){const f=$('frf'),x=t||frTxt;if(f&&f.contentWindow&&x)try{f.contentWindow.postMessage({type:'speak',text:x},'*')}catch(_){}}
-async function frLoad(){if(frUrl)return frUrl;const ps=['/1-p1.html','/2-p2.html','/3-p3.html','/4-p4.html'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
+async function frLoad(){if(frUrl)return frUrl;const ps=['/1-p1.html?v=38','/2-p2.html?v=38','/3-p3.html?v=38','/4-p4.html?v=38'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
 async function faridOpen(txt){frTxt=(txt||'').slice(0,600);const m=$('fr');if(!m)return;m.classList.add('on');const f=$('frf'),n=$('frn');
  if(f.getAttribute('src')){frStyle();if(frReady)frPost();return}
  if(n)n.textContent='⏳ بحمّل فريدة...';
