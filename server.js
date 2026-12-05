@@ -334,7 +334,7 @@ function duoLines(raw,src){
 async function geminiTTS2(script){
  const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
  const V1=E.TTS_VOICE_A||'Charon',V2=E.TTS_VOICE_B||'Kore';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(40000),
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(30000),
   body:JSON.stringify({contents:[{parts:[{text:script}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'محمد',voiceConfig:{prebuiltVoiceConfig:{voiceName:V1}}},{speaker:'سلمى',voiceConfig:{prebuiltVoiceConfig:{voiceName:V2}}}]}}}})});
  let j=null;try{j=await r.json()}catch(_){}
  const d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
