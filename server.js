@@ -320,6 +320,18 @@ async function geminiTTS(text){
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
  return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'gemini'}}
 
+
+async function geminiTTS2(script){
+ const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
+ const V1=E.TTS_VOICE_A||'Charon',V2=E.TTS_VOICE_B||'Kore';
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(28000),
+  body:JSON.stringify({contents:[{parts:[{text:script}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'محمد',voiceConfig:{prebuiltVoiceConfig:{voiceName:V1}}},{speaker:'سلمى',voiceConfig:{prebuiltVoiceConfig:{voiceName:V2}}}]}}}})});
+ let j=null;try{j=await r.json()}catch(_){}
+ const d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
+ if(!d)throw new Error('duo-tts-'+(j&&j.error?(j.error.code||'')+' '+String(j.error.message||'').slice(0,60):'noaudio'));
+ const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
+ return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'duo'}
+}
 const RLM=new Map();
 function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
 const TTS_STYLE='شاب مصري ودود وذكي بيتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
@@ -373,6 +385,25 @@ module.exports=async(req,res)=>{
     res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,...(why&&o.eng!=='gemini38'?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
    catch(e){return send(res,502,{error:'tts-failed'})}}
 
+
+  if(url==='/api/duo'&&req.method==='POST'){
+   {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'duo',8,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية'})}
+   const b=await body(req).catch(()=>({}));
+   const src=String(b.text||'').replace(/\s+/g,' ').trim().slice(0,3000);
+   if(src.length<40)return send(res,400,{error:'النص قصير'});
+   try{
+    const pr='حوّل الملخص ده لحوار قصير جدًا بالعامية المصرية بين اتنين: "محمد" المدرّس و"سلمى" الطالبة. سلمى بتسأل أسئلة قصيرة ومحمد بيجاوب بجملة أو اتنين. من ٨ لـ١٢ سطر بالظبط، كل سطر يبدأ باسم المتكلم وبعدين نقطتين، مثال:\nمحمد: ...\nسلمى: ...\nممنوع أي ماركداون ولا نجوم ولا إيموجي ولا رموز ولا أرقام إنجليزية زايدة، وكلام طبيعي زي محادثة حقيقية. الملخص:\n'+src;
+    const dlg=await gemini('أنت كاتب حوارات تعليمية بالعامية المصرية.',[{role:'user',parts:[{text:pr}]}],{temperature:0.7,maxOutputTokens:800});
+    const lines=String(dlg||'').split('\n').map(x=>x.replace(/^[-*•\s]+/,'').replace(/\*\*/g,'').trim()).filter(x=>/^(محمد|سلمى)\s*:/.test(x)).slice(0,14);
+    if(lines.length<4)return send(res,502,{error:'مقدرتش أجهّز الحوار، جرّب تاني'});
+    const script=lines.join('\n');
+    let out=null,why='';
+    try{out=await geminiTTS2(script)}catch(e){why=String(e.message||e).slice(0,60)}
+    if(!out){try{out=await gem38TTS(script)}catch(e){why+=' | '+String(e.message||e).slice(0,40)}}
+    if(!out)return send(res,502,{error:'الصوت مش شغال دلوقتي',why});
+    res.writeHead(200,{'Content-Type':out.ct,'Cache-Control':'no-store','X-TTS-Engine':out.eng,'X-Duo-Lines':String(lines.length),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});
+    return res.end(out.buf)
+   }catch(e){return send(res,502,{error:'duo-failed'})}}
   if(url==='/api/health'){
    let db=0;try{const r=await fetch(E.SUPABASE_URL+'/rest/v1/conversations?select=id&limit=1',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY},signal:AbortSignal.timeout(6000)});db=r.status}catch(_){db=0}
    return send(res,db?200:503,{ok:!!db,db,t:Date.now()})}
