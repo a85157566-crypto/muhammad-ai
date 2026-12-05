@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v13</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v14</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -957,21 +957,22 @@ function speak(btn){
  const t=spText(b);if(!t)return;
  if(!window.Audio||!window.fetch)return spLocal(btn,t);
  const parts=[];let x=t;while(x.length>520){let c=x.lastIndexOf(' ',520);if(c<200)c=520;parts.push(x.slice(0,c));x=x.slice(c).trim()}
- if(x)parts.push(x);if(parts.length>7)parts.length=7;
+ if(x)parts.push(x);if(parts.length>3)parts.length=3;
  spStop();spBtn=btn;spPlay=true;spLbl(btn,'⏹ إيقاف');
- const pre=parts.map(p=>fetch('/api/tts?t='+encodeURIComponent(p)).then(r=>r.ok?r.blob():Promise.reject(0)).then(bl=>bl.size?URL.createObjectURL(bl):null).catch(()=>null));
- spQ=pre;
+ const get=i=>i<parts.length?fetch('/api/tts?t='+encodeURIComponent(parts[i])).then(r=>r.ok?r.blob():Promise.reject(0)).then(bl=>bl.size?URL.createObjectURL(bl):null).catch(()=>null):null;
+ let nxt=get(0);spQ=parts;
  (async()=>{
-  for(let i=0;i<pre.length;i++){
-   const u=await pre[i];
+  for(let i=0;i<parts.length;i++){
+   const u=await nxt;
    if(!spPlay)return;
+   nxt=get(i+1);
    if(!u)return spLocal(btn,parts.slice(i).join(' '));
    const a=spAud||(spAud=new Audio());a.preload='auto';
    let ok=true;
    await new Promise(done=>{a.onended=()=>done();a.onerror=()=>{ok=false;done()};try{a.src=u;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{ok=false;done()})}catch(_){ok=false;done()}});
    try{URL.revokeObjectURL(u)}catch(_){}
    if(!spPlay)return;
-   if(!ok)return spLocal(btn,parts.slice(i).join(' '));
+   if(!ok)return spLocal(btn,parts.slice(i+1).join(' '));
   }
   spStop();
  })().catch(()=>spStop());
