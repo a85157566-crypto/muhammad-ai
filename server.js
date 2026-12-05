@@ -163,6 +163,7 @@ async function orouter(sys,contents,out,t0,models){
  return null}
 async function groq(sys,contents,out,maxTok){
  if(!E.GROQ_API_KEY)return null;
+ if(out&&out.skip&&out.skip.includes('groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop())))return null;
  try{const msgs=[{role:'system',content:String(sys).slice(0,6000)}];
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.5})});
@@ -186,6 +187,7 @@ async function* sseLines(body){const dec=new TextDecoder();let buf='';for await(
 /* open a streaming provider; resolves {it,abort} once the FIRST text delta has arrived (TTFB-bounded), or null */
 async function openStream(kind,sys,contents,model,ttfb,maxTok,out){
  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ttfb);const tag=kind+':'+model.split('/').pop();const t1=Date.now();
+ if(out&&out.skip&&out.skip.includes(tag)){clearTimeout(tm);return null}
  try{let r;
   if(kind==='groq'){
    if(!E.GROQ_API_KEY){clearTimeout(tm);return null}
@@ -212,7 +214,7 @@ async function condense(t){
  return sums.map((s,k)=>(s||parts[k].slice(0,1000)).slice(0,1100)).join('\n---\n').slice(0,6000)}
 async function gemini(sys,contents,gc,tools,out,models){
  const at=out?(out.attempts=out.attempts||[]):null;const tg=tools&&tools.length?'+tools':'';
- const lst=(models||MODELS);const live=lst.filter(m=>!(COOL[m]>Date.now()));
+ const sk=(out&&out.skip)||[];const lst=(models||MODELS).filter(m=>!sk.includes('gemini:'+m));const live=lst.filter(m=>!(COOL[m]>Date.now()));
  for(const M of (live.length?live:lst)){
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
    const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
@@ -350,7 +352,7 @@ module.exports=async(req,res)=>{
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
-    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -455,6 +457,7 @@ module.exports=async(req,res)=>{
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
     const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=isCode?SYS_CODE:(isFree?TEACH+SYS:SYS)+DIG;
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
+    if(tf===1||tf===true||tf==='1'){out.skip=['groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop()),'gemini:'+FAST[0]]}
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
      const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:(isFree?TEACH+SYSF:SYSF))+mem;const maxT=mode==='voice'?260:(game?1200:2200);let op=null;
