@@ -251,8 +251,9 @@ function officeText(b64,mime){let buf;try{buf=Buffer.from(b64,'base64')}catch(_)
  names.sort((a,b)=>(+(a.match(/(\d+)\.xml$/)||[])[1]||0)-(+(b.match(/(\d+)\.xml$/)||[])[1]||0));
  let out='';
  for(const n of names){const x=zipRead(buf,ents[n]);if(!x)continue;const str=x.toString('utf8');
-  if(ppt){const runs=[];const re=/<a:t>([\s\S]*?)<\/a:t>/g;let m;while((m=re.exec(str)))runs.push(m[1]);
-   const t=xmlUn(runs.join(' ')).replace(/\s+/g,' ').trim();if(!t)continue;
+  if(ppt){const flat=xmlUn(str.replace(/<\/a:tc>/g,' | ').replace(/<\/a:tr>/g,'\n').replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,' '));
+   const lines=flat.split('\n').map(x=>x.replace(/\{[0-9A-Fa-f-]{8,}\}/g,'').replace(/[ \t]+/g,' ').replace(/\s*\|\s*$/,'').trim()).filter(Boolean);
+   const t=lines.join('\n');if(!t)continue;
    out+='\n--- شريحة '+(n.match(/slide(\d+)\.xml/)||[])[1]+' ---\n'+t}
   else{const paras=str.split(/<\/w:p>/).map(p=>xmlUn([...p.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)].map(m=>m[1]).join(''))).filter(x=>x.trim());
    if(!paras.length)continue;out+='\n'+paras.join('\n')}}
@@ -483,6 +484,7 @@ module.exports=async(req,res)=>{
     if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code';
     else if(!/(برنامج|جدول|خطة)\s*مذاكرة/i.test(tx)&&(/(بايثون|python|جافاسكربت|javascript|typescript|خوارزم|algorithm|دالة|فانكشن|function|كود|coding|programming|debug|sql|mysql|c\+\+|جافا(?!\s*سكربت)|java(?!script))/i.test(tx)||/(برنامج|برمجة|برمج)/i.test(tx)&&/(اكتب|اكتبلي|اعمل|اعملي|صلح|صلّح|راجع|حل|build|write|create|fix)/i.test(tx))&&/(اعمل|اعملي|اكتب|اكتبلي|صلّح|صلح|راجع|اشرح|ابني|ابنيلي|صمم|حل|عايز|عاوز|محتاج|ممكن|build|create|make|write|fix|explain|debug|ازاي|إزاي|ايه|إيه)/i.test(tx))mode='code'}
     if(!game&&mode&&P[mode])lu.parts[0].text=P[mode]+lu.parts[0].text;
+    if(file)lu.parts[0].text+='\n\nمهم: الملف المرفق ده غالبًا محتوى محاضرة. لو فيه جدول أو بيانات مرتبة في صفوف وأعمدة، اكتبها كجدول Markdown كامل بنفس الصفوف والأعمدة والأرقام زي ما هي، متحوّلهاش لنقاط.';
         if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,90000)})}else if(file){const okm=['image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];if(!okm.includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});if(/presentationml|wordprocessingml/.test(file.mime)){const ot=officeText(file.data,file.mime);if(!ot||ot.trim().length<20)return send(res,400,{error:'مقدرتش أقرا الملف ده، جرّب تصدّره PDF وارفعه'});lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+ot})}else lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
