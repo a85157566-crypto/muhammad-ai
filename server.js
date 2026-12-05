@@ -326,15 +326,15 @@ function duoLines(raw,src){
  const rows=String(raw||'').split('\n').map(x=>x.replace(/[*_`#>]/g,'').replace(/^[\s\-•–]+/,'').trim()).filter(Boolean);
  const pick=[];
  for(const x of rows){const m=x.match(/^(محمد|سلمى|سلمي)\s*:?\s*(.+)$/);if(m&&m[2].trim().length>1)pick.push({s:/^محمد/.test(m[1])?'محمد':'سلمى',t:m[2].trim()})}
- if(pick.length>=3)return pick.slice(0,14);
+ if(pick.length>=3)return pick.slice(0,8);
  const sents=String(src||'').split(/(?<=[.!؟\n])\s+/).map(x=>x.trim()).filter(x=>x.length>25).slice(0,6);
  const qs=['يعني الملخص باختصار إيه؟','طب ده معناه إيه في الامتحان؟','ممكن توضحلي أكتر؟','وإيه أهم حاجة أركز عليها؟','تمام، وفاضل إيه؟','شكرًا يا مستر، فهمت.'];
  const out=[];sents.forEach((t,i)=>{out.push({s:'محمد',t});if(qs[i])out.push({s:'سلمى',t:qs[i]})});
- return out.slice(0,12)}
+ return out.slice(0,8)}
 async function geminiTTS2(script){
  const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
  const V1=E.TTS_VOICE_A||'Charon',V2=E.TTS_VOICE_B||'Kore';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(28000),
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(40000),
   body:JSON.stringify({contents:[{parts:[{text:script}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:'محمد',voiceConfig:{prebuiltVoiceConfig:{voiceName:V1}}},{speaker:'سلمى',voiceConfig:{prebuiltVoiceConfig:{voiceName:V2}}}]}}}})});
  let j=null;try{j=await r.json()}catch(_){}
  const d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
@@ -402,7 +402,7 @@ module.exports=async(req,res)=>{
    const src=String(b.text||'').replace(/\s+/g,' ').trim().slice(0,3000);
    if(src.length<40)return send(res,400,{error:'النص قصير'});
    try{
-    const pr='حوّل الملخص ده لحوار قصير جدًا بالعامية المصرية بين اتنين: "محمد" المدرّس و"سلمى" الطالبة. سلمى بتسأل أسئلة قصيرة ومحمد بيجاوب بجملة أو اتنين. من ٨ لـ١٢ سطر بالظبط، كل سطر يبدأ باسم المتكلم وبعدين نقطتين، مثال:\nمحمد: ...\nسلمى: ...\nممنوع أي ماركداون ولا نجوم ولا إيموجي ولا رموز ولا أرقام إنجليزية زايدة، وكلام طبيعي زي محادثة حقيقية. الملخص:\n'+src;
+    const pr='حوّل الملخص ده لحوار قصير جدًا بالعامية المصرية بين اتنين: "محمد" المدرّس و"سلمى" الطالبة. سلمى بتسأل أسئلة قصيرة ومحمد بيجاوب بجملة أو اتنين. من ٦ لـ٨ سطر بالظبط، كل سطر يبدأ باسم المتكلم وبعدين نقطتين، مثال:\nمحمد: ...\nسلمى: ...\nممنوع أي ماركداون ولا نجوم ولا إيموجي ولا رموز ولا أرقام إنجليزية زايدة، وكلام طبيعي زي محادثة حقيقية. الملخص:\n'+src;
     const dlg=await gemini('أنت كاتب حوارات تعليمية بالعامية المصرية.',[{role:'user',parts:[{text:pr}]}],{temperature:0.7,maxOutputTokens:800});
     const lines=duoLines(dlg,src);
     if(lines.length<3)return send(res,502,{error:'مقدرتش أجهّز الحوار، جرّب تاني'});
