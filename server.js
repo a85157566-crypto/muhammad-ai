@@ -252,7 +252,7 @@ async function imgGen(prompt,uid){
  if(IMGG.d!==day)IMGG={d:day,n:0};
  const un=IMGU.get(uid);const uc=un&&un.d===day?un.n:0;
  let out=null;
- if(uc>=5)why='usercap';else if(IMGG.n>=90)why='daycap';
+ if(uc>=5)why='usercap';else if(IMGG.n>=50)why='daycap';
  else{
   IMGG.n++;IMGU.set(uid,{d:day,n:uc+1});
   out=await cfImg(prompt);
