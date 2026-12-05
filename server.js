@@ -322,7 +322,7 @@ process.on('unhandledRejection',r=>{sentryCapture(r,'unhandledRejection')});
 module.exports=async(req,res)=>{
  try{
   const url=req.url.split('?')[0];
-  if(url==='/api/config')return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY});
+  if(url==='/api/config')return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY,tk:E.TURNSTILE_SITE_KEY||''});
   {const SH={'/api/og-card.jpg':['image/jpeg',AS.OG||ICON_512||''],'/favicon.ico':['image/x-icon',AS.FAV||ICON_192||''],'/api/favicon-32.png':['image/png',AS.FAV32||ICON_192||'']};const sh=SH[url];if(sh){res.writeHead(200,{'Content-Type':sh[0],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(sh[1],'base64'))}}
   {const IM={'/api/icon-maskable-512.png':ICON_MASKABLE,'/api/icon-192.png':ICON_192,'/api/icon-512.png':ICON_512,'/api/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon-precomposed.png':ICON_APPLE,'/favicon.ico':ICON_192};
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
@@ -333,6 +333,24 @@ module.exports=async(req,res)=>{
     res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,...(why&&o.eng!=='gemini38'?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
    catch(e){return send(res,502,{error:'tts-failed'})}}
 
+  if(url==='/api/health'){
+   let db=0;try{const r=await fetch(E.SUPABASE_URL+'/rest/v1/conversations?select=id&limit=1',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY},signal:AbortSignal.timeout(6000)});db=r.status}catch(_){db=0}
+   return send(res,db?200:503,{ok:!!db,db,t:Date.now()})}
+  if(url==='/api/signup'){
+   const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';
+   const w1=rlim(ip0,'su',5,3600000);if(w1)return send(res,429,{error:'حسابات كتير من نفس الشبكة، استنى '+(Math.ceil(w1/60)||1)+' دقيقة وجرّب تاني'});
+   const w2=rlim(ip0,'sd',20,86400000);if(w2)return send(res,429,{error:'وصلت لحد الحسابات المسموح من الشبكة دي النهاردة، جرّب تاني بكرة'});
+   const b=await body(req).catch(()=>({}));
+   const em=String(b.email||'').trim().slice(0,200),pw2=String(b.password||'').slice(0,200),ct=String(b.captchaToken||'').slice(0,4000),rd=String(b.redirect||'').slice(0,300);
+   if(!em||pw2.length<6)return send(res,400,{error:'اكتب إيميل وباسورد (٦ حروف على الأقل)'});
+   if(E.TURNSTILE_SECRET_KEY){
+    if(!ct)return send(res,403,{error:'تأكيد إنك مش روبوت مطلوب، حدّث الصفحة وجرّب تاني'});
+    let ok=false;
+    try{const fd=new URLSearchParams({secret:E.TURNSTILE_SECRET_KEY,response:ct,remoteip:ip0});const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:fd,signal:AbortSignal.timeout(6000)});const j=await r.json();ok=!!j.success}catch(_){ok=true}
+    if(!ok)return send(res,403,{error:'تأكيد إنك مش روبوت فشل، جرّب تاني'})}
+   const q2=rd?'?redirect_to='+encodeURIComponent(rd):'';
+   const r=await fetch(E.SUPABASE_URL+'/auth/v1/signup'+q2,{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw2}),signal:AbortSignal.timeout(15000)});
+   const j=await r.json().catch(()=>({}));return send(res,r.status,j)}
   if(url.startsWith('/api/')){
    const t=(req.headers.authorization||'').replace(/^Bearer /,'');
    const [u,g]=await Promise.all([user(t),sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'}).catch(()=>null)]);
