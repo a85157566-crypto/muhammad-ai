@@ -96,10 +96,12 @@ async function qplan(text){
    '\nqar: استعلام بحث عربي قصير ٣-٧ كلمات بالمصطلح الصحيح، من غير كلام زايد زي "ايه" و"قولي" و"عايز أعرف" و"ازاي".'+
    '\nqen: نفس الاستعلام بالإنجليزي العلمي القياسي ٣-٧ كلمات (مهم للمصطلحات العلمية والتقنية).'+
    '\nالسؤال: '+s;
-  const t0=Date.now();const o={t0:t0,tmo:new Proxy({},{get:()=>1200})};
-  const t=await gemini('أنت بتفهم أسئلة الطلبة المصريين وبتكتب استعلامات بحث دقيقة.',[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:400,temperature:0},null,o,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash']);
+  const t0=Date.now();const o={t0:t0,tmo:new Proxy({},{get:()=>2200})};
+  let t=null;
+  try{t=await groq('أنت بتفهم أسئلة الطلبة المصريين وبتكتب استعلامات بحث دقيقة. ما تشرحش، رد بـ JSON بس.',[{role:'user',parts:[{text:pr}]}],o,400)}catch(_){}
+  if(!t){try{t=await gemini('أنت بتفهم أسئلة الطلبة المصريين وبتكتب استعلامات بحث دقيقة. ما تشرحش، رد بـ JSON بس.',[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:400,temperature:0},null,{t0:t0,tmo:new Proxy({},{get:()=>3000})},['gemini-3.5-flash','gemini-3.5-flash-lite'])}catch(_){}}
   if(!t)return {web:1,kind:'none',qar:null,qen:null,ms:Date.now()-t0,at:(o.attempts||[]).slice(-4),bad:1};
-  let j=null;try{j=JSON.parse(t)}catch(_){try{j=JSON.parse(String(t||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
+  let j=null;const ts=String(t||'');const mb=ts.match(/\{[\s\S]*\}/);try{j=JSON.parse(ts)}catch(_){try{j=JSON.parse((mb?mb[0]:ts).replace(/```/g,''))}catch(_2){}}
   if(!j||typeof j!=='object')return null;
   const cl=v=>String(v||'').replace(/["'\n\r\t]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);
   const kd=['news','local','study','tech','none'].includes(String(j.kind))?String(j.kind):'none';
