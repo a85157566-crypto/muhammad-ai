@@ -741,7 +741,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v38</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v39</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -840,7 +840,7 @@ async function faridOpen(txt){frTxt=(txt||'').slice(0,600);const m=$('fr');if(!m
  if(n)n.textContent='⏳ بحمّل فريدة...';
  try{const u=await frLoad();f.onload=frStyle;f.src=u;if(n)n.textContent='فريدة بتشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريدة دلوقتي، جرّب تاني'}}
 function faridSpeak(t){const b=t.closest('.bub');faridOpen(spText(b)||'')}
-function frStyle(){try{const f=$('frf'),d=f&&f.contentDocument;if(!d||!d.head)return;let s=d.getElementById('frz');if(!s){s=d.createElement('style');s.id='frz';d.head.append(s)}s.textContent='.stage canvas{transform:scale(1.26);transform-origin:50% 6%}'}catch(_){}}
+function frStyle(){try{const f=$('frf'),d=f&&f.contentDocument;if(!d||!d.head)return;let s=d.getElementById('frz');if(!s){s=d.createElement('style');s.id='frz';d.head.append(s)}s.textContent='.stage canvas{transform:scale(1.18);transform-origin:50% 4%}'+'.cap{left:0;right:0;bottom:0;padding:26px 12px 12px;font-size:17px;line-height:1.55;background:linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.88) 38%)}'}catch(_){}}
 function frSay(t){if(!t)return;frHold=true;const n=$('frn');if(n)n.textContent='🔊 فريدة بترد عليك';try{vrec&&vrec.abort()}catch(_){}vrec=null;if(vmode)vSet('think');frPost(t);frWait(0)}
 function frWait(k){let d=null;try{d=$('frf').contentDocument}catch(_){}
  const st=d?(((d.getElementById('st')||{}).textContent)||''):'';
