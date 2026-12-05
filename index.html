@@ -718,11 +718,11 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
  <div id="scroll"><div id="list"></div><div id="panel" style="display:none"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar" id="bar"><div class="inp">
-  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="اختار المادة" aria-label="اختار المادة" id="sjb" style="font-size:17px;line-height:1">📚</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v19</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v20</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -730,6 +730,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
  <button data-v="me" aria-label="حسابي">👤<span>حسابي</span></button>
 </nav>
 </div>
+<dialog id="sjdlg" style="max-width:420px;width:92%"><b>اختار المادة</b><div style="color:var(--mut);font-size:13px">لما تختار مادة، محمد يشرح على مقاس المنهج وأسلوب الدكاترة فيها</div><div class="games" id="sjg"></div><button class="lnk" id="sjx" style="margin-top:8px">إغلاق</button></dialog>
 <dialog id="gdlg" style="max-width:420px;width:92%"><b>اختار لعبة</b><div style="color:var(--mut);font-size:13px">كل رد في اللعبة بيتحسب سؤال من أسئلتك</div><div class="games"><button class="gc" data-g="quiz">تحدّي الأسئلة<small>اختيار من متعدد</small></button><button class="gc" data-g="tf">صح أم غلط<small>عبارات سريعة</small></button><button class="gc" data-g="riddle">ألغاز وفوازير<small>ذكاء ومنطق</small></button><button class="gc" data-g="math">سرعة الحساب<small>مستويات تزيد</small></button><button class="gc" data-g="cards">بطاقات المراجعة<small>من ملاحظاتك</small></button><button class="gc" data-g="term">اعرف المصطلح<small>تلميحات متدرجة</small></button><button class="gc" data-g="hang">المشنقة<small>كلمات من مادتك</small></button><button class="gc" data-g="q20">٢٠ سؤال<small>أنا أخمّن فكرتك</small></button><button class="gc" data-g="story">لغز المحقق<small>قصة باختيارات</small></button><button class="gc" data-g="chain">سلسلة الكلمات<small>حرف النهاية</small></button></div><button class="x" onclick="document.getElementById('gdlg').close()">إغلاق</button></dialog>
 <dialog id="ob"><div class="logo" style="margin-bottom:8px">M</div><b style="font-size:19px">نورتنا في Muhammad AI 👋</b>
 <div style="color:var(--mut);font-size:14.5px;margin:8px 0 12px;line-height:1.7">صاحبك في المذاكرة وفي أي حاجة: بيشرح، بيلخّص، بيختبرك، وبيلعب معاك كمان.<br>قولي عنك شوية معلومات عشان أظبط الشرح عليك (وتقدر تغيّرها أي وقت من «ذاكرتي»).</div>
@@ -845,7 +846,7 @@ function suggests(){const u=((msgs.filter(m=>m.r==='u').slice(-1)[0])||{}).t||''
 function reveal(w){const kids=[...w.children];kids.forEach(k=>{k.style.opacity='0';k.style.transform='translateY(6px)'});let ri=0;const rt=setInterval(()=>{if(!w.isConnected||ri>=kids.length)return clearInterval(rt);const k=kids[ri++];k.style.transition='opacity .3s ease,transform .3s ease';k.style.opacity='1';k.style.transform='none';sc.scrollTop=1e9},110)}
 async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);if(vmode&&mode==='voice')vQReset();const w=bubble('m','');const TH=['بيفكّر 🤔','بيراجع المعلومات 📚','بيظبط الشرح ✍️','بيدوّر على أحسن مثال 💡','بيلخّص الفكرة 🧠'];let thi=0;w.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="thk">'+TH[0]+'</span>';const thk=setInterval(()=>{const e=w.querySelector('.thk');if(!e||!w.isConnected)return clearInterval(thk);thi=(thi+1)%TH.length;e.textContent=TH[thi]},1900);
- try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
+ try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(subj&&!game)body.subj=subj;if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
   if(localStorage.getItem('dbg'))body.dbg=true;const t0=performance.now();let r,j=null;
   for(let at=0;at<2&&j===null;at++){
    try{body.stream=at===0;
@@ -916,6 +917,14 @@ async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];las
  const r=await sbr('messages?conv_id=eq.'+x.id+'&select=id,role,content&order=id.asc&limit=400')||[];
  r.forEach((m,k)=>{if(m.role==='user'){msgs.push({r:'u',t:m.content});if(!(game&&k===0))bubble('u',m.content)}else{msgs.push({r:'m',t:m.content});const b=bubble('m',m.content,m.id);b.dataset.raw=m.content}});
  loadList()}
+const SUBJ={math:'رياضيات',physics:'فيزياء',chem:'كيمياء',bio:'أحياء',accounting:'محاسبة',econ:'اقتصاد',cs:'برمجة',lang:'لغات',law:'قانون',business:'إدارة أعمال'};
+let subj=localStorage.getItem('subj')||'';if(subj&&!SUBJ[subj])subj='';
+function sjPaint(){const b=$('sjb');if(!b)return;b.classList.toggle('on',!!subj);b.title=subj?('المادة: '+SUBJ[subj]):'اختار المادة';if(!imgMode)q.placeholder=subj?('اسأل في '+SUBJ[subj]+'...'):'اسأل محمد أي حاجة...'}
+function sjBuild(){const g=$('sjg');if(!g||g.dataset.done)return;g.dataset.done='1';
+ g.innerHTML='<button class="gc" data-s="">من غير مادة<small>عام</small></button>'+Object.keys(SUBJ).map(k=>'<button class="gc" data-s="'+k+'">'+SUBJ[k]+'<small>مدرّس '+SUBJ[k]+'</small></button>').join('');
+ g.querySelectorAll('.gc').forEach(b=>b.onclick=()=>{subj=b.dataset.s||'';if(subj)localStorage.setItem('subj',subj);else localStorage.removeItem('subj');sjPaint();$('sjdlg').close()})}
+if($('sjb'))$('sjb').onclick=()=>{sjBuild();$('sjdlg').showModal()};
+if($('sjx'))$('sjx').onclick=()=>$('sjdlg').close();
 const GN={quiz:'تحدّي الأسئلة',tf:'صح أم غلط',riddle:'ألغاز وفوازير',math:'سرعة الحساب',cards:'بطاقات المراجعة',term:'اعرف المصطلح',hang:'المشنقة',q20:'٢٠ سؤال',story:'لغز المحقق',chain:'سلسلة الكلمات'};
 const GS={quiz:'ابدأ اللعبة واسألني أي موضوع أحب.',cards:'ابدأ واطلب مني ألصق المادة.',story:'ابدأ القصة.'};
 document.querySelectorAll('.gc').forEach(b=>b.onclick=async()=>{$('gdlg').close();if(busy)return;cur=null;msgs=[];lastFile=null;setImg(false);resetUI();setGame(b.dataset.g);gask(GS[game]||'ابدأ اللعبة.',true)});
@@ -1224,7 +1233,7 @@ async function boot(){
  let r=await api('/api/me');
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
  if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
- $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});$('out').style.display='block';cnt(r.j);refClaim();
+ $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
  annLoad();if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:12px;right:auto;top:52px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
 // ---- referrals
 (function(){try{const u=new URL(location.href);const r=u.searchParams.get('r');if(r){localStorage.setItem('refCode',r);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search)}}catch(_){}})();
