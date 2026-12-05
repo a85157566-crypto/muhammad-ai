@@ -710,7 +710,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
 <div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cnote">الصوت بيتولّد من جوجل (نسخة مجانية)، فنص الرد بيتبعتلها عشان يتحوّل لصوت</div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
-<div id="fr" role="dialog" aria-label="فريد بيشرح"><iframe id="frf" title="فريد" allow="autoplay"></iframe><div id="frn">فريد بيشرح بصوت محمد — أول مرة بياخد ثانية يجهّز</div><div id="frb"><button id="frp">▶️ اتكلم</button><button id="frs">⏹ وقّف</button><button id="frx">✕ اقفل</button></div></div>
+<div id="fr" role="dialog" aria-label="فريدة بتشرح"><iframe id="frf" title="فريدة" allow="autoplay"></iframe><div id="frn">فريدة بتشرح بصوت محمد — أول مرة بتاخد ثانية تجهّز</div><div id="frb"><button id="frm" aria-label="كلّم فريدة بالصوت" title="كلّم فريدة بالصوت">🎤</button><button id="frp">▶️ اتكلم</button><button id="frs">⏹ وقّف</button><button id="frx">✕ اقفل</button></div></div>
 <div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 إنت أوفلاين، والأسئلة محتاجة نت. محادثاتك القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
@@ -737,11 +737,11 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
  <div id="scroll"><div id="list"></div><div id="panel" style="display:none"></div></div>
  <div id="att"><span id="attn"></span><button id="attx">✕</button></div>
  <div class="bar" id="bar"><div class="inp">
-  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf,.pptx,.docx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="اختار المادة" aria-label="اختار المادة" id="sjb" style="font-size:17px;line-height:1">📚</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button><button class="ic" title="فريد بيشرح الإجابة" aria-label="فريد بيشرح الإجابة" id="frb2" style="font-size:17px;line-height:1">🎬</button>
+  <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic" style="font-size:17px;line-height:1">🎙️</button><input type="file" id="file" accept="image/*,application/pdf,.pptx,.docx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden><button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode" style="font-size:17px;line-height:1">🎨</button><button class="ic" title="اختار المادة" aria-label="اختار المادة" id="sjb" style="font-size:17px;line-height:1">📚</button><button class="ic" title="إرفاق صورة أو PDF" aria-label="إرفاق صورة أو PDF" id="clip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button><button class="ic" title="فريدة بتشرح الإجابة" aria-label="فريدة بتشرح الإجابة" id="frb2" style="font-size:17px;line-height:1">🎬</button>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v33</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v34</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -832,16 +832,25 @@ async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'
 function bubble(role,text,id){const c0=$('chips');if(c0)c0.remove();const r=document.createElement('div');r.className='row '+(role==='u'?'u':'b');const b=document.createElement('div');b.className='bub';r.append(b);list.append(r);
  if(role==='u')b.textContent=text;else{b.className='bub md';b.innerHTML=md(text);hl(b);acts(b,text,id)}sc.scrollTop=1e9;return b}
 
-let frTxt='',frUrl=null,frReady=false;
-function frPost(){const f=$('frf');if(f&&f.contentWindow&&frTxt)try{f.contentWindow.postMessage({type:'speak',text:frTxt},'*')}catch(_){}}
-async function frLoad(){if(frUrl)return frUrl;const ps=['/13-farid-p1.html','/10-farid-p2.html','/11-farid-p3.html'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
+let frTxt='',frUrl=null,frReady=false,frHold=false,frVoice=false;
+function frPost(t){const f=$('frf'),x=t||frTxt;if(f&&f.contentWindow&&x)try{f.contentWindow.postMessage({type:'speak',text:x},'*')}catch(_){}}
+async function frLoad(){if(frUrl)return frUrl;const ps=['/1-p1.html','/2-p2.html','/3-p3.html','/4-p4.html'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
 async function faridOpen(txt){frTxt=(txt||'').slice(0,600);const m=$('fr');if(!m)return;m.classList.add('on');const f=$('frf'),n=$('frn');
  if(f.getAttribute('src')){if(frReady)frPost();return}
- if(n)n.textContent='⏳ بحمّل فريد...';
- try{const u=await frLoad();f.src=u;if(n)n.textContent='فريد بيشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريد دلوقتي، جرّب تاني'}}
+ if(n)n.textContent='⏳ بحمّل فريدة...';
+ try{const u=await frLoad();f.src=u;if(n)n.textContent='فريدة بتشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريدة دلوقتي، جرّب تاني'}}
 function faridSpeak(t){const b=t.closest('.bub');faridOpen(spText(b)||'')}
-addEventListener('message',e=>{const d=e.data||{};if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}});
-document.addEventListener('DOMContentLoaded',()=>{const x=$('frx'),st=$('frs'),pl=$('frp'),ib=$('frb2');if(pl)pl.onclick=()=>{try{frPost()}catch(_){}};if(ib)ib.onclick=()=>{const rows=[...document.querySelectorAll('.row.b .bub')];const b=rows[rows.length-1];faridOpen(b?(spText(b)||''):'')};if(x)x.onclick=()=>{const m=$('fr');m.classList.remove('on');try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(st)st.onclick=()=>{try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(/[?&]farid=1/.test(location.search)){setTimeout(()=>{let t='';try{const last=msgs.filter(x=>x.r==='m').pop();t=last?String(last.t||''):''}catch(_){}faridOpen(t||'أهلاً يا صاحبي، أنا فريد، مدرس Muhammad AI. اسألني أي حاجة وأنا أشرحهالك بصوت محمد.')},1500)}});
+function frSay(t){if(!t)return;frHold=true;const n=$('frn');if(n)n.textContent='🔊 فريدة بترد عليك';frPost(t)}
+function frMic(){const n=$('frn');
+ if(vmode){frVoice=false;frHold=false;vOn(false);if(n)n.textContent='فريدة بتشرح بصوت محمد';return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){if(n)n.textContent='المتصفح ده مش بيدعم الكلام الصوتي، جرّب Chrome';return}
+ frVoice=true;frHold=false;vsrErr=0;vmuted=false;vq=[];vplay=false;vdone=true;
+ vmode=true;try{$('vmic').classList.add('mic-on')}catch(_){}
+ vCtx();vWave();vSet('listen');vStart();
+ if(n)n.textContent='🎤 بسمعك... اتكلم براحتك'}
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}else if(d.type==='farid-state'){if(d.state==='idle'&&frHold){frHold=false;if(vmode&&frVoice)vResume()}}});
+document.addEventListener('DOMContentLoaded',()=>{const x=$('frx'),st=$('frs'),pl=$('frp'),ib=$('frb2'),mc=$('frm');if(mc)mc.onclick=()=>{try{frMic()}catch(_){}};if(pl)pl.onclick=()=>{try{frPost()}catch(_){}};if(ib)ib.onclick=()=>{const rows=[...document.querySelectorAll('.row.b .bub')];const b=rows[rows.length-1];faridOpen(b?(spText(b)||''):'')};if(x)x.onclick=()=>{const m=$('fr');m.classList.remove('on');if(vmode){frVoice=false;frHold=false;try{vOn(false)}catch(_){}};try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(st)st.onclick=()=>{try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(/[?&]farida?=1/.test(location.search)){setTimeout(()=>{let t='';try{const last=msgs.filter(x=>x.r==='m').pop();t=last?String(last.t||''):''}catch(_){}faridOpen(t||'أهلاً يا صاحبي، أنا فريدة، مدرسة Muhammad AI. اسأليني أي حاجة وأنا أشرحهالك بصوت محمد.')},1500)}});
 async function duoSpeak(t){
  const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,2600);
  const old=t.textContent;t.textContent='⏳ بجهّز الحوار';t.disabled=true;
@@ -857,7 +866,7 @@ async function duoSpeak(t){
   spAud.play();
  }catch(e){t.textContent='الحوار مش شغال';setTimeout(()=>{t.textContent=old;t.disabled=false},1800)}
 }
-function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button>':'')+'<button data-farid="1">🎬 فريد</button>'+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
+function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button>':'')+'<button data-farid="1">🎬 فريدة</button>'+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
 function openPrev(code){const o=document.createElement('div');o.id='pv';o.style.cssText='position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column';
  o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)"><b style="font-size:15px">معاينة الموقع</b><span style="display:flex;gap:6px"><button id="pve" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 14px;font-size:14px">✏️ تعديل</button><button id="pvr" style="display:none;background:var(--usr);border:0;color:#111;border-radius:99px;padding:3px 14px;font-size:14px">▶ تشغيل</button><button id="pvx" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 16px;font-size:14px">إغلاق ✕</button></span></div>';
  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='flex:1;border:0;width:100%;background:#fff';f.srcdoc=code;const ed=document.createElement('div');ed.style.cssText='display:none;height:45%;overflow:auto;direction:ltr;text-align:left;border-bottom:1px solid var(--line);font-size:14px';o.append(ed,f);document.body.append(o);o.querySelector('#pvx').onclick=()=>o.remove();
@@ -913,7 +922,7 @@ async function run(file,mode,skipSave){
   const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
   w.innerHTML=(j.image?'<img class="gen" alt="صورة مولّدة" src="'+j.image+'"><a class="dl" href="'+j.image+'" download="muhammad-ai-image.png">⬇ تحميل الصورة</a>':'')+md(j.answer||'');hl(w);w.dataset.raw=j.answer||'';acts(w,j.answer||'');if((Array.isArray(j.src)&&j.src.length)||j.wq){const sd=document.createElement('div');sd.className='srcs';const L=(arr,lab)=>arr.length?'<span>'+lab+'</span>'+arr.map(x=>'<a target="_blank" rel="noopener" href="'+String(x.u).replace(/"/g,'')+'">'+String(x.t).replace(/[<>&]/g,'')+'</a>').join(''):'';const sr=Array.isArray(j.src)?j.src:[];sd.innerHTML=(j.wq&&!sr.some(x=>x.k==='w')?'<span>⚠️ بحث النت المجاني خلّص حصة النهاردة، هيشتغل تاني بكرة</span>':'')+L(sr.filter(x=>x.k==='w'),'🌐 بحثت على الإنترنت:')+L(sr.filter(x=>x.k!=='w'),'📖 رجعت لويكيبيديا العربية:');w.append(sd)}
   const fol=document.createElement('div');fol.className='fol';suggests().forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
-  msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;vQAdd(rest);vCap(store,'ai');vFinish()}else vTalk(store)}
+  msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;if(frVoice){frSay(store);vFinish()}else{vQAdd(rest);vCap(store,'ai');vFinish()}}else vTalk(store)}
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
  catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':'مش عارف أوصل للسيرفر دلوقتي.';if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
  finally{busy=null;setBusy(false)}}
@@ -1091,7 +1100,7 @@ const CPH={listen:'بسمعك... اتكلم',think:'بفكّر...',speak:'بير
 let vmuted=false,vcT=0,vcS=0,vfz=0;
 function vSet(p){vphase=p;const e=$('vstate');if(e)e.textContent=VPH[p]||'';const b=$('vbar');if(b)b.dataset.p=p||'';const c=$('call');if(c){c.dataset.p=p||'';$('cstate').textContent=CPH[p]||''}}
 function vCap(t,w){const e=$('ccap');if(!e)return;e.dataset.w=w;e.textContent=t.length>220?'…'+t.slice(-220):t}
-function vResume(){if(!vmode)return;if(vmuted){vSet('muted');return}if(vptt){vSet('ptt');return}vStart()}
+function vResume(){if(!vmode)return;if(frHold)return;if(vmuted){vSet('muted');return}if(vptt){vSet('ptt');return}vStart()}
 function vStart(){if(!vmode||vmuted)return;if(vptt){vSet('ptt');return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return vOn(false);
  try{vrec&&vrec.abort()}catch(_){}
  vrec=new SR();vrec.lang='ar-EG';vrec.interimResults=true;vrec.continuous=false;vSet('listen');
@@ -1137,7 +1146,7 @@ async function vNext(){if(vplay||!vmode)return;const it=vq.shift();if(!it){if(vd
  if(it.err||!it.u){loc();return}
  const a=vAudio();let fell=false;a.onended=fin;a.onerror=()=>{if(!fell){fell=true;loc()}};vWire(a);vWave();a.src=it.u;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(!fell){fell=true;loc()}})}
 function vFinish(){vdone=true;if(!vplay)vNext()}
-function vFeed(acc){vCap(acc,'ai');if(vfirst)return;const m=acc.match(/^[\s\S]{10,}?[.!؟?\n،,]/);if(m){vfirst=true;vsent=m[0].length;vQAdd(m[0])}}
+function vFeed(acc){vCap(acc,'ai');if(frHold||frVoice)return;if(vfirst)return;const m=acc.match(/^[\s\S]{10,}?[.!؟?\n،,]/);if(m){vfirst=true;vsent=m[0].length;vQAdd(m[0])}}
 function vStopTalk(){vq=[];vdone=true;vplay=false;if(vaud){try{vaud.pause()}catch(_){}}if('speechSynthesis' in window)speechSynthesis.cancel();vResume()}
 function vRecMime(){for(const m of ['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
 async function vRec(){if(!vmode||!vptt)return;
