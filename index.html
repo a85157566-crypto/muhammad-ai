@@ -734,7 +734,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v25</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v26</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -900,7 +900,7 @@ async function run(file,mode,skipSave){
  catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':'مش عارف أوصل للسيرفر دلوقتي.';if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
  finally{busy=null;setBusy(false)}}
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
- const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text='حلّل الملف المرفق ولخّصه.';
+ const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text=(fresh&&/^image\//.test(fresh.mime||''))?'حلّ السؤال اللي في الصورة واشرحه.':'حلّل الملف المرفق ولخّصه.';
  const shown=(fresh?'📎 '+fresh.name+'\n':'')+text;
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  await ensureConv(game?'🎮 '+GN[game]:text);
@@ -1017,7 +1017,7 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';cons
     try{const t=await pdfText(f);if(t.length<200){$('att').style.display='none';return alert('الـ PDF كبير ومفيهوش نص يتقري (غالبًا صور ممسوحة). جرّب ملف أصغر من ٣ ميجا أو صوّر الصفحات المهمة.')}mime='text/plain';data=t}
     catch(_){$('att').style.display='none';return alert('معرفتش أقرأ الـ PDF الكبير ده')}}
    else data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)})}
-  else if(f.type.startsWith('image/')){const img=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',.85).split(',')[1];mime='image/jpeg'}
+  else if(f.type.startsWith('image/')){let img;try{img=await createImageBitmap(f)}catch(_){return alert('الصورة دي بصيغة مش مدعومة. صوّرها بكاميرا الموبايل أو حوّلها JPG وجرب تاني.')}const s=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);data=c.toDataURL('image/jpeg',.85).split(',')[1];mime='image/jpeg'}
   else if(/\.(pptx|docx)$/i.test(f.name)||/presentationml|wordprocessingml/.test(f.type)){if(f.size>20e6)return alert('حجم الملف لازم يكون أقل من ٢٠ ميجا');data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)});mime=/\.pptx$/i.test(f.name)||/presentationml/.test(f.type)?'application/vnd.openxmlformats-officedocument.presentationml.presentation':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
   else return alert('ارفع صورة أو PDF أو عرض PowerPoint أو ملف Word');
   pend={name:f.name,mime,data};$('attn').textContent='📎 '+f.name;$('att').style.display='flex'}catch(_){alert('معرفتش أقرأ الملف')}};
