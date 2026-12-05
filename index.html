@@ -741,7 +741,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v34</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v35</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -836,11 +836,17 @@ let frTxt='',frUrl=null,frReady=false,frHold=false,frVoice=false;
 function frPost(t){const f=$('frf'),x=t||frTxt;if(f&&f.contentWindow&&x)try{f.contentWindow.postMessage({type:'speak',text:x},'*')}catch(_){}}
 async function frLoad(){if(frUrl)return frUrl;const ps=['/1-p1.html','/2-p2.html','/3-p3.html','/4-p4.html'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
 async function faridOpen(txt){frTxt=(txt||'').slice(0,600);const m=$('fr');if(!m)return;m.classList.add('on');const f=$('frf'),n=$('frn');
- if(f.getAttribute('src')){if(frReady)frPost();return}
+ if(f.getAttribute('src')){frStyle();if(frReady)frPost();return}
  if(n)n.textContent='⏳ بحمّل فريدة...';
- try{const u=await frLoad();f.src=u;if(n)n.textContent='فريدة بتشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريدة دلوقتي، جرّب تاني'}}
+ try{const u=await frLoad();f.onload=frStyle;f.src=u;if(n)n.textContent='فريدة بتشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريدة دلوقتي، جرّب تاني'}}
 function faridSpeak(t){const b=t.closest('.bub');faridOpen(spText(b)||'')}
-function frSay(t){if(!t)return;frHold=true;const n=$('frn');if(n)n.textContent='🔊 فريدة بترد عليك';frPost(t)}
+function frStyle(){try{const f=$('frf'),d=f&&f.contentDocument;if(!d||!d.head)return;let s=d.getElementById('frz');if(!s){s=d.createElement('style');s.id='frz';d.head.append(s)}s.textContent='.stage canvas{transform:scale(1.26);transform-origin:50% 6%}'}catch(_){}}
+function frSay(t){if(!t)return;frHold=true;const n=$('frn');if(n)n.textContent='🔊 فريدة بترد عليك';try{vrec&&vrec.abort()}catch(_){}vrec=null;if(vmode)vSet('think');frPost(t);frWait(0)}
+function frWait(k){let d=null;try{d=$('frf').contentDocument}catch(_){}
+ const st=d?(((d.getElementById('st')||{}).textContent)||''):'';
+ if(!frHold)return;
+ if((st==='جاهز'&&k>2)||k>40){frHold=false;const n=$('frn');if(n)n.textContent='فريدة بتشرح بصوت محمد';if(vmode&&frVoice)vResume();return}
+ setTimeout(()=>frWait(k+1),500)}
 function frMic(){const n=$('frn');
  if(vmode){frVoice=false;frHold=false;vOn(false);if(n)n.textContent='فريدة بتشرح بصوت محمد';return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -849,7 +855,7 @@ function frMic(){const n=$('frn');
  vmode=true;try{$('vmic').classList.add('mic-on')}catch(_){}
  vCtx();vWave();vSet('listen');vStart();
  if(n)n.textContent='🎤 بسمعك... اتكلم براحتك'}
-addEventListener('message',e=>{const d=e.data||{};if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}else if(d.type==='farid-state'){if(d.state==='idle'&&frHold){frHold=false;if(vmode&&frVoice)vResume()}}});
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}else if(d.type==='farid-state'){if(d.state==='error'){const n=$('frn');if(n)n.textContent='المتصفح منع الصوت — دوس ▶️ اتكلم مرة واحدة'}if(d.state==='idle'&&frHold){frHold=false;if(vmode&&frVoice)vResume()}}});
 document.addEventListener('DOMContentLoaded',()=>{const x=$('frx'),st=$('frs'),pl=$('frp'),ib=$('frb2'),mc=$('frm');if(mc)mc.onclick=()=>{try{frMic()}catch(_){}};if(pl)pl.onclick=()=>{try{frPost()}catch(_){}};if(ib)ib.onclick=()=>{const rows=[...document.querySelectorAll('.row.b .bub')];const b=rows[rows.length-1];faridOpen(b?(spText(b)||''):'')};if(x)x.onclick=()=>{const m=$('fr');m.classList.remove('on');if(vmode){frVoice=false;frHold=false;try{vOn(false)}catch(_){}};try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(st)st.onclick=()=>{try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(/[?&]farida?=1/.test(location.search)){setTimeout(()=>{let t='';try{const last=msgs.filter(x=>x.r==='m').pop();t=last?String(last.t||''):''}catch(_){}faridOpen(t||'أهلاً يا صاحبي، أنا فريدة، مدرسة Muhammad AI. اسأليني أي حاجة وأنا أشرحهالك بصوت محمد.')},1500)}});
 async function duoSpeak(t){
  const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,2600);
