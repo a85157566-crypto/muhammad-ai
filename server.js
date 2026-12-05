@@ -1,3 +1,4 @@
+// v20b: turnstile env + health route live
 // Muhammad AI server. Secrets only in environment variables:
 // GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY (public anon key), ADMIN_EMAIL
 // The server calls Supabase with each user's own login token, so no service key is needed.
