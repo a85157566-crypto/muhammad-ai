@@ -461,16 +461,24 @@ module.exports=async(req,res)=>{
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
      const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:(isFree?TEACH+SYSF:SYSF))+mem;const maxT=mode==='voice'?260:(game?1200:2200);let op=null;
-     const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b'];
+     const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
      if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>24000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
       const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
+      if(full.trim().length<2){
+       try{op.abort()}catch(_){}
+       let a2=null;const left=52000-(Date.now()-T00);
+       if(left>4500){try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST)}catch(_){}}
+       if(!a2&&left>3500){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
+       if(!a2&&left>3500){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
+       if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
+      }
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
+      res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
