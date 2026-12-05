@@ -513,6 +513,12 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 #call[data-p=rec] #cptt{background:#ef4444;color:#fff}
 .vwrap{display:none}
 @media (prefers-reduced-motion:reduce){#cav::before,#cav::after{animation:none!important}#call[data-p=think] #cav{animation:none!important}}
+#fr{display:none;position:fixed;inset:0;z-index:96;background:rgba(8,12,18,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
+#fr.on{display:flex}
+#frf{width:min(92vw,360px);height:min(68vh,470px);border:0;border-radius:20px;background:transparent}
+#frb{display:flex;gap:10px}
+#frb button{font:inherit;font-size:14px;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt)}
+#frn{font-size:12.5px;color:var(--mut);text-align:center;max-width:320px;line-height:1.7}
 </style>
 <style>/* exam v2 */
 #exd .xh b{font-size:20px;background:linear-gradient(90deg,#2dd4bf,#7dd3fc,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -704,6 +710,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
 <div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cnote">الصوت بيتولّد من جوجل (نسخة مجانية)، فنص الرد بيتبعتلها عشان يتحوّل لصوت</div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
+<div id="fr" role="dialog" aria-label="فريد بيشرح"><iframe id="frf" title="فريد" allow="autoplay"></iframe><div id="frn">فريد بيشرح بصوت محمد — أول مرة بياخد ثانية يجهّز</div><div id="frb"><button id="frs">⏹ وقّف</button><button id="frx">✕ اقفل</button></div></div>
 <div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 إنت أوفلاين، والأسئلة محتاجة نت. محادثاتك القديمة لسه قدامك.</div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
@@ -734,7 +741,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v26</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v28</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -825,6 +832,15 @@ async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'
 function bubble(role,text,id){const c0=$('chips');if(c0)c0.remove();const r=document.createElement('div');r.className='row '+(role==='u'?'u':'b');const b=document.createElement('div');b.className='bub';r.append(b);list.append(r);
  if(role==='u')b.textContent=text;else{b.className='bub md';b.innerHTML=md(text);hl(b);acts(b,text,id)}sc.scrollTop=1e9;return b}
 
+let frTxt='',frUrl=null,frReady=false;
+function frPost(){const f=$('frf');if(f&&f.contentWindow&&frTxt)try{f.contentWindow.postMessage({type:'speak',text:frTxt},'*')}catch(_){}}
+async function frLoad(){if(frUrl)return frUrl;const ps=['/1-farid-part1.bin','/2-farid-part2.bin','/3-farid-part3.bin'];const bs=await Promise.all(ps.map(p=>fetch(p).then(r=>{if(!r.ok)throw new Error(''+r.status);return r.arrayBuffer()})));frUrl=URL.createObjectURL(new Blob(bs,{type:'text/html'}));return frUrl}
+async function faridSpeak(t){const b=t.closest('.bub');frTxt=(spText(b)||'').slice(0,600);const m=$('fr');if(!m)return;m.classList.add('on');const f=$('frf'),n=$('frn');
+ if(f.getAttribute('src')){if(frReady)frPost();return}
+ if(n)n.textContent='⏳ بحمّل فريد...';
+ try{const u=await frLoad();f.src=u;if(n)n.textContent='فريد بيشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريد دلوقتي، جرّب تاني'}}
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}});
+document.addEventListener('DOMContentLoaded',()=>{const x=$('frx'),st=$('frs');if(x)x.onclick=()=>{const m=$('fr');m.classList.remove('on');try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(st)st.onclick=()=>{try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}}});
 async function duoSpeak(t){
  const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,2600);
  const old=t.textContent;t.textContent='⏳ بجهّز الحوار';t.disabled=true;
@@ -840,7 +856,7 @@ async function duoSpeak(t){
   spAud.play();
  }catch(e){t.textContent='الحوار مش شغال';setTimeout(()=>{t.textContent=old;t.disabled=false},1800)}
 }
-function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button>':'')+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
+function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button><button data-farid="1">🧑‍🏫 فريد</button>':'')+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
 function openPrev(code){const o=document.createElement('div');o.id='pv';o.style.cssText='position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column';
  o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)"><b style="font-size:15px">معاينة الموقع</b><span style="display:flex;gap:6px"><button id="pve" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 14px;font-size:14px">✏️ تعديل</button><button id="pvr" style="display:none;background:var(--usr);border:0;color:#111;border-radius:99px;padding:3px 14px;font-size:14px">▶ تشغيل</button><button id="pvx" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 16px;font-size:14px">إغلاق ✕</button></span></div>';
  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='flex:1;border:0;width:100%;background:#fff';f.srcdoc=code;const ed=document.createElement('div');ed.style.cssText='display:none;height:45%;overflow:auto;direction:ltr;text-align:left;border-bottom:1px solid var(--line);font-size:14px';o.append(ed,f);document.body.append(o);o.querySelector('#pvx').onclick=()=>o.remove();
@@ -858,6 +874,7 @@ list.addEventListener('click',e=>{const t=e.target;
  else if(t.dataset.copy==='msg'){const m=msgs.filter(x=>x.r==='m');const b=t.closest('.bub');navigator.clipboard.writeText(b.dataset.raw||b.innerText.replace(/نسخ\s*🔊 استماع\s*🔗 مشاركة\s*إعادة توليد/,'').trim());t.textContent='تم ✓';setTimeout(()=>t.textContent='نسخ',1200)}
  else if(t.dataset.tts){speak(t)}
  else if(t.dataset.duo){duoSpeak(t)}
+ else if(t.dataset.farid){faridSpeak(t)}
  else if(t.dataset.share){const b=t.closest('.bub');const txt=(b.dataset.raw||'').slice(0,1400);if(navigator.share){navigator.share({title:'Muhammad AI',text:txt,url:'https://muhammad-ai.vercel.app'}).catch(()=>{})}else{navigator.clipboard.writeText(txt+'\n\n— Muhammad AI\nhttps://muhammad-ai.vercel.app');t.textContent='اتنسخ ✓';setTimeout(()=>t.textContent='🔗 مشاركة',1400)}}
  else if(t.dataset.re&&!busy)regen()});
 function add(t,c){return c==='u'?bubble('u',t):bubble('m',t)}
