@@ -1,4 +1,4 @@
-// v20b: turnstile env + health route live
+// v21: /api/config also pings Supabase so the 3-minute monitor keeps the project awake
 // Muhammad AI server. Secrets only in environment variables:
 // GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY (public anon key), ADMIN_EMAIL
 // The server calls Supabase with each user's own login token, so no service key is needed.
@@ -323,7 +323,9 @@ process.on('unhandledRejection',r=>{sentryCapture(r,'unhandledRejection')});
 module.exports=async(req,res)=>{
  try{
   const url=req.url.split('?')[0];
-  if(url==='/api/config')return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY,tk:E.TURNSTILE_SITE_KEY||''});
+  if(url==='/api/config'){
+   try{await Promise.race([fetch(E.SUPABASE_URL+'/rest/v1/conversations?select=id&limit=1',{headers:{apikey:E.SUPABASE_ANON_KEY},signal:AbortSignal.timeout(1500)}).then(r=>r.text()).catch(()=>0),new Promise(z=>setTimeout(z,600))])}catch(_){}
+   return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY,tk:E.TURNSTILE_SITE_KEY||''})}
   {const SH={'/api/og-card.jpg':['image/jpeg',AS.OG||ICON_512||''],'/favicon.ico':['image/x-icon',AS.FAV||ICON_192||''],'/api/favicon-32.png':['image/png',AS.FAV32||ICON_192||'']};const sh=SH[url];if(sh){res.writeHead(200,{'Content-Type':sh[0],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(sh[1],'base64'))}}
   {const IM={'/api/icon-maskable-512.png':ICON_MASKABLE,'/api/icon-192.png':ICON_192,'/api/icon-512.png':ICON_512,'/api/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon-precomposed.png':ICON_APPLE,'/favicon.ico':ICON_192};
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
