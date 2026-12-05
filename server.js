@@ -429,8 +429,9 @@ module.exports=async(req,res)=>{
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     mem+='\n\n[مهم: لو مفيش معلومات من مصادر خارجية مرفقة تحت، ما تقولش إنك جبتها من موقع أو مصدر أو "مجموعة من المصادر"، وما تخترعش أسماء مصادر. جاوب من معرفتك وقول بصراحة إن المعلومة ممكن تكون قديمة لو السؤال عن حاجة حديثة.]';
+    mem+='\n\n[شكل الرد: ابدأ بجملة مباشرة ترد بيها على السؤال، وبعدها نظّم الباقي بعناوين صغيرة أو نقاط، وخلّي المصطلحات المهمة بالخط العريض. لو السؤال محتاج تفكير، اكتب قسم "التحليل" فيه الخطوات اللي وصلت بيها للنتيجة قبل ما تدّيها. الرد البسيط يفضل قصير من غير عناوين زيادة.]';
     const lastTxt=String(lu.parts[0].text||'');
-    let wsrc=null,wquota=false,qpinfo=null;
+    let wsrc=null,wquota=false,qpinfo=null,st='';
     if(!game&&!file&&(!mode||mode==='chat')&&lastTxt.length>=6&&lastTxt.length<=260){
      const wpp=wikiCtx(lastTxt);
      let pl=null;if(lastTxt.length>=10&&!(lastTxt.length<40&&CAS.test(lastTxt))&&(WQ.test(lastTxt)||WEBQ.test(lastTxt)))pl=await qplan(lastTxt);
@@ -444,6 +445,8 @@ module.exports=async(req,res)=>{
      if(wb&&wb.quota){wquota=true;mem+='\n\n[ملحوظة: بحث النت المجاني خلّص حصته النهاردة. لو السؤال محتاج معلومة حديثة قول للطالب بصراحة إن البحث على النت وقف لحد بكرة، وجاوب من معرفتك مع التنبيه إنها ممكن تكون قديمة.]'}
      if(wb&&wb.ctx){mem+=wb.ctx;wsrc=(wsrc||[]).concat(wb.src)}
      if(w){mem+=w.ctx;wsrc=(w.src||[]).concat(wsrc||[])}
+     if(wsrc&&wsrc.length){st='🔎 بحثت على النت وجبت '+wsrc.length+' مصدر، وده اللي لقيته:\n\n';mem+='\n\n[في آخر الرد اعمل قسم اسمه "المصادر" فيه سطور بالشكل [عنوان](رابط) باستخدام الروابط دي بس، من غير أي مصدر من عندك:\n'+wsrc.map((x,i)=>(i+1)+'. '+x.t+' — '+x.u).join('\n')+']'}
+     else if(/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt)){st='';mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة.]'}
      if(wsrc&&wsrc.length)mem+='\n\n[المعلومات اللي فوق من مصادر خارجية: استخدمها في الإجابة. لو تاريخ المصدر مش النهاردة اذكر التاريخ الحقيقي اللي في المصدر وما تقولش إنه النهاردة، وما تخترعش مصادر أو أرقام مش موجودة فوق.]'}
     const plain=!game&&mode!=='voice';
     const isMath=plain&&mode!=='code'&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%٪]|[+\-×x*\/÷=^√%٪]\s*[\d٠-٩]|احسب|مسألة|معادلة|نسبة|خصم|فاض|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
@@ -460,7 +463,7 @@ module.exports=async(req,res)=>{
      if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>24000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
-      const ttft=Date.now()-T00;let full=op.first;res.write(JSON.stringify({d:op.first})+'\n');
+      const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
@@ -485,6 +488,7 @@ module.exports=async(req,res)=>{
       if(!fa&&el()<46000){try{fa=await gemini(fsys,fm,{temperature:0.4,maxOutputTokens:3000},null,out,FAST);if(fa)proInfo.final=out.model||'gemini'}catch(_){}}
       if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
+    if(st)a=st+a;
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
