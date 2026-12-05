@@ -9,7 +9,7 @@
 <meta name="description" content="اسأل محمد أي حاجة: مذاكرة، شرح، ألعاب، وكلام صوت بالعربي المصري. مجاني وبيفهمك.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Muhammad AI"><meta property="og:locale" content="ar_EG">
 <meta property="og:url" content="https://muhammad-ai.vercel.app/"><meta property="og:title" content="Muhammad AI | اسألني أي حاجة، أنا محمد">
-<meta property="og:description" content="مساعد ذكي بالمصري: بيذاكر معاك، يشرحلك، يلعبك ويتكلم معاك صوت. جرّبه ببلاش.">
+<meta property="og:description" content="مساعد ذكي بالمصري: بيذاكر معاك، يشرحلك، يلعبك ويتكلم معاك صوت.">
 <meta property="og:image" content="https://muhammad-ai.vercel.app/api/og-card.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Muhammad AI - اسألني أي حاجة، أنا محمد">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Muhammad AI | اسألني أي حاجة، أنا محمد"><meta name="twitter:description" content="مساعد ذكي بالمصري: بيذاكر معاك، يشرحلك، يلعبك ويتكلم معاك صوت."><meta name="twitter:image" content="https://muhammad-ai.vercel.app/api/og-card.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/api/favicon-32.png">
@@ -698,7 +698,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 <div class="brand">Muhammad AI</div>
 <p class="tag">صاحبك الذكي بالمصري: بيجاوبك على أي سؤال، بيكتبلك الكود، بيشرحلك أي درس ببساطة، بيلخّصلك محاضراتك، بيختبرك، وبيعملك خطة على قد وقتك.</p>
 <div class="feats"><span>📚 شرح بسيط بأمثلة</span><span>📝 امتحانات وتصحيح على طول</span><span>🗺 خرائط ذهنية وجداول مذاكرة</span><span>🎮 ألعاب مراجعة تفتح الدماغ</span></div>
-<div class="freepill">🎁 ابدأ بـ ١٠ أسئلة ببلاش، من غير كارت ولا التزام</div>
+<div class="freepill">🎁 ابدأ دلوقتي، من غير كارت ولا التزام</div>
 <h2 id="atitle">سجّل دخولك</h2>
 <input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="الإيميل"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password" aria-label="الباسورد">
 <div id="tkw" style="display:none;margin:6px 0"></div><div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><button class="lnk" id="rsl" style="margin-top:8px">نسيت كلمة السر؟</button><div id="oauth" style="display:none;margin:10px 0 0"><div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:6px 0"><span style="flex:1;height:1px;background:var(--line)"></span>أو كمّل بحسابك<span style="flex:1;height:1px;background:var(--line)"></span></div><button class="btn" id="sgo" style="display:none;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;margin:6px 0" onclick="oauthGo('google')"><span style="font-weight:900;color:#4285F4;margin-inline-end:6px">G</span> متابعة بجوجل</button><button class="btn" id="sfb" style="display:none;background:#1877F2;color:#fff;border:none;font-weight:700;margin:6px 0" onclick="oauthGo('facebook')"><span style="font-weight:900;margin-inline-end:6px">f</span> متابعة بفيسبوك</button></div><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
@@ -1243,7 +1243,7 @@ async function refOpen(){const d=$('rdlg');d.showModal();$('rcnt').textContent='
  $('rcnt').textContent='وصلت لـ '+n+' من '+g+' 🎯';
  $('rbar').style.width=Math.min(100,Math.round(n/g*100))+'%';
  $('rwin').style.display=j.rewarded?'block':'none';
- const share='جرّب Muhammad AI - مدرّس ذكي بالعربي ببلاش: سجّل من اللينك ده 👇\n'+$('rlink').value;
+ const share='جرّب Muhammad AI - مدرّس ذكي بالعربي: سجّل من اللينك ده 👇\n'+$('rlink').value;
  $('rwa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(share),'_blank');
  $('rcp').onclick=async()=>{try{await navigator.clipboard.writeText($('rlink').value)}catch(_){$('rlink').select();document.execCommand('copy')}$('rcp').textContent='اتنسخ ✅';setTimeout(()=>$('rcp').textContent='نسخ',1500)}}catch(_){$('rcnt').textContent='حصلت مشكلة وإحنا بنحمّل'}}
 boot();
