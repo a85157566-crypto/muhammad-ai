@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v17</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v18</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -949,7 +949,8 @@ let spQ=null,spPlay=false,spBtn=null,spAud=null;
 function spLbl(btn,tx){if(btn)btn.textContent=tx}
 function spStop(){spQ=null;spPlay=false;if(spAud){try{spAud.pause()}catch(_){}}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(_){}if(spBtn)spLbl(spBtn,'🔊 استماع');spBtn=null}
 function spText(b){let t=(b.dataset.raw||'')||b.innerText.replace(/نسخ\s*🔊 استماع\s*🔗 مشاركة\s*إعادة توليد/,' ');
- t=t.replace(/```[\s\S]*?```/g,' ').split('\n').filter(l=>!/^\s*[-*•]\s*\[/.test(l)&&!/https?:\/\//.test(l)).join(' ')
+ t=t.replace(/```[\s\S]*?```/g,' ').split(/\n\s*#*\s*المصادر\s*(?:\n|$)/)[0];
+ t=t.split('\n').filter(l=>!/^\s*[-*•]\s*\[/.test(l)&&!/https?:\/\//.test(l)&&!/^\s*#*\s*المصادر\s*$/.test(l)).join(' ')
   .replace(/\[([^\]]{1,140})\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ').replace(/[*_`#>|~]/g,' ').replace(/\s+/g,' ').trim();
  return t.slice(0,2600)}
 function spLocal(btn,t){const ss=window.speechSynthesis;if(!ss){spStop();return}
