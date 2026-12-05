@@ -428,6 +428,7 @@ module.exports=async(req,res)=>{
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
+    mem+='\n\n[مهم: لو مفيش معلومات من مصادر خارجية مرفقة تحت، ما تقولش إنك جبتها من موقع أو مصدر أو "مجموعة من المصادر"، وما تخترعش أسماء مصادر. جاوب من معرفتك وقول بصراحة إن المعلومة ممكن تكون قديمة لو السؤال عن حاجة حديثة.]';
     const lastTxt=String(lu.parts[0].text||'');
     let wsrc=null,wquota=false,qpinfo=null;
     if(!game&&!file&&(!mode||mode==='chat')&&lastTxt.length>=6&&lastTxt.length<=260){
