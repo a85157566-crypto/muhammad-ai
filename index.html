@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v15</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v16</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -1203,8 +1203,8 @@ $('abtn').onclick=async()=>{const email=$('em').value.trim(),password=$('pw').va
  let j=null;
  if(signup){
   if(cfg&&cfg.tk){
-   if(!tktok){$('err').textContent='استنى لحظة، بنتأكد إنك مش روبوت...';tkRender();return}
-   try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,captchaToken:tktok,redirect:location.origin+'/'})});
+   if(!tktok){$('err').textContent='استنى لحظة، بنتأكد إنك مش روبوت...';tkRender();for(let i=0;i<12&&!tktok;i++)await new Promise(r=>setTimeout(r,500));$('err').textContent=''}
+   if(tktok)try{const r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,captchaToken:tktok,redirect:location.origin+'/'})});
     if(r.status<500){j=await r.json().catch(()=>({}));
      if(r.status===403||r.status===429){$('err').textContent=(j&&j.error)||'التسجيل مانفعش، جرّب تاني';tktok='';tkRender();return}}}catch(_){}
   }
