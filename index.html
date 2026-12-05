@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v16</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v17</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -1449,4 +1449,19 @@ new MutationObserver(q).observe(ls,{childList:true});
 if(window.ResizeObserver)new ResizeObserver(q).observe(sc);addEventListener('resize',q);q()})();
 </script>
 <script>/* skin4 aura */(function(){var a=document.createElement('div');a.id='aura4';a.setAttribute('aria-hidden','true');document.body.insertBefore(a,document.body.firstChild);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var tx=0,ty=0,cx=0,cy=0;addEventListener('pointermove',function(e){tx=Math.max(-26,Math.min(26,(e.clientX/innerWidth-.5)*52));ty=Math.max(-20,Math.min(20,(e.clientY/innerHeight-.5)*40))},{passive:true});(function loop(){cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;if(Math.abs(tx-cx)>.05||Math.abs(ty-cy)>.05)a.style.transform='translate3d(calc(-50% + '+cx.toFixed(1)+'px),calc(-50% + '+cy.toFixed(1)+'px),0)';requestAnimationFrame(loop)})()})();</script>
+
+<script>/* tiny sentry sender: page errors -> project */ (function(){try{
+ var DSN='https://0b9b3e8b2fd202f314e466a83259024f@o4512541434642432.ingest.de.sentry.io/4512541445259344';var m=DSN.match(/^https:\/\/([0-9a-f]+)@([^\/]+)\/(\d+)$/);if(!m)return;
+ var EP='https://'+m[2]+'/api/'+m[3]+'/envelope/?sentry_version=7&sentry_key='+m[1]+'&sentry_client=muhammad-ai-web/1.0';
+ function rid(){try{return crypto.randomUUID().replace(/-/g,'')}catch(_){return (String(Date.now())+Math.random().toString(16).slice(2)).slice(0,32)}}
+ function send(nm,msg,stack){try{var id=rid();
+  var fr=stack?String(stack).split('\n').slice(1,8).map(function(l){return {filename:String(l).trim().slice(0,180)}}):[];
+  var ev={event_id:id,timestamp:Date.now()/1000,platform:'javascript',level:'error',environment:'production',release:'v17',request:{url:location.href},tags:{route:location.pathname},exception:{values:[{type:String(nm||'Error').slice(0,60),value:String(msg||'').slice(0,300),stacktrace:{frames:fr}}]}};
+  var body=JSON.stringify({event_id:id,dsn:DSN})+'\n'+JSON.stringify({type:'event'})+'\n'+JSON.stringify(ev);
+  fetch(EP,{method:'POST',headers:{'Content-Type':'application/x-sentry-envelope'},body:body,keepalive:true}).then(function(r){document.documentElement.setAttribute('data-sentry',id+':'+r.status)}).catch(function(){});
+ }catch(_){}}
+ addEventListener('error',function(e){send((e.error&&e.error.name)||'Error',(e.error&&e.error.message)||e.message,e.error&&e.error.stack)});
+ addEventListener('unhandledrejection',function(e){var r=e.reason;send('UnhandledRejection',(r&&r.message)||String(r),r&&r.stack)});
+ if(/[?&]sentrytest=1/.test(location.search))setTimeout(function(){throw new Error('sentry-test-from-page')},80);
+}catch(_){}})();</script>
 </body></html>
