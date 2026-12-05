@@ -51,7 +51,7 @@ async function wikiCtx(text,q){
   const toks=s.replace(/[؟?!.,،:؛"'()\[\]]/g,' ').split(/\s+/).map(w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'')).filter(w=>w.length>=3&&!STOPW.has(w)&&!STOPW.has('ال'+w));
   if(!toks.length)return null;const qs=toks.slice(0,6).join(' ');
   const url='https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(qs)+'&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&formatversion=2&redirects=1';
-  const r=await fetch(url,{headers:{'User-Agent':'MuhammadAI/1.0 (https://muhammad-ai.vercel.app)'},signal:AbortSignal.timeout(1800)});if(!r.ok)return null;
+  const r=await fetch(url,{headers:{'User-Agent':'MuhammadAI/1.0 (https://muhammad-ai.vercel.app)'},signal:AbortSignal.timeout(1300)});if(!r.ok)return null;
   const j=await r.json();const pg=((j.query||{}).pages||[]).sort((a,b)=>a.index-b.index);
   const norm=w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'').replace(/[ةه]$/,'');const tn=toks.map(norm);
   let ok=pg.filter(p=>p.extract&&p.extract.length>60&&!/\(توضيح\)/.test(p.title)&&tn.some(w=>{const tt=p.title.split(/\s+/).map(norm);return tt.some(x=>x===w||(w.length>3&&x.startsWith(w)))}));
@@ -71,7 +71,7 @@ async function webCtx(text,q){
   if(/(كود|برنامج|بايثون|python|احسب|معادلة|جدول مذاكرة|امتحنّي)/i.test(raw))return null;
   if(WEBOFF>Date.now())return WEBWHY==='quota'?{quota:true}:null;
   const fr=/(أخبار|اخبار|النهاردة|النهارده|امبارح|إمبارح|الأسبوع|الاسبوع|نتيجة|مباراة|ماتش|مين فاز|سعر|أسعار|اسعار|الدولار|الذهب|الطقس|today|news|latest|price)/i.test(s)?'oneWeek':'noLimit';
-  const call=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({query:s.slice(0,200),count:5,freshness:f}),signal:AbortSignal.timeout(3600)});
+  const call=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({query:s.slice(0,200),count:5,freshness:f}),signal:AbortSignal.timeout(2800)});
   let r=await call(fr);
   let j0=null;if(r.ok){try{j0=await r.json()}catch(_){}if(fr!=='noLimit'&&!(((j0||{}).data||{}).webPages||{}).value?.length){r=await call('noLimit');j0=null}}
   if(r.status===429){const n=new Date();const mid=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1);let w=r.headers.get('retry-after');const burst=w&&+w<120;WEBOFF=burst?Date.now()+(+w*1000):Math.min(mid,Date.now()+3600e3);WEBWHY=burst?'rate':'quota';return burst?null:{quota:true}}
@@ -96,16 +96,16 @@ async function qplan(text){
    '\nqar: استعلام بحث عربي قصير ٣-٧ كلمات بالمصطلح الصحيح، من غير كلام زايد زي "ايه" و"قولي" و"عايز أعرف" و"ازاي".'+
    '\nqen: نفس الاستعلام بالإنجليزي العلمي القياسي ٣-٧ كلمات (مهم للمصطلحات العلمية والتقنية).'+
    '\nالسؤال: '+s;
-  const o={t0:Date.now(),tmo:new Proxy({},{get:()=>1500})};
-  const t=await gemini('أنت بتفهم أسئلة الطلبة المصريين وبتكتب استعلامات بحث دقيقة.',[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:160,temperature:0},null,o,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash']);
-  if(!t)return null;
+  const t0=Date.now();const o={t0:t0,tmo:new Proxy({},{get:()=>1200})};
+  const t=await gemini('أنت بتفهم أسئلة الطلبة المصريين وبتكتب استعلامات بحث دقيقة.',[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:400,temperature:0},null,o,['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash']);
+  if(!t)return {web:1,kind:'none',qar:null,qen:null,ms:Date.now()-t0,at:(o.attempts||[]).slice(-4),bad:1};
   let j=null;try{j=JSON.parse(t)}catch(_){try{j=JSON.parse(String(t||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
   if(!j||typeof j!=='object')return null;
   const cl=v=>String(v||'').replace(/["'\n\r\t]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);
   const kd=['news','local','study','tech','none'].includes(String(j.kind))?String(j.kind):'none';
   const web=(j.web===1||j.web===true||j.web==='1')?1:0;
   const qar=cl(j.qar),qen=cl(j.qen);
-  return {web,kind:kd,qar:qar||null,qen:qen||null};
+  return {web,kind:kd,qar:qar||null,qen:qen||null,ms:Date.now()-t0,at:(o.attempts||[]).slice(-4)};
  }catch(_){return null}}
 
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
@@ -421,13 +421,14 @@ module.exports=async(req,res)=>{
     if(!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     const lastTxt=String(lu.parts[0].text||'');
-    let wsrc=null,wquota=false;
+    let wsrc=null,wquota=false,qpinfo=null;
     if(!game&&!file&&(!mode||mode==='chat')&&lastTxt.length>=6&&lastTxt.length<=260){
      const wpp=wikiCtx(lastTxt);
      let pl=null;if(lastTxt.length>=10&&!(lastTxt.length<40&&CAS.test(lastTxt))&&(WQ.test(lastTxt)||WEBQ.test(lastTxt)))pl=await qplan(lastTxt);
      let w=await wpp;
      const kind=pl?pl.kind:'',qa=pl&&pl.qar?pl.qar:null,qe=pl&&pl.qen?pl.qen:null;
      const sq=(kind==='study'||kind==='tech')?(qe||qa):(qa||qe);
+     if(pl)qpinfo={w:pl.web,k:pl.kind,q:pl.qar,ms:pl.ms,at:pl.at||[],bad:pl.bad||0};
      if(!w&&qa){try{w=await wikiCtx(lastTxt,qa)}catch(_){}}
      const doWeb=pl?pl.web===1:true;
      const wb=doWeb?await webCtx(lastTxt,sq):null;
@@ -454,7 +455,7 @@ module.exports=async(req,res)=>{
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[]}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
+      res.write(JSON.stringify({done:1,answer:full,via:op.model,...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
@@ -476,7 +477,7 @@ module.exports=async(req,res)=>{
       if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[]}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
