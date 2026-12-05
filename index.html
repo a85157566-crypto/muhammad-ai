@@ -722,7 +722,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false">🎓</button>
   <button class="send" id="go" title="إرسال" aria-label="إرسال">➤</button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v12</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v13</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
@@ -940,11 +940,42 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';cons
   pend={name:f.name,mime,data};$('attn').textContent='📎 '+f.name;$('att').style.display='flex'}catch(_){alert('معرفتش أقرأ الملف')}};
 
 // ---- voice
-function speak(btn){const ss=window.speechSynthesis;if(!ss)return alert('المتصفح مش بيدعم القراءة الصوتية');
- if(ss.speaking){ss.cancel();btn.textContent='🔊 استماع';return}
- const b=btn.closest('.bub');let t=(b.dataset.raw||b.innerText).replace(/```[\s\S]*?```/g,' ').replace(/[#*_`|>-]/g,' ').slice(0,3000);
- const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
- u.onend=u.onerror=()=>btn.textContent='🔊 استماع';btn.textContent='⏹ إيقاف';ss.speak(u)}
+// real voice: /api/tts (Gemini) chunked with prefetch; browser voice only as fallback
+let spQ=null,spPlay=false,spBtn=null,spAud=null;
+function spLbl(btn,tx){if(btn)btn.textContent=tx}
+function spStop(){spQ=null;spPlay=false;if(spAud){try{spAud.pause()}catch(_){}}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(_){}if(spBtn)spLbl(spBtn,'🔊 استماع');spBtn=null}
+function spText(b){let t=(b.dataset.raw||'')||b.innerText.replace(/نسخ\s*🔊 استماع\s*🔗 مشاركة\s*إعادة توليد/,' ');
+ t=t.replace(/```[\s\S]*?```/g,' ').split('\n').filter(l=>!/^\s*[-*•]\s*\[/.test(l)&&!/https?:\/\//.test(l)).join(' ')
+  .replace(/\[([^\]]{1,140})\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ').replace(/[*_`#>|~]/g,' ').replace(/\s+/g,' ').trim();
+ return t.slice(0,2600)}
+function spLocal(btn,t){const ss=window.speechSynthesis;if(!ss){spStop();return}
+ if(!t)return spStop();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';const v=ss.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
+ spBtn=btn;spPlay=true;spLbl(btn,'⏹ إيقاف');u.onend=u.onerror=()=>spStop();ss.speak(u)}
+function speak(btn){
+ if(spPlay||spBtn===btn)return spStop();
+ const b=btn.closest('.bub');if(!b)return;
+ const t=spText(b);if(!t)return;
+ if(!window.Audio||!window.fetch)return spLocal(btn,t);
+ const parts=[];let x=t;while(x.length>520){let c=x.lastIndexOf(' ',520);if(c<200)c=520;parts.push(x.slice(0,c));x=x.slice(c).trim()}
+ if(x)parts.push(x);if(parts.length>7)parts.length=7;
+ spStop();spBtn=btn;spPlay=true;spLbl(btn,'⏹ إيقاف');
+ const pre=parts.map(p=>fetch('/api/tts?t='+encodeURIComponent(p)).then(r=>r.ok?r.blob():Promise.reject(0)).then(bl=>bl.size?URL.createObjectURL(bl):null).catch(()=>null));
+ spQ=pre;
+ (async()=>{
+  for(let i=0;i<pre.length;i++){
+   const u=await pre[i];
+   if(!spPlay)return;
+   if(!u)return spLocal(btn,parts.slice(i).join(' '));
+   const a=spAud||(spAud=new Audio());a.preload='auto';
+   let ok=true;
+   await new Promise(done=>{a.onended=()=>done();a.onerror=()=>{ok=false;done()};try{a.src=u;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{ok=false;done()})}catch(_){ok=false;done()}});
+   try{URL.revokeObjectURL(u)}catch(_){}
+   if(!spPlay)return;
+   if(!ok)return spLocal(btn,parts.slice(i).join(' '));
+  }
+  spStop();
+ })().catch(()=>spStop());
+}
 let rec=null;
 $('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('المتصفح مش بيدعم الإملاء الصوتي. جرّب Chrome');
  if(rec){rec.stop();return}rec=new SR();rec.lang='ar-EG';rec.interimResults=true;rec.continuous=false;const base=q.value;$('mic').classList.add('mic-on');
