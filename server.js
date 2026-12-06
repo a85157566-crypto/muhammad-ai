@@ -933,7 +933,7 @@ function duoLines(raw,src,mx){mx=mx||6;
  const pick=[];
  for(const x of rows){const m=x.match(/^(محمد|سلمى|سلمي)\s*:?\s*(.+)$/);if(m&&m[2].trim().length>1)pick.push({s:/^محمد/.test(m[1])?'محمد':'سلمى',t:m[2].trim()})}
  if(pick.length>=3)return pick.slice(0,mx).map(l=>({s:l.s,t:l.t.slice(0,140)}));
- const sents=String(src||'').split(/(?<=[.!؟\n])\s+/).map(x=>x.trim()).filter(x=>x.length>25).slice(0,mx>6?11:6);
+ const sents=String(src||'').split(/(?<=[.!؟\n])\s+/).map(x=>x.trim()).filter(x=>x.length>25).slice(0,mx>6?15:6);
  const qs=['يعني الملخص باختصار إيه؟','طب ده معناه إيه في الامتحان؟','ممكن توضحلي أكتر؟','وإيه أهم حاجة أركز عليها؟','تمام، وفاضل إيه؟','شكرًا يا مستر، فهمت.','فيه مثال تاني؟','وإزاي أفتكر ده في الامتحان؟','طيب لو نسيت خطوة؟','وإيه الفرق بينهم؟','آخر حاجة، لخصلي في جملة.'];
  const out=[];sents.forEach((t,i)=>{out.push({s:'محمد',t});if(qs[i])out.push({s:'سلمى',t:qs[i]})});
  return out.slice(0,mx).map(l=>({s:l.s,t:l.t.slice(0,140)}))}
@@ -1025,16 +1025,16 @@ module.exports=async(req,res)=>{
    const LONG=b.long===true||b.long===1;const src=String(b.text||'').replace(/\s+/g,' ').trim().slice(0,LONG?6000:3000);
    if(src.length<40)return send(res,400,{error:'النص قصير'});
    try{
-    const pr='حوّل الملخص ده لحوار قصير جدًا بالعامية المصرية بين اتنين: "محمد" المدرّس و"سلمى" الطالبة. سلمى بتسأل أسئلة قصيرة ومحمد بيجاوب بجملة أو اتنين. '+(LONG?'من ١٨ لـ٢٢ سطر بالظبط، بتغطي كل النقط المهمة في الملخص بالترتيب، وكل سطر قصير (١٢ كلمة بحد أقصى)':'من ٥ لـ٦ سطر بالظبط، وكل سطر قصير (٨ كلمات بحد أقصى)')+'، كل سطر يبدأ باسم المتكلم وبعدين نقطتين، مثال:\nمحمد: ...\nسلمى: ...\nممنوع أي ماركداون ولا نجوم ولا إيموجي ولا رموز ولا أرقام إنجليزية زايدة، وكلام طبيعي زي محادثة حقيقية. الملخص:\n'+src;
-    const dlg=await gemini('أنت كاتب حوارات تعليمية بالعامية المصرية.',[{role:'user',parts:[{text:pr}]}],{temperature:0.7,maxOutputTokens:LONG?2200:400},null,null,FAST);
-    const lines=duoLines(dlg,src,LONG?22:6);
+    const pr='حوّل الملخص ده لحوار قصير جدًا بالعامية المصرية بين اتنين: "محمد" المدرّس و"سلمى" الطالبة. سلمى بتسأل أسئلة قصيرة ومحمد بيجاوب بجملة أو اتنين. '+(LONG?'من ٢٤ لـ٢٨ سطر بالظبط، بتغطي كل النقط المهمة في الملخص بالترتيب، وكل سطر قصير (١٦ كلمة بحد أقصى)':'من ٥ لـ٦ سطر بالظبط، وكل سطر قصير (٨ كلمات بحد أقصى)')+'، كل سطر يبدأ باسم المتكلم وبعدين نقطتين، مثال:\nمحمد: ...\nسلمى: ...\nممنوع أي ماركداون ولا نجوم ولا إيموجي ولا رموز ولا أرقام إنجليزية زايدة، وكلام طبيعي زي محادثة حقيقية. الملخص:\n'+src;
+    const dlg=await gemini('أنت كاتب حوارات تعليمية بالعامية المصرية.',[{role:'user',parts:[{text:pr}]}],{temperature:0.7,maxOutputTokens:LONG?3000:400},null,null,FAST);
+    const lines=duoLines(dlg,src,LONG?28:6);
     if(lines.length<3)return send(res,502,{error:'مقدرتش أجهّز الحوار، جرّب تاني'});
     const VA=E.EDGE_VOICE_A||'ar-EG-ShakirNeural',VB=E.EDGE_VOICE_B||'ar-EG-SalmaNeural';
     const VO={'محمد':VA,'سلمى':VB};
     let out=null,why='';
     try{
      const parts=[];
-     if(LONG){const R=new Array(lines.length);let i=0;await Promise.all(Array.from({length:6},async()=>{while(i<lines.length){const k=i++;let o=null;for(let a=0;a<2&&!o;a++){try{o=await edgeTTS(lines[k].t,VO[lines[k].s]||VA)}catch(e){if(a)throw e}}R[k]=o.buf}}));parts.push(...R)}else for(const l of lines){const o=await edgeTTS(l.t,VO[l.s]||VA);parts.push(o.buf)}
+     if(LONG){const R=new Array(lines.length);let i=0;await Promise.all(Array.from({length:8},async()=>{while(i<lines.length){const k=i++;let o=null;for(let a=0;a<2&&!o;a++){try{o=await edgeTTS(lines[k].t,VO[lines[k].s]||VA)}catch(e){if(a)throw e}}R[k]=o.buf}}));parts.push(...R)}else for(const l of lines){const o=await edgeTTS(l.t,VO[l.s]||VA);parts.push(o.buf)}
      out={buf:Buffer.concat(parts),ct:'audio/mpeg',eng:'edge-duo'};
      res.setHeader('X-Duo-Voices','mohamed='+VA+',salma='+VB);
     }catch(e){why=String((e&&e.message)||e).slice(0,90)}
