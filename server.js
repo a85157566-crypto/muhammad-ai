@@ -761,17 +761,19 @@ const NDAY=()=>new Date().toISOString().slice(0,10);
 const NKEY=()=>E.CF_USAGE_KEY||(E.CLOUDFLARE_AI_TOKEN||'').slice(-16);
 const NIMG=()=>Number(E.CF_IMG_NEURON_CAP||6000);
 const NCHAT=()=>Number(E.CF_CHAT_NEURON_CAP||9700);
-let NEST={d:'',n:0},NCACHE={d:'',n:0,t:0};
+let NEST={d:'',n:0},NCACHE={d:'',n:0,t:0},NWERR='';
 function nLocal(){const d=NDAY();if(NEST.d!==d)NEST={d,n:0};return NEST}
 function cfNeurons(r,j){try{const h=parseFloat(r&&r.headers&&r.headers.get('cf-ai-neurons'));if(h>0)return h}catch(_){}const u=j&&j.usage&&j.usage.neurons;return u>0?u:0}
-function cfAdd(n){if(!(n>0))return;try{const L=nLocal();L.n+=n;if(NCACHE.d===NDAY())NCACHE.n+=n;
- fetch(E.SUPABASE_URL+'/rest/v1/rpc/ai_neuron_add',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:NDAY(),p_neurons:Math.round(n*100)/100,p_calls:1,p_key:NKEY()}),signal:AbortSignal.timeout(2500)}).catch(()=>{})}catch(_){}}
+async function cfAdd(n){if(!(n>0))return;try{const L=nLocal();L.n+=n;if(NCACHE.d===NDAY())NCACHE.n+=n;
+ const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/ai_neuron_add',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:NDAY(),p_neurons:Math.round(n*100)/100,p_calls:1,p_key:NKEY()}),signal:AbortSignal.timeout(4000)});
+ if(!r.ok){let m='';try{m=(await r.text()).replace(/[^\x20-\x7e]/g,'').slice(0,80)}catch(_){}NWERR=String(r.status)+' '+m}else NWERR=''
+ }catch(e){NWERR='net '+String((e&&e.message)||e).slice(0,60)}}
 async function cfUsed(){
  const d=NDAY(),loc=nLocal().n;
  if(NCACHE.d===d&&Date.now()-NCACHE.t<60000)return Math.max(NCACHE.n,loc);
  try{const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/ai_neuron_get',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:d}),signal:AbortSignal.timeout(1800)});
   const j=await r.json().catch(()=>null),row=Array.isArray(j)?j[0]:j,n=row?Number(row.neurons):NaN;
-  if(isFinite(n)&&n>=0){NCACHE={d,n,t:Date.now()};return Math.max(n,loc)}}catch(_){}
+  if(isFinite(n)&&n>=0){NCACHE={d,n,t:Date.now(),ok:1};return Math.max(n,loc)}}catch(_){}
  return loc}
 
 async function cfChat(sys,contents,out,maxTok){
@@ -781,7 +783,7 @@ async function cfChat(sys,contents,out,maxTok){
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+(E.CLOUDFLARE_ACCOUNT_ID||'d4e0b24bf7e1102e74cc8b402a44319d')+'/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.CLOUDFLARE_AI_TOKEN},signal:AbortSignal.timeout(Math.min(20000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):20000)),body:JSON.stringify({model:E.CLOUDFLARE_AI_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',messages:msgs.slice(-9),max_tokens:maxTok||2500,temperature:0.5})});
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-  cfAdd(cfNeurons(r,j));
+  await cfAdd(cfNeurons(r,j));
   if(out){(out.attempts=out.attempts||[]).push('cf:'+(a?'ok':r.status));if(a){out.model='cloudflare';out.via='cf'}}
   return a||null}catch(_){if(out)(out.attempts=out.attempts||[]).push('cf:net');return null}}
 
@@ -794,7 +796,7 @@ async function visFB(sys,ms,out,T0){
  if(E.OPENROUTER_API_KEY)for(const x of ['google/gemma-4-26b-a4b-it:free','nvidia/nemotron-3.5-super-vl:free','google/gemma-4-31b-it:free'])L.push([O,E.OPENROUTER_API_KEY,x,'or']);
  for(const [u,k,md,tg] of L.slice(0,5)){const left=52000-(Date.now()-T0);if(left<5000)break;
   try{const r=await fetch(u+(tg==='cf'?md:'chat/completions'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},signal:AbortSignal.timeout(Math.min(26000,left-1500)),body:JSON.stringify({model:md,messages:ms2,max_tokens:2500,temperature:0.4})});
-   const j=await r.json(),R=j.result||j,a=R.response||(R.choices&&R.choices[0]&&R.choices[0].message&&R.choices[0].message.content);if(tg==='cf')cfAdd(cfNeurons(r,j));at.push('v:'+tg+':'+md.split('/').pop().slice(0,18)+':'+(a?'ok':r.status+(j.errors&&j.errors[0]?' '+String(j.errors[0].message).slice(0,50):'')));if(a){out.model='vision-'+tg;return a}}catch(_){at.push('v:'+tg+':net '+String(_&&_.name||'').slice(0,20))}}
+   const j=await r.json(),R=j.result||j,a=R.response||(R.choices&&R.choices[0]&&R.choices[0].message&&R.choices[0].message.content);if(tg==='cf')await cfAdd(cfNeurons(r,j));at.push('v:'+tg+':'+md.split('/').pop().slice(0,18)+':'+(a?'ok':r.status+(j.errors&&j.errors[0]?' '+String(j.errors[0].message).slice(0,50):'')));if(a){out.model='vision-'+tg;return a}}catch(_){at.push('v:'+tg+':net '+String(_&&_.name||'').slice(0,20))}}
  return null}
 const sleep0=ms=>new Promise(z=>setTimeout(z,ms));
 async function* sseLines(body){const dec=new TextDecoder();let buf='';for await(const ch of body){buf+=dec.decode(ch,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(ln)yield ln}}if(buf.trim())yield buf.trim()}
@@ -868,7 +870,7 @@ async function cfImg(prompt){
  if(CFOFF>=Date.now())return{why:'cfpaused'};
  try{const r=await fetch(CFA,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:AbortSignal.timeout(22000),body:JSON.stringify({prompt:String(prompt).slice(0,1900),steps:4})});
   let j=null;try{j=await r.json()}catch(_){}
-  cfAdd(cfNeurons(r,j));
+  await cfAdd(cfNeurons(r,j));
   const b=j&&j.result&&j.result.image;
   if(r.ok&&b)return{img:'data:image/jpeg;base64,'+b,eng:'cf'};
   const em=j&&j.errors&&j.errors[0]?String((j.errors[0].message||j.errors[0].code||'')):'';const m=(em||('http'+r.status)).replace(/[^\x20-\x7e]/g,'');
@@ -1042,7 +1044,7 @@ module.exports=async(req,res)=>{
    }catch(e){return send(res,502,{error:'duo-failed'})}}
   if(url==='/api/health'){
    let db=0;try{const r=await fetch(E.SUPABASE_URL+'/rest/v1/conversations?select=id&limit=1',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY},signal:AbortSignal.timeout(6000)});db=r.status}catch(_){db=0}
-   return send(res,db?200:503,{ok:!!db,db,n:{used:Math.round(await cfUsed()),img:NIMG(),chat:NCHAT()},t:Date.now()})}
+   return send(res,db?200:503,{ok:!!db,db,n:{used:Math.round(await cfUsed()),img:NIMG(),chat:NCHAT(),src:(NCACHE.d===NDAY()&&NCACHE.ok)?'shared':'local',err:NWERR},t:Date.now()})}
   if(url==='/api/signup'){
    const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';
    const w1=rlim(ip0,'su',5,3600000);if(w1)return send(res,429,{error:'حسابات كتير من نفس الشبكة، استنى '+(Math.ceil(w1/60)||1)+' دقيقة وجرّب تاني'});
