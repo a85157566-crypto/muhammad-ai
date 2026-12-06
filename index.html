@@ -920,11 +920,12 @@ function frMic(){const n=$('frn');
  if(n)n.textContent='🎤 بسمعك... اتكلم براحتك'}
 addEventListener('message',e=>{const d=e.data||{};if(d.type==='farida3d-ready'){if(frTxt){try{frPost()}catch(_){}}}else if(d.type==='farid-ready'){frReady=true;const m=$('fr');if(m&&m.classList.contains('on'))frPost()}else if(d.type==='farid-state'){if(d.state==='error'){const n=$('frn');if(n)n.textContent='المتصفح منع الصوت — دوس ▶️ اتكلم مرة واحدة'}if(d.state==='idle'&&frHold){frHold=false;if(vmode&&frVoice)vResume()}}});
 document.addEventListener('DOMContentLoaded',()=>{const x=$('frx'),st=$('frs'),pl=$('frp'),ib=$('frb2'),mc=$('frm');if(mc)mc.onclick=()=>{try{frMic()}catch(_){}};const lk=$('frlook');if(lk)lk.onclick=()=>{try{frLookSet(frLook?0:1)}catch(_){}};if(pl)pl.onclick=()=>{try{frPost()}catch(_){}};if(ib)ib.onclick=()=>{const rows=[...document.querySelectorAll('.row.b .bub')];const b=rows[rows.length-1];faridOpen(b?(spText(b)||''):'')};if(x)x.onclick=()=>{const m=$('fr');m.classList.remove('on');if(vmode){frVoice=false;frHold=false;try{vOn(false)}catch(_){}};try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(st)st.onclick=()=>{try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}};if(/[?&]farida?=1/.test(location.search)){setTimeout(()=>{let t='';try{const last=msgs.filter(x=>x.r==='m').pop();t=last?String(last.t||''):''}catch(_){}faridOpen(t||'أهلاً يا صاحبي، أنا فريدة، مدرسة Muhammad AI. اسأليني أي حاجة وأنا أشرحهالك.')},1500)}});
-async function duoSpeak(t){
- const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,2600);
- const old=t.textContent;t.textContent='⏳ بجهّز الحوار';t.disabled=true;
+async function duoSpeak(t,long){
+ const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,long?6000:2600);
+ const old=t.textContent;t.disabled=true;let sec=0,tm=null;const lab=long?'⏳ بجهّز الحوار الطويل':'⏳ بجهّز الحوار';t.textContent=lab;if(long)tm=setInterval(()=>{sec++;t.textContent=lab+' '+sec+'ث'},1000);
  try{
-  const r=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})});
+  const r=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,long:!!long})});
+  if(tm){clearInterval(tm);tm=null}
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('http'+r.status))}
   const blob=await r.blob();
   if(spAud){try{spAud.pause()}catch(_){}}
@@ -933,9 +934,9 @@ async function duoSpeak(t){
   spAud.onended=()=>{t.textContent=old;t.onclick=null};
   t.onclick=(e)=>{e.stopPropagation();try{spAud.pause()}catch(_){}t.textContent=old;t.onclick=null};
   spAud.play();
- }catch(e){t.textContent='الحوار مش شغال';setTimeout(()=>{t.textContent=old;t.disabled=false},1800)}
+ }catch(e){if(tm)clearInterval(tm);t.textContent='الحوار مش شغال';setTimeout(()=>{t.textContent=old;t.disabled=false},1800)}
 }
-function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button>':'')+'<button data-farid="1">🎬 فريدة</button>'+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
+function acts(b,text,id){const d=document.createElement('div');d.className='acts';d.innerHTML='<button data-copy="msg">نسخ</button><button data-tts="1">🔊 استماع</button>'+(((text||'').length>150)?'<button data-duo="1">🎧 حوار</button>':'')+(((text||'').length>500)?'<button data-duol="1">🎧 حوار طويل</button>':'')+'<button data-farid="1">🎬 فريدة</button>'+'<button data-share="1">🔗 مشاركة</button><button data-re="1">إعادة توليد</button>';d.dataset.id=id||'';b.append(d)}
 function openPrev(code){const o=document.createElement('div');o.id='pv';o.style.cssText='position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column';
  o.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)"><b style="font-size:15px">معاينة الموقع</b><span style="display:flex;gap:6px"><button id="pve" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 14px;font-size:14px">✏️ تعديل</button><button id="pvr" style="display:none;background:var(--usr);border:0;color:#111;border-radius:99px;padding:3px 14px;font-size:14px">▶ تشغيل</button><button id="pvx" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:3px 16px;font-size:14px">إغلاق ✕</button></span></div>';
  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='flex:1;border:0;width:100%;background:#fff';f.srcdoc=code;const ed=document.createElement('div');ed.style.cssText='display:none;height:45%;overflow:auto;direction:ltr;text-align:left;border-bottom:1px solid var(--line);font-size:14px';o.append(ed,f);document.body.append(o);o.querySelector('#pvx').onclick=()=>o.remove();
@@ -953,6 +954,7 @@ list.addEventListener('click',e=>{const t=e.target;
  else if(t.dataset.copy==='msg'){const m=msgs.filter(x=>x.r==='m');const b=t.closest('.bub');navigator.clipboard.writeText(b.dataset.raw||b.innerText.replace(/نسخ\s*🔊 استماع\s*🔗 مشاركة\s*إعادة توليد/,'').trim());t.textContent='تم ✓';setTimeout(()=>t.textContent='نسخ',1200)}
  else if(t.dataset.tts){speak(t)}
  else if(t.dataset.duo){duoSpeak(t)}
+ else if(t.dataset.duol){duoSpeak(t,true)}
  else if(t.dataset.farid){faridSpeak(t)}
  else if(t.dataset.share){const b=t.closest('.bub');const txt=(b.dataset.raw||'').slice(0,1400);if(navigator.share){navigator.share({title:'Muhammad AI',text:txt,url:'https://muhammad-ai.vercel.app'}).catch(()=>{})}else{navigator.clipboard.writeText(txt+'\n\n— Muhammad AI\nhttps://muhammad-ai.vercel.app');t.textContent='اتنسخ ✓';setTimeout(()=>t.textContent='🔗 مشاركة',1400)}}
  else if(t.dataset.re&&!busy)regen()});
