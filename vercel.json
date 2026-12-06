@@ -17,6 +17,10 @@
    "use": "@vercel/static"
   },
   {
+   "src": "farida3d/**",
+   "use": "@vercel/static"
+  },
+  {
    "src": "manifest.json",
    "use": "@vercel/static"
   },
