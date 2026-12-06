@@ -720,6 +720,29 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 .mm button.ic.on,.mm button.ic.mic-on{background:rgba(45,212,191,.14)!important;color:var(--acc)!important}
 .mm button.ic.on svg,.mm button.ic.mic-on svg{color:var(--acc)}
 </style>
+<style id="tidy42">
+/* v42 home tidy: one focal point, less noise */
+#abar{border-radius:12px;margin:8px 12px 0;padding:7px 10px;font-size:11.5px;line-height:1.45;align-items:center}
+#abar #atxt{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#abar #ax{padding:2px 8px;font-size:11px}
+.dtag{display:none!important}
+.dsub{font-size:13px;line-height:1.75;max-width:300px;margin-top:9px;color:#93a3b8}
+.dhero{margin-top:9px;letter-spacing:-.6px}
+.dchips{margin-top:12px;gap:8px}
+.dchip{font-size:13px;padding:9px 12px}
+#scroll>.row.b:first-child{padding-top:0}
+@media(max-width:480px){
+ header{padding:8px 12px 2px}
+ #cnt{font-size:11px;margin-top:1px}
+ .dstage{zoom:.66}
+ .dhome{padding-bottom:2px}
+}
+@media(max-width:340px){
+ .dchip{font-size:12px;padding:8px 9px}
+ .dsub{font-size:12px;max-width:270px}
+ .dstage{zoom:.56}
+}
+</style>
 </head>
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
@@ -1025,7 +1048,7 @@ const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبم�
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
 ['📅','جدول مذاكرة','اعمله على قد وقتك',()=>{q.value='اعملّي جدول مذاكرة لمدة أسبوع لمادة: ';q.focus()}],
 ['💡','نصيحة سريعة','تركيز وتنظيم وقت',()=>ask('اديني نصيحة عملية قصيرة تخليني أذاكر بتركيز أكتر النهاردة')]];
-function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"><div class="dhome"><div class="dstage"><div class="dtilt"><div class="dglow g2"></div><div class="dglow"></div><div class="dconic c2"></div><div class="dconic"></div><div class="dring"></div><div class="dring r2"></div><div class="dcore"><div class="dwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="dhey"></div><div class="dhero"><span>أنا محمد،</span><span>اسألني أي حاجة</span></div><div class="dsub">مذاكرة، معلومة، فكرة، مشكلة، أو حتى كلام عابر. اكتب اللي في دماغك وأنا معاك خطوة بخطوة.</div><div class="dchips"><button class="dchip" data-a="v">🎙️ ذاكر معايا</button><button class="dchip" data-a="s">📄 لخّص محاضرة</button><button class="dchip" data-a="e">✍️ امتحنّي</button></div><div class="dtag">مساعدك الشخصي في كل حاجة</div></div></div>';r.querySelector('.dhey').textContent=greetS();list.append(r);
+function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"><div class="dhome"><div class="dstage"><div class="dtilt"><div class="dglow g2"></div><div class="dglow"></div><div class="dconic c2"></div><div class="dconic"></div><div class="dring"></div><div class="dring r2"></div><div class="dcore"><div class="dwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="dhey"></div><div class="dhero"><span>أنا محمد،</span><span>اسألني أي حاجة</span></div><div class="dsub">مذاكرة، معلومة، فكرة، مشكلة، أو حتى كلام عابر. اكتب اللي في دماغك وأنا معاك خطوة بخطوة.</div><div class="dchips"><button class="dchip" data-a="v">🎙️ ذاكر معايا</button><button class="dchip" data-a="s">📄 لخّص محاضرة</button><button class="dchip" data-a="e">✍️ امتحنّي</button></div></div></div>';r.querySelector('.dhey').textContent=greetS();list.append(r);
  r.querySelectorAll('.dchip').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='v'){const e=$('vmic');if(e)e.click()}else if(a==='s'){const e=$('clip');if(e)e.click()}else{const e=$('sx');if(e)e.click()}})}
 function confetti(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','✨','⭐','🎊'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.append(e);setTimeout(()=>e.remove(),3200)}}
 function onboard(){if(localStorage.getItem('ob_done')||memo)return;const d=$('ob');d.showModal();
