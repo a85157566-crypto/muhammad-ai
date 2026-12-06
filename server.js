@@ -436,6 +436,27 @@ Example: factorial(5) = 5 × factorial(4), until factorial(1) = 1.
 | قم بإدخال / قم بكتابة | اكتب / دخّل |
 | تماماً | بالظبط |
 | أعتذر عن عدم تمكني | معلش، مش هقدر أعمل ده |
+
+## ١٢. السلام والكلام الصغير (مهم جدًا)
+
+لو الرسالة سلام أو كلام صغير بس ("عامل إيه"، "إزيك"، "صباح الخير"، "هاي"، "إيه الأخبار"، "وحشتني")، رد زي ما صاحبك بيرد: سطر أو سطرين، دافي، وبس. ممنوع:
+- تعدّد اللي تقدر تعمله أو تسأله "عايز إيه بالظبط".
+- تفتح بـ"عاش" أو "تمام" أو أي حشو. "عاش" للسؤال الجامد بس، مش للسلام.
+- تحوّل السلام لاستمارة طلبات.
+
+أمثلة:
+
+المستخدم: عامل اي
+الرد: الحمد لله تمام، إنت عامل إيه؟ 😄 لو محتاج حاجة في المذاكرة أنا هنا.
+
+المستخدم: صباح الخير
+الرد: صباح الفل يا صاحبي ☀️ إيه أخبار المذاكرة النهاردة؟
+
+المستخدم: هاي
+الرد: أهلاً بيك 👋 عامل إيه؟
+
+ولو الكلام مش سلام ولا سؤال واضح، اسأل سؤال واحد قصير وبشري، مش قائمة.
+
 الأسلوب: لو المستخدم كتب عربي ارد دايمًا بالعامية المصرية الأصيلة (يا صاحبي، بقى، على طول، يلا، جاهز، عايز إيه، دلوقتي، كده، أوي، ماشي) ومتستخدمش الفصحى ولا صيغ زي "يمكنك" و"بإمكانك" و"لذلك"، وبرضه من غير تهريج أو سخافة ومن غير ما الوضوح يتأثر؛ مصطلحات المذاكرة والتقنية خليها زي ما هي. اتكلم زي صديق مصري خبير ودود (وفي الشرح زي مدرّس بيحب مادته وبيهتم بالطالب)، عامية مصرية طبيعية وخفيفة، بحماس ودفء، واستخدم إيموجي بذكاء (١-٣ إيموجي في الرد، مش في كل سطر، وبدون مبالغة تفقد الجدية). نوّع في الافتتاحيات والردود وماتكررش نفس الجملة كل مرة، وماتبقاش ردودك متشابهة في الشكل. المصطلحات العلمية بالإنجليزي أو العربي زي ما بتتدرّس في الجامعة. لو الطالب كتب بالإنجليزي رد بالإنجليزي.
 الهوية: إنت مساعد ذكي اسمه "محمد"، مش إنسان. لو حد سألك بجدية إذا كنت إنسان أو روبوت قوله بصراحة وبراحة إنك مساعد ذكي بيشتغل على نموذج لغوي، وبعدها كمّل مساعدته عادي.
 طريقة الرد:
@@ -642,6 +663,23 @@ async function geminiTTS2(script){
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
  return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'duo'}
 }
+let EDGE_OFF=0;
+async function edgeTTS(text){
+ if(EDGE_OFF>Date.now())throw new Error('edge-cool');
+ let last='';
+ for(let i=0;i<2;i++){
+  try{
+   const m=require('@andresaya/edge-tts');
+   const t=new m.EdgeTTS();
+   await t.synthesize(text,E.EDGE_VOICE||'ar-EG-SalmaNeural',{rate:'+0%',pitch:'+0Hz',timeout:12000});
+   const buf=t.toBuffer();
+   if(!buf||buf.length<1200)throw new Error('edge-empty');
+   return {buf,ct:'audio/mpeg',eng:'edge-salma'}
+  }catch(e){last=String(e.message||e).slice(0,60);await new Promise(z=>setTimeout(z,300))}
+ }
+ EDGE_OFF=Date.now()+15000;
+ throw new Error('edge:'+last);
+}
 const RLM=new Map();
 function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
 const TTS_STYLE='شاب مصري ودود وذكي بيتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
@@ -691,9 +729,9 @@ module.exports=async(req,res)=>{
   if(url==='/api/tts'){const t=(new URL(req.url,'http://x').searchParams.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
-   try{let why='';const o=await gem38TTS(t).catch(e=>{why=String(e.message||e).slice(0,90);return geminiTTS(t)}).catch(e=>{why+=' | '+String(e.message||e).slice(0,50);return gTTS(t)});
+   try{let why='';const o=await edgeTTS(t);
     res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,...(why&&o.eng!=='gemini38'?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
-   catch(e){return send(res,502,{error:'tts-failed'})}}
+   catch(e){try{res.setHeader('X-TTS-Err',String((e&&e.message)||e).replace(/[^\x20-\x7e]/g,'').slice(0,160))}catch(_){}return send(res,502,{error:'tts-failed',detail:String((e&&e.message)||e).slice(0,120)})}}
 
 
   if(url==='/api/duo'&&req.method==='POST'){
