@@ -39,3 +39,8 @@ The button fetches the site's own voice, so it needs the network and a tap (brow
   The shipped ara.glb is medium.
 - The Rocketbox avatar's hair and jacket are the stock ones. Recolouring them in the texture atlas was tried
   and looked bad (two-tone hair, blotchy jacket), so it is not in here.
+
+## Served on the site
+
+This folder is live at https://muhammad-ai.vercel.app/farida3d/ , served as static files by the
+`farida3d/**` entry in vercel.json. The page calls the site's own `/api/tts`, so it must stay on the same origin.
