@@ -1,5 +1,7 @@
-// Phone test page: two candidate avatars, the site's own TTS, a live fps readout.
+// Farida 3D avatar: two looks (Rocketbox / Ara), the site's own TTS, a live fps readout.
 // Everything is served from this folder; the only network call is the TTS endpoint.
+// ?embed=1 hides the test chrome so the main site can drive it inside an iframe:
+//   {type:'speak', text}  speak a line     {type:'stop'}  stop     {type:'look', i}  switch look
 import { TalkingAvatar } from './lib/dist/index.js';
 
 const box = document.getElementById('avatar');
@@ -9,18 +11,23 @@ const whoEl = document.getElementById('who');
 const goBtn = document.getElementById('go');
 const swapBtn = document.getElementById('swap');
 const txt = document.getElementById('txt');
+const stEl = document.getElementById('st');
 
-// ?api=https://muhammad-ai.vercel.app/api/tts?t=  lets this page run from anywhere.
-// Default: same origin, which is what the site will use.
-const API = new URLSearchParams(location.search).get('api') || '/api/tts?t=';
+const QS = new URLSearchParams(location.search);
+const EMBED = QS.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
+const API = QS.get('api') || '/api/tts?t=';
 
 const AVATARS = [
   { label: 'Rocketbox', url: './rocketbox.glb' },
   { label: 'Ara', url: './ara.glb' }
 ];
-let idx = 0;
+let idx = parseInt(QS.get('look') || '0', 10) === 1 ? 1 : 0;
 let av = null;
 let ready = false;
+let pending = '';
+
+function st(t) { if (stEl) stEl.textContent = t; }
 
 function show(text, sticky) {
   msg.textContent = text;
@@ -28,9 +35,12 @@ function show(text, sticky) {
   if (!sticky) setTimeout(() => { if (msg.textContent === text) msg.style.display = 'none'; }, 6000);
 }
 
+function mark() { if (swapBtn) swapBtn.textContent = 'الشكل ' + (idx === 0 ? '٢' : '١'); }
+
 async function build(i) {
   goBtn.disabled = true;
   ready = false;
+  st('تحميل');
   whoEl.textContent = AVATARS[i].label;
   try { if (av) av.dispose(); } catch (e) {}
   av = new TalkingAvatar({
@@ -42,15 +52,18 @@ async function build(i) {
   try {
     await av.ready;
     ready = true;
+    st('جاهز');
     goBtn.disabled = false;
+    if (pending) { const t = pending; pending = ''; txt.value = t; speak(); }
   } catch (e) {
+    st('خطأ');
     show('could not load ' + AVATARS[i].label + ': ' + (e && e.message), true);
   }
 }
 
-async function speak() {
+async function speak(arg) {
   if (!av || !ready) return;
-  const text = (txt.value || '').trim();
+  const text = String(arg || txt.value || '').trim();
   if (!text) return;
   goBtn.disabled = true;
   try {
@@ -67,6 +80,16 @@ async function speak() {
   }
 }
 
+function setLook(i) {
+  idx = Number(i) === 1 ? 1 : 0;
+  mark();
+  return build(idx);
+}
+
+function stop() {
+  try { if (av && typeof av.stop === 'function') av.stop(); } catch (e) {}
+}
+
 // live fps, so the tester can report a number instead of an impression
 let frames = 0, last = performance.now();
 (function tick() {
@@ -79,13 +102,24 @@ let frames = 0, last = performance.now();
   requestAnimationFrame(tick);
 })();
 
-goBtn.addEventListener('click', speak);
-swapBtn.addEventListener('click', async () => {
-  idx = (idx + 1) % AVATARS.length;
-  swapBtn.textContent = 'الشكل ' + (idx === 0 ? '٢' : '١');
-  await build(idx);
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'speak' && d.text) {
+    if (ready) { txt.value = String(d.text); speak(); } else { pending = String(d.text); }
+  } else if (d.type === 'stop') {
+    stop();
+  } else if (d.type === 'look') {
+    setLook(d.i);
+  }
 });
+
+goBtn.addEventListener('click', () => speak());
+swapBtn.addEventListener('click', () => { setLook(idx ? 0 : 1); });
 txt.addEventListener('keydown', (e) => { if (e.key === 'Enter') speak(); });
 
-window.__app = { speak, get av() { return av; }, swap: () => swapBtn.click() };
-build(0);
+window.__app = { speak, setLook, stop, get look() { return idx; }, get ready() { return ready; } };
+
+mark();
+build(idx);
+try { parent.postMessage({ type: 'farida3d-ready' }, '*'); } catch (e) {}
