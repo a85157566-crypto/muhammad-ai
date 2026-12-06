@@ -26,6 +26,7 @@ let idx = parseInt(QS.get('look') || '0', 10) === 1 ? 1 : 0;
 let av = null;
 let ready = false;
 let pending = '';
+let switching = false;
 
 function st(t) { if (stEl) stEl.textContent = t; }
 
@@ -40,22 +41,26 @@ function mark() { if (swapBtn) swapBtn.textContent = 'الشكل ' + (idx === 0 
 async function build(i) {
   goBtn.disabled = true;
   ready = false;
+  switching = true;
   st('تحميل');
+  msg.textContent = ''; msg.style.display = 'none';
   whoEl.textContent = AVATARS[i].label;
   try { if (av) av.dispose(); } catch (e) {}
   av = new TalkingAvatar({
     container: box,
     avatarUrl: AVATARS[i].url,
     modelUrl: './lib/dist/viseme-model.bin',
-    onError: (e) => show('error: ' + (e && e.message))
+    onError: (e) => { if (!switching) show('error: ' + (e && e.message)); }
   });
   try {
     await av.ready;
     ready = true;
+    switching = false;
     st('جاهز');
     goBtn.disabled = false;
     if (pending) { const t = pending; pending = ''; txt.value = t; speak(); }
   } catch (e) {
+    switching = false;
     st('خطأ');
     show('could not load ' + AVATARS[i].label + ': ' + (e && e.message), true);
   }
@@ -74,7 +79,7 @@ async function speak(arg) {
     msg.style.display = 'none';
     await av.speak(blob);
   } catch (e) {
-    show('speak failed: ' + (e && e.message), true);
+    if (!switching) show('speak failed: ' + (e && e.message), true);
   } finally {
     goBtn.disabled = false;
   }
