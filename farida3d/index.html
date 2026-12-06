@@ -37,6 +37,8 @@
   }
   button.ghost { background: #16233a; color: #cfe0f5; font-weight: 700; padding: 13px 14px; }
   button:disabled { opacity: .45; }
+  body.embed #bar, body.embed #hud { display: none; }
+  #st { position: absolute; left: -9999px; top: 0; font-size: 1px; color: transparent; }
   #msg {
     position: absolute; left: 12px; right: 12px; bottom: 12px; font-size: 13px; line-height: 1.45;
     background: rgba(4,10,20,.82); border: 1px solid rgba(120,180,255,.18); border-radius: 12px;
@@ -48,7 +50,7 @@
   <div id="stage">
     <div id="avatar"></div>
     <div id="hud"><span id="who">Rocketbox</span><span><b id="fps">-</b> fps</span></div>
-    <div id="msg"></div>
+    <div id="msg"></div><div id="st" aria-hidden="true">تحميل</div>
   </div>
   <div id="bar">
     <input id="txt" value="أهلاً يا صاحبي، أنا فريدة. اسألني في أي مادة وأنا أشرحهالك بالبساطة.">
