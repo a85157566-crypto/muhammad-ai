@@ -758,13 +758,13 @@ async function groq(sys,contents,out,maxTok){
 
 
 const NDAY=()=>new Date().toISOString().slice(0,10);
-const NKEY=()=>E.CF_USAGE_KEY||(E.CLOUDFLARE_AI_TOKEN||'').slice(-16);
+const NKEY=()=>E.CF_COUNTER_KEY||'';
 const NIMG=()=>Number(E.CF_IMG_NEURON_CAP||6000);
 const NCHAT=()=>Number(E.CF_CHAT_NEURON_CAP||9700);
 let NEST={d:'',n:0},NCACHE={d:'',n:0,t:0},NWERR='';
 function nLocal(){const d=NDAY();if(NEST.d!==d)NEST={d,n:0};return NEST}
 function cfNeurons(r,j){try{const h=parseFloat(r&&r.headers&&r.headers.get('cf-ai-neurons'));if(h>0)return h}catch(_){}const u=j&&j.usage&&j.usage.neurons;return u>0?u:0}
-async function cfAdd(n){if(!(n>0))return;try{const L=nLocal();L.n+=n;if(NCACHE.d===NDAY())NCACHE.n+=n;
+async function cfAdd(n){if(!(n>0)||!NKEY())return;try{const L=nLocal();L.n+=n;if(NCACHE.d===NDAY())NCACHE.n+=n;
  const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/ai_neuron_add',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:NDAY(),p_neurons:Math.round(n*100)/100,p_calls:1,p_key:NKEY()}),signal:AbortSignal.timeout(4000)});
  if(!r.ok){let m='';try{m=(await r.text()).replace(/[^\x20-\x7e]/g,'').slice(0,80)}catch(_){}NWERR=String(r.status)+' '+m}else NWERR=''
  }catch(e){NWERR='net '+String((e&&e.message)||e).slice(0,60)}}
