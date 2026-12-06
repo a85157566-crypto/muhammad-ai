@@ -23,6 +23,15 @@ const AVATARS = [
   { label: 'Ara', url: './ara.glb' }
 ];
 let idx = parseInt(QS.get('look') || '0', 10) === 1 ? 1 : 0;
+// start the model download immediately, before the viewer initialises
+try {
+  const pre = document.createElement('link');
+  pre.rel = 'preload'; pre.as = 'fetch'; pre.crossOrigin = 'anonymous'; pre.href = AVATARS[idx].url;
+  document.head.appendChild(pre);
+  const pre2 = document.createElement('link');
+  pre2.rel = 'preload'; pre2.as = 'fetch'; pre2.crossOrigin = 'anonymous'; pre2.href = './lib/dist/viseme-model.bin';
+  document.head.appendChild(pre2);
+} catch (e) {}
 let av = null;
 let ready = false;
 let pending = '';
@@ -38,11 +47,40 @@ function show(text, sticky) {
 
 function mark() { if (swapBtn) swapBtn.textContent = 'الشكل ' + (idx === 0 ? '٢' : '١'); }
 
+// Per-frame cost: the SDK asks for devicePixelRatio capped at 2, which on a 3x phone is 4x
+// the pixels it needs. Cap it lower and keep the canvas matched to the element.
+const MAX_PR = 1.5;
+function tuneRenderer(a) {
+  try {
+    const r = a.renderer;
+    if (!r) return;
+    const orig = r.setPixelRatio.bind(r);
+    r.setPixelRatio = (v) => orig(Math.min(Number(v) || 1, MAX_PR));
+    orig(Math.min(window.devicePixelRatio || 1, MAX_PR));
+    window.dispatchEvent(new Event('resize'));
+  } catch (e) {}
+  window.__app.renderer = a.renderer;
+  window.__app.scene = a.scene;
+  window.__app.camera = a.camera;
+}
+
+// gentle idle: a slow breath of the camera so she is never a frozen statue
+let camBase = null, idleT0 = 0;
+function idle() {
+  const a = av, c = a && a.camera;
+  if (!ready || !c) return;
+  if (!camBase) { camBase = { x: c.position.x, y: c.position.y, z: c.position.z }; idleT0 = performance.now(); }
+  const t = (performance.now() - idleT0) / 1000;
+  c.position.y = camBase.y + Math.sin(t * 0.9) * 0.010 + Math.sin(t * 0.37) * 0.005;
+  c.position.x = camBase.x + Math.sin(t * 0.53) * 0.005;
+}
+
 async function build(i) {
   goBtn.disabled = true;
   ready = false;
   switching = true;
   st('تحميل');
+  camBase = null;
   msg.textContent = ''; msg.style.display = 'none';
   whoEl.textContent = AVATARS[i].label;
   try { if (av) { if (typeof av.stop === 'function') { try { av.stop(); } catch (e2) {} } av.dispose(); } } catch (e) {}
@@ -54,6 +92,7 @@ async function build(i) {
   });
   try {
     await av.ready;
+    tuneRenderer(av);
     ready = true;
     switching = false;
     st('جاهز');
@@ -100,6 +139,7 @@ function stop() {
 let frames = 0, last = performance.now();
 (function tick() {
   frames++;
+  try { idle(); } catch (e) {}
   const now = performance.now();
   if (now - last >= 1000) {
     fpsEl.textContent = String(Math.round(frames * 1000 / (now - last)));
