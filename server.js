@@ -756,6 +756,15 @@ async function groq(sys,contents,out,maxTok){
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
 
+async function cfChat(sys,contents,out,maxTok){
+ if(!E.CLOUDFLARE_AI_TOKEN)return null;
+ try{const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
+  for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
+  const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+(E.CLOUDFLARE_ACCOUNT_ID||'d4e0b24bf7e1102e74cc8b402a44319d')+'/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.CLOUDFLARE_AI_TOKEN},signal:AbortSignal.timeout(Math.min(20000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):20000)),body:JSON.stringify({model:E.CLOUDFLARE_AI_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',messages:msgs.slice(-9),max_tokens:maxTok||2500,temperature:0.5})});
+  const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(out){(out.attempts=out.attempts||[]).push('cf:'+(a?'ok':r.status));if(a){out.model='cloudflare';out.via='cf'}}
+  return a||null}catch(_){if(out)(out.attempts=out.attempts||[]).push('cf:net');return null}}
+
 async function visFB(sys,ms,out,T0){
  const m=[{role:'system',content:String(sys).slice(0,40000)}];
  for(const c of ms){const t=c.parts.filter(p=>p.text).map(p=>p.text).join('\n');const im=c.parts.filter(p=>p.inlineData&&/^image\//.test(p.inlineData.mimeType)).map(p=>({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}}));if(!t&&!im.length)continue;m.push({role:c.role==='model'?'assistant':'user',content:im.length?[{type:'text',text:t.slice(0,4000)},...im]:t.slice(0,4000)})}
@@ -1165,6 +1174,7 @@ module.exports=async(req,res)=>{
        if(left>4500){try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST)}catch(_){}}
        if(!a2&&left>3500){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
        if(!a2&&left>3500){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
+       if(!a2&&left>3500){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
@@ -1178,6 +1188,7 @@ module.exports=async(req,res)=>{
     if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
     if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
     if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
+    if(!a&&!file)a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
     if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
