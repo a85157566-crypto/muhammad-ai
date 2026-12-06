@@ -925,14 +925,14 @@ async function geminiTTS2(script){
  return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'duo'}
 }
 let EDGE_OFF=0;
-async function edgeTTS(text){
+async function edgeTTS(text,voice){
  if(EDGE_OFF>Date.now())throw new Error('edge-cool');
  let last='';
  for(let i=0;i<2;i++){
   try{
    const m=require('@andresaya/edge-tts');
    const t=new m.EdgeTTS();
-   await t.synthesize(text,E.EDGE_VOICE||'ar-EG-SalmaNeural',{rate:'+0%',pitch:'+0Hz',timeout:12000});
+   await t.synthesize(text,voice||E.EDGE_VOICE||'ar-EG-SalmaNeural',{rate:'+0%',pitch:'+0Hz',timeout:12000});
    const buf=t.toBuffer();
    if(!buf||buf.length<1200)throw new Error('edge-empty');
    return {buf,ct:'audio/mpeg',eng:'edge-salma'}
@@ -1005,10 +1005,15 @@ module.exports=async(req,res)=>{
     const dlg=await gemini('أنت كاتب حوارات تعليمية بالعامية المصرية.',[{role:'user',parts:[{text:pr}]}],{temperature:0.7,maxOutputTokens:400},null,null,FAST);
     const lines=duoLines(dlg,src);
     if(lines.length<3)return send(res,502,{error:'مقدرتش أجهّز الحوار، جرّب تاني'});
-    const script=lines.map(l=>l.s+': '+l.t).join('\n');
+    const VA=E.EDGE_VOICE_A||'ar-EG-ShakirNeural',VB=E.EDGE_VOICE_B||'ar-EG-SalmaNeural';
+    const VO={'محمد':VA,'سلمى':VB};
     let out=null,why='';
-    try{out=await geminiTTS2(script)}catch(e){why=String(e.message||e).slice(0,60)}
-    if(!out){try{out=await gem38TTS(script)}catch(e){why+=' | '+String(e.message||e).slice(0,40)}}
+    try{
+     const parts=[];
+     for(const l of lines){const o=await edgeTTS(l.t,VO[l.s]||VA);parts.push(o.buf)}
+     out={buf:Buffer.concat(parts),ct:'audio/mpeg',eng:'edge-duo'};
+     res.setHeader('X-Duo-Voices','mohamed='+VA+',salma='+VB);
+    }catch(e){why=String((e&&e.message)||e).slice(0,90)}
     if(!out)return send(res,502,{error:'الصوت مش شغال دلوقتي',why});
     res.writeHead(200,{'Content-Type':out.ct,'Cache-Control':'no-store','X-TTS-Engine':out.eng,'X-Duo-Lines':String(lines.length),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});
     return res.end(out.buf)
