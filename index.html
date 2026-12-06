@@ -841,7 +841,7 @@ async function faridOpen(txt){frTxt=(txt||'').slice(0,600);const m=$('fr');if(!m
  try{const u=await frLoad();f.onload=frStyle;f.src=u;if(n)n.textContent='فريدة بتشرح بصوت محمد'}catch(_){if(n)n.textContent='مش قادر أحمّل فريدة دلوقتي، جرّب تاني'}}
 function faridSpeak(t){const b=t.closest('.bub');faridOpen(spText(b)||'')}
 function frStyle(){try{const f=$('frf'),d=f&&f.contentDocument;if(!d||!d.head)return;let s=d.getElementById('frz');if(!s){s=d.createElement('style');s.id='frz';d.head.append(s)}s.textContent='.stage canvas{transform:scale(1.18);transform-origin:50% 4%}'+'.cap{left:0;right:0;bottom:0;padding:26px 12px 12px;font-size:17px;line-height:1.55;background:linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.88) 38%)}';if(!d.__tap){d.__tap=1;d.addEventListener('pointerdown',()=>{try{frCut()}catch(_){}},true)}}catch(_){}}
-function frCut(){if(!frHold)return;frHold=false;try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}const n=$('frn');if(n)n.textContent='فريدة بتشرح بصوت محمد'}
+function frCut(){frHold=false;try{$('frf').contentWindow.postMessage({type:'stop'},'*')}catch(_){}const n=$('frn');if(n)n.textContent='فريدة بتشرح بصوت محمد'}
 function frSay(t){if(!t)return;frHold=true;const n=$('frn');if(n)n.textContent='🔊 فريدة بترد عليك — دوس عليها عشان توقفها';try{vrec&&vrec.abort()}catch(_){}vrec=null;if(vmode)vSet('think');frPost(t);frWait(0)}
 function frWait(k){let d=null;try{d=$('frf').contentDocument}catch(_){}
  const st=d?(((d.getElementById('st')||{}).textContent)||''):'';
