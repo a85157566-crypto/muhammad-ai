@@ -523,6 +523,7 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 #frg>div[dir=rtl]{bottom:16px!important;font-size:14px!important;line-height:1.45!important;text-shadow:0 2px 6px #000,0 0 12px #000!important}
 #frb{display:flex;gap:10px}
 #frb button{font:inherit;font-size:14px;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt)}
+.bub.md a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
 #frn{font-size:12.5px;color:var(--mut);text-align:center;max-width:320px;line-height:1.7}
 </style>
 <style>/* exam v2 */
@@ -842,7 +843,7 @@ async function tkRender(){try{if(!cfg||!cfg.tk)return;const w=$('tkw');if(!w)ret
  tkwid=turnstile.render(w,{sitekey:cfg.tk,theme:document.body.classList.contains('light')?'light':'dark',language:'ar',callback:t=>{tktok=t},'expired-callback':()=>{tktok=''},'error-callback':()=>{tktok=''}})}catch(_){}}
 
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function inl(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
+function inl(s){return s.replace(/\[([^\]\n]{1,140})\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>'<a href="'+u.replace(/"/g,'%22')+'" target="_blank" rel="noopener">'+((/^https?:\/\//.test(t)||/%[0-9A-Fa-f]{2}/.test(t))?(()=>{try{return decodeURIComponent(t)}catch(_){return t}})():t)+'</a>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
 function mmLoad(){if(!window.__mmp){window.__mmp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.1/mermaid.min.js';s.onload=()=>{try{mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:document.body.classList.contains('light')?'default':'dark',fontFamily:'inherit'});ok()}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)})}return window.__mmp}
 function mapSrc(n){const cl=t=>String(t).replace(/[()\[\]{}"'`:;,#<>&\\]/g,' ').replace(/\s+/g,' ').trim()||'-';let o='mindmap\n  root(('+cl(n.t)+'))\n';const w=(x,d)=>{(x.c||[]).forEach(c=>{o+=' '.repeat(d*2)+cl(c.t)+'\n';w(c,d+1)})};w(n,2);return o}
 async function mapDraw(tree,box){try{await mmLoad();const r=await mermaid.render('mp'+Math.random().toString(36).slice(2),mapSrc(tree));const d=document.createElement('div');d.style.cssText='background:var(--card);border-radius:12px;padding:10px;margin:0 0 10px;overflow:auto;direction:ltr;text-align:center';d.innerHTML=r.svg;const sv=d.querySelector('svg');if(sv){sv.style.maxWidth='100%';sv.style.height='auto'}box.prepend(d)}catch(_){document.querySelectorAll('[id^=dmp]').forEach(e=>e.remove())}}
