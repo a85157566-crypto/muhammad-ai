@@ -1401,7 +1401,7 @@ async function boot(){
  let r=await api('/api/me');
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
  if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
- $('auth').classList.remove('show');loadMemo().then(()=>{if(!msgs.length&&!cur)home();onboard()});sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
+ $('auth').classList.remove('show');loadMemo().catch(()=>{}).then(()=>{if(!msgs.length&&!cur)home();onboard()});setTimeout(()=>{try{if(!list.children.length&&!msgs.length){cur=null;home()}}catch(_){}},1200);sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
  annLoad();if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:12px;right:auto;top:52px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
 // ---- referrals
 (function(){try{const u=new URL(location.href);const r=u.searchParams.get('r');if(r){localStorage.setItem('refCode',r);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search)}}catch(_){}})();
