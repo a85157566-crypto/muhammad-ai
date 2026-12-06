@@ -45,7 +45,7 @@ async function build(i) {
   st('تحميل');
   msg.textContent = ''; msg.style.display = 'none';
   whoEl.textContent = AVATARS[i].label;
-  try { if (av) av.dispose(); } catch (e) {}
+  try { if (av) { if (typeof av.stop === 'function') { try { av.stop(); } catch (e2) {} } av.dispose(); } } catch (e) {}
   av = new TalkingAvatar({
     container: box,
     avatarUrl: AVATARS[i].url,
@@ -79,7 +79,8 @@ async function speak(arg) {
     msg.style.display = 'none';
     await av.speak(blob);
   } catch (e) {
-    if (!switching) show('speak failed: ' + (e && e.message), true);
+    const em = String((e && e.message) || e);
+    if (!switching && !/AudioContext|closed/i.test(em)) show('speak failed: ' + em, true);
   } finally {
     goBtn.disabled = false;
   }
