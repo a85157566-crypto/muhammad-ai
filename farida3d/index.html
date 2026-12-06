@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b17">
+<link rel="icon" href="data:,">
+<title>فريدة 3D - اختبار على الموبايل</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: #050b17; color: #e8eef8; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #stage { flex: 1 1 auto; position: relative; min-height: 0; }
+  #avatar {
+    position: absolute; inset: 0;
+    background: radial-gradient(120% 80% at 50% 20%, #16324f 0%, #0a1729 55%, #050b17 100%);
+  }
+  #hud {
+    position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between;
+    font-size: 12px; opacity: .75; direction: ltr; pointer-events: none;
+  }
+  #hud b { font-weight: 700; }
+  #bar { flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 12px 14px; background: #050b17; }
+  input {
+    flex: 1 1 auto; min-width: 0; font: inherit; font-size: 15px; padding: 13px 14px; border-radius: 14px;
+    border: 1px solid rgba(120,180,255,.22); background: #0c1729; color: #e8eef8;
+  }
+  button {
+    font: inherit; font-size: 15px; font-weight: 800; padding: 13px 18px; border-radius: 14px; border: 0;
+    background: #19d3c5; color: #03211f;
+  }
+  button.ghost { background: #16233a; color: #cfe0f5; font-weight: 700; padding: 13px 14px; }
+  button:disabled { opacity: .45; }
+  #msg {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; font-size: 13px; line-height: 1.45;
+    background: rgba(4,10,20,.82); border: 1px solid rgba(120,180,255,.18); border-radius: 12px;
+    padding: 10px 12px; display: none; direction: ltr; white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="avatar"></div>
+    <div id="hud"><span id="who">Rocketbox</span><span><b id="fps">-</b> fps</span></div>
+    <div id="msg"></div>
+  </div>
+  <div id="bar">
+    <input id="txt" value="أهلاً يا صاحبي، أنا فريدة. اسألني في أي مادة وأنا أشرحهالك بالبساطة.">
+    <button id="go">اتكلم</button>
+    <button id="swap" class="ghost">الشكل ٢</button>
+  </div>
+  <script type="importmap">
+  { "imports": {
+      "three": "./vendor/three.module.js",
+      "three/examples/jsm/": "./vendor/jsm/",
+      "three/addons/": "./vendor/jsm/"
+  }}
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
