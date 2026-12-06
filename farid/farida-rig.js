@@ -164,7 +164,9 @@ class FaridaRig {
     const bw = an.context.sampleRate / n; let lo = 0, hi = 0, vlo = 0;
     for (let i = 1; i < fd.length; i++) { const f = i * bw, vv = fd[i]; if (f < 1000) lo += vv; else if (f < 5000) hi += vv; if (f < 500) vlo += vv; }
     const ratio = hi / (lo + hi + 1), low = vlo / (lo + 1);
-    const o = Math.min(1, Math.max(0, (rms - 0.01) * 8)); this.energy = Math.min(1, rms * 7);
+    const pk = this._pk = Math.max(rms, (this._pk || 0.04) * 0.99, 0.04);
+    const norm = Math.min(1, rms / pk);
+    const o = Math.min(0.68, Math.max(0, (norm - 0.2) * 1.3)); this.energy = Math.min(1, norm * 0.85);
     const wide = Math.max(0, Math.min(1, (ratio - 0.3) * 2.6)) * o, round = Math.max(0, Math.min(1, (0.28 - ratio) * 3 + (low - 0.6) * 0.3)) * o;
     return { o_: o, wide, round };
   }
@@ -177,7 +179,7 @@ class FaridaRig {
     const E = this.energy, sp = this.speaking ? 1 : 0;
     const sm = (k, tg, att, rel) => { const r = tg > (v[k] || 0) ? att : rel; v[k] = (v[k] || 0) + (tg - (v[k] || 0)) * (1 - Math.pow(r, dt)); return v[k]; };
     // mouth: fast open, quicker close so lips meet between syllables
-    const open = sm('open', Math.min(0.92, w.o_ * 0.95 * (1 - 0.4 * w.round)), 0.00005, 0.0006), rnd = sm('rnd', w.round, 0.0005, 0.002), wide = sm('wide', w.wide, 0.0005, 0.002);
+    const open = sm('open', Math.min(0.58, w.o_ * 0.8 * (1 - 0.35 * w.round)), 0.00005, 0.0009), rnd = sm('rnd', w.round, 0.0005, 0.002), wide = sm('wide', w.wide, 0.0005, 0.002);
     // gaze: mostly eye contact, short glances away, tiny micro-saccades
     this.nextGaze -= dt;
     if (this.nextGaze <= 0) { const away = Math.random() < (this.speaking ? 0.35 : 0.55); this.nextGaze = away ? 0.5 + Math.random() * 0.9 : 1.6 + Math.random() * 3; this.gzT = away ? [(Math.random() - 0.5) * 2, (Math.random() - 0.3) * 1.1] : [0, 0]; if (away && Math.abs(this.gzT[0]) > 0.6) this.nextBlink = Math.min(this.nextBlink, 0.08); }
