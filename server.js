@@ -342,35 +342,7 @@ async function geminiTTS2(script){
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
  return {buf:wavWrap(Buffer.from(d.inlineData.data,'base64'),rate),ct:'audio/wav',eng:'duo'}
 }
-let VT_OFF=0,EDGE_OFF=0;
-const VT_SPACES=['rwanashraf/VoiceTut-TTS','esag/VoiceTut-TTS','ShehabSelim/voicetut-tts'];
-async function voiceTutTTS(text){
- if(!E.HF_TOKEN)throw new Error('vt-nokey');
- if(VT_OFF>Date.now())throw new Error('vt-cool');
- if(text.length>320)throw new Error('vt-long');
- let last='';
- for(const sp of VT_SPACES){
-  const base='https://'+sp.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'')+'.hf.space';
-  try{
-   const r=await fetch(base+'/gradio_api/call/synthesize',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+E.HF_TOKEN},signal:AbortSignal.timeout(9000),body:JSON.stringify({data:[text,'arz','speaker',E.VT_VOICE||'Yasmin',null,'',32,2.0,1.0,false]})});
-   if(!r.ok){last='vt-'+r.status;if(r.status===429||r.status===402)VT_OFF=Date.now()+1800000;throw new Error(last)}
-   const j=await r.json();const eid=j&&j.event_id;
-   if(!eid){last='vt-noid';throw new Error(last)}
-   const sr=await fetch(base+'/gradio_api/call/synthesize/'+eid,{headers:{'Authorization':'Bearer '+E.HF_TOKEN},signal:AbortSignal.timeout(14000)});
-   const txt=await sr.text();
-   if(/event:\s*error/.test(txt)){VT_OFF=Date.now()+1800000;throw new Error('vt-limit')}
-   const mu=txt.match(/"url"\s*:\s*"([^"]+)"/);
-   if(!/event:\s*complete/.test(txt)||!mu){last='vt-nourl';throw new Error(last)}
-   const ar=await fetch(mu[1],{headers:{'Authorization':'Bearer '+E.HF_TOKEN},signal:AbortSignal.timeout(10000)});
-   if(!ar.ok){last='vt-file-'+ar.status;throw new Error(last)}
-   const buf=Buffer.from(await ar.arrayBuffer());
-   if(buf.length<2000){last='vt-empty';throw new Error(last)}
-   return {buf,ct:'audio/wav',eng:'voicetut'}
-  }catch(e){last=String(e.message||e).slice(0,40);if(/quota|limit|402|429/i.test(last))VT_OFF=Date.now()+1800000}
- }
- VT_OFF=Date.now()+300000;
- throw new Error('vt:'+(last||'fail'));
-}
+let EDGE_OFF=0;
 async function edgeTTS(text){
  if(EDGE_OFF>Date.now())throw new Error('edge-cool');
  let last='';
@@ -384,7 +356,7 @@ async function edgeTTS(text){
    return {buf,ct:'audio/mpeg',eng:'edge-salma'}
   }catch(e){last=String(e.message||e).slice(0,60);await new Promise(z=>setTimeout(z,300))}
  }
- EDGE_OFF=Date.now()+20000;
+ EDGE_OFF=Date.now()+15000;
  throw new Error('edge:'+last);
 }
 const RLM=new Map();
@@ -436,7 +408,7 @@ module.exports=async(req,res)=>{
   if(url==='/api/tts'){const t=(new URL(req.url,'http://x').searchParams.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
-   try{let why='';const o=await voiceTutTTS(t).catch(e=>{why=String(e.message||e).slice(0,50);return edgeTTS(t)});
+   try{let why='';const o=await edgeTTS(t);
     res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,...(why&&o.eng!=='gemini38'?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
    catch(e){return send(res,502,{error:'tts-failed'})}}
 
