@@ -737,7 +737,8 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 @media(max-width:480px){
  #abar{margin:6px 10px 2px!important;padding:6px 8px!important;align-items:flex-start!important}
  #abar #atxt{font-size:11px!important;line-height:1.5!important;overflow-wrap:anywhere!important;text-align:right}
- #abar #ax{font-size:10.5px!important;padding:3px 7px!important}
+ #abar #ax{width:26px!important;min-width:26px!important;height:26px!important;padding:0!important;font-size:0!important;line-height:1!important;overflow:visible!important}
+ #abar #ax::after{content:"×";font-size:16px;font-weight:700;line-height:1}
 }
 @media(max-width:340px){
  .dchip{font-size:12px;padding:8px 9px}
