@@ -869,7 +869,7 @@ async function hcProbe(id){
   const prev=(HCS[id]&&HCS[id].bad)||0;
   HCS[id]={t:Date.now(),ok:good,ms:dt,cls:good?'':(cls||'empty'),bad:good?0:prev+1};
   if(good){try{if(pst(id).cool>Date.now()){pst(id).cool=0;pst(id).streak=0}}catch(_){}}
-  else if(HCS[id].bad>=2&&cls&&cls!=='empty'){try{pst(id).cool=Date.now()+Math.min(COOLMS[cls]||20000,300000)}catch(_){}}
+  else if(HCS[id].bad>=2&&/^(rate|s5|auth)$/.test(cls)){try{pst(id).cool=Date.now()+Math.min(COOLMS[cls]||20000,300000)}catch(_){}}
   try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'health',p_prov:id,p_att:1,p_ok:good?1:0,p_fail:good?0:1,p_cls:good?'':(cls||'empty'),p_lat:dt,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}
   return good}
 function hcMaybe(){
