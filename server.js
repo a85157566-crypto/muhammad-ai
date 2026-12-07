@@ -733,6 +733,7 @@ const STYLE=`انت مساعد ذكاء اصطناعي Muhammad AI: انت «م�
 - بسيط: من جملة لـ 3 جمل. من غير عناوين ولا نقاط ولا جداول.
 - شرح: 150 كلمة بالكتير. فقرات من 3 سطور بحد أقصى ومثال واحد من الحياة في مصر. من غير عناوين. نقاط بس لو الخطوات مترتبة.
 - تفصيل (الطالب طلبه صراحة): لحد 300 كلمة. هنا بس تستخدم عناوين صغيرة أو جدول لو بيوضّح.
+الجداول: كل خلية فيها قيمة واحدة بس. ممنوع تلزق كلمتين في خلية واحدة (اكتب «EEPROM / Flash» مش «EEPROM Flash»)، وكل صف بنفس عدد الأعمدة، وممنوع تحط نص طويل جوه خلية.
 
 الأسلوب: مصري بسيط وطبيعي وودود، وإيموجي واحد أو اتنين بالكتير.
 
@@ -765,6 +766,7 @@ const CODE_STYLE=`انت بتساعد طالب في كود مواد أو واج�
 متقولش إنك شغلت الكود. راجع الكود قبل ما تسلّمه.`;
 const TIER={short:'نوع السؤال: بسيط. من جملة لـ 3 جمل، من غير عناوين ولا نقاط.',explain:'نوع السؤال: شرح. 150 كلمة بالكتير، من غير عناوين، ومثال واحد.',detail:'نوع السؤال: تفصيل. لحد 300 كلمة، وعناوين صغيرة أو جدول لو بيفيد.'};
 const MAXTOK={short:300,explain:700,detail:1400};
+const PRO_TIER=`نوع السؤال: إجابة محترفة (أعلى درجة تفصيل). اشرح الفكرة من أساسها خطوة بخطوة، بأمثلة ملموسة، واذكر الأخطاء الشائعة، وفرّق بين المفاهيم المتشابهة، واختم بخلاصة قصيرة. ممنوع تختصر: لازم تكون أطول وأعمق من الإجابة العادية لنفس السؤال، ولو السؤال مقارنة اعمل جدول مقارنة كامل.`;
 const DETAIL_RE=/بالتفصيل|مفصّل|مفصل|لخّص|لخص|ملخص|قارن|مقارنة|جدول|امتحان|مقال|بحث/;
 const EXPLAIN_RE=/اشرح|شرح|وضّح|وضّحلي|فهمني|فّهمني/;
 function tierOf(q){q=String(q||'');if(DETAIL_RE.test(q))return 'detail';if(EXPLAIN_RE.test(q)||q.length>90)return 'explain';return 'short'}
@@ -965,7 +967,7 @@ async function groq(sys,contents,out,maxTok){
  if(out&&out.skip&&out.skip.includes('groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop())))return null;
  try{const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
-  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.4,...(/gpt-oss/.test(E.GROQ_MODEL||'openai/gpt-oss-120b')?{reasoning_effort:'low',include_reasoning:false}:{})})});
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:Math.max(maxTok||1500,600),temperature:0.4,...(/gpt-oss/.test(E.GROQ_MODEL||'openai/gpt-oss-120b')?{reasoning_effort:'low',include_reasoning:false}:{})})});
   if(!r.ok){setErr(out,'groq',clsStatus(r.status),raMs(r.headers));if(out)(out.attempts=out.attempts||[]).push('groq:'+r.status);return null}
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(j&&j.usage)usgPut(out,'groq',j.usage.prompt_tokens,j.usage.completion_tokens,0);
@@ -1416,7 +1418,7 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const tier=tierOf(lastTxt);const tline='\n\n'+TIER[tier];const mtok=MAXTOK[tier];const subjB=(!game&&subj&&SUBJ[subj])?SUBJ[subj]:'';const coreP=STYLE+SCOPE+HONESTY;const sysBase=isCode?(SYS_CODE+SCOPE+HONESTY+CODE_STYLE):(coreP+subjB+tline);const sysAll=game?G[game]+RULE:(mem+sysBase);
+    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const proMode=pro===true&&plain&&!file&&mode!=='code'&&mode!=='voice'&&!game;const tier=proMode?'detail':tierOf(lastTxt);const tline='\n\n'+(proMode?PRO_TIER:TIER[tier]);const mtok=proMode?MAXTOK.detail:(isMath?Math.max(900,MAXTOK[tier]):MAXTOK[tier]);const subjB=(!game&&subj&&SUBJ[subj])?SUBJ[subj]:'';const coreP=STYLE+SCOPE+HONESTY;const sysBase=isCode?(SYS_CODE+SCOPE+HONESTY+CODE_STYLE):(coreP+subjB+tline);const sysAll=game?G[game]+RULE:(mem+sysBase);
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
     if(tf===1||tf===true||tf==='1'){out.skip=['groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop()),'gemini:'+FAST[0]]}
     let a=null;
@@ -1457,23 +1459,27 @@ module.exports=async(req,res)=>{
     const _plain=!isImg&&!file&&!tools.length&&!game;
     if(!a&&_plain)a=await runPlan(routeOf({code:isCode}),sysAll,ms,out,{maxTok:isCode?8000:mtok,code:isCode,chain:chain,gdead:isCode?Date.now()+9000:Date.now()+6000,gopt:{temperature:0.4,maxOutputTokens:isCode?9000:mtok}});
     if(!a&&!_plain){
-    if(ffq)out.gdead=Date.now()+6000;if(!a)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
-    out.gdead=0;if(!a&&tools.length&&!isImg){out.gdead=Date.now()+5000;}if(!a&&tools.length&&!isImg)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));
+    if(ffq)out.gdead=Date.now()+(tools.length?4500:6000);if(!a)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
+    out.gdead=0;
+    /* حساب: الدورة اللي فوق (بأداة الكود) هي الحاجة الوحيدة اللي محتاجين gemini فيها. لو فشلت، خد أسرع مزوّد بالإحصائيات على طول بدل ما نصرف الباقي على gemini تاني — ده اللي كان بيحرق بوابة groq (9 ثانية) ويخلّي الرد «السيرفرات مزحومة» بعد 12 ثانية. */
+    if(!a&&tools.length&&!isImg&&!isCode&&!file&&Date.now()-T0<22000)a=await groq(sysAll,ms,out,0);
+    if(!a&&tools.length&&!isImg){out.gdead=Date.now()+4000;}if(!a&&tools.length&&!isImg)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));
     if(!a&&isImg)a=await visFB(sysAll,ms,out,T0);
-    out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<9000:Date.now()-T0<46000))a=await groq(sysAll,ms,out,isCode?8000:0);
-    if(!a&&!file&&(ffq?Date.now()-T0<12000:Date.now()-T0<47000))a=await orouter(sysAll,ms,out,T0,isCode?ORM_CODE:null);
-    if(!a&&!file&&(ffq?Date.now()-T0<14000:Date.now()-T0<48000))a=await cfChat(sysAll,ms,out,isCode?6000:0);
+    out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<26000:Date.now()-T0<46000))a=await groq(sysAll,ms,out,isCode?8000:0);
+    if(!a&&!file&&(ffq?Date.now()-T0<32000:Date.now()-T0<47000))a=await orouter(sysAll,ms,out,T0,isCode?ORM_CODE:null);
+    if(!a&&!file&&(ffq?Date.now()-T0<38000:Date.now()-T0<48000))a=await cfChat(sysAll,ms,out,isCode?6000:0);
     }
     if(!a){try{console.error('chat-fail',JSON.stringify({tier:tier,code:!!isCode,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[],plan:out.plan||[]}))}catch(_){}return send(res,502,{error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
     let proInfo=null;
-    if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
-     proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
-     const qtxt=lastTxt.slice(0,3000);const draft=String(a).slice(0,6000);let notes='';
-     if(el()<30000){try{const rv=await groq('أنت مراجع علمي صارم ودقيق. مهمتك تفحص مسودة إجابة عن سؤال طالب: الحقائق، الأرقام، الحسابات، التواريخ، والمنطق. اكتب ملاحظاتك بالعربية في نقاط قصيرة: أي خطأ أو معلومة مشكوك فيها أو نقص مهم. لو المسودة سليمة اكتب "سليمة" وبعدها أهم تحسين لو فيه. ما تكتبش الإجابة كاملة.',[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft}]}],out);if(rv){notes=String(rv).slice(0,2500);proInfo.review='groq'}}catch(_){}}
-     if(notes&&el()<42000){const fsys=SYS+mem+'\n\nدلوقتي مطلوب منك النسخة النهائية: عندك مسودة وملاحظات مراجع. اكتب الإجابة النهائية الكاملة والصحيحة للطالب بنفس أسلوبك المعتاد، صحّح أي خطأ ذكره المراجع لو كان صحيح، وتجاهل أي ملاحظة غلط. ما تذكرش المسودة ولا المراجعة ولا المراجع في ردك.';
-      const fm=[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft+'\n\nملاحظات المراجع:\n'+notes+'\n\nاكتب الإجابة النهائية.'}]}];
-      let fa=null;try{fa=await orouter(fsys,fm,out,T0);if(fa)proInfo.final='openrouter'}catch(_){}
-      if(!fa&&el()<46000){try{fa=await gemini(fsys,fm,{temperature:0.4,maxOutputTokens:3000},null,out,FAST);if(fa)proInfo.final=out.model||'gemini'}catch(_){}}
+    if(proMode){
+     proInfo={draft:out.model||'gemini',review:null,final:null,tier:'detail'};const el=()=>Date.now()-T0;
+     const qtxt=lastTxt.slice(0,3000);const draft=String(a).slice(0,9000);let notes='';
+     if(el()<28000){try{const rv=await groq('أنت مراجع علمي صارم ودقيق. مهمتك تفحص مسودة إجابة عن سؤال طالب: الحقائق، الأرقام، الحسابات، التواريخ، والمنطق، وأي جزء ناقص محتاج تفصيل أكتر. اكتب ملاحظاتك بالعربية في نقاط قصيرة. لو المسودة سليمة اكتب "سليمة" وبعدها أهم حاجتين تزوّدهم. ما تكتبش الإجابة كاملة.',[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft}]}],out,900);if(rv){notes=String(rv).slice(0,2500);proInfo.review='groq'}}catch(_){}}
+     if(el()<52000){const fsys=SYS+mem+PRO_TIER+'\n\nدلوقتي مطلوب منك النسخة النهائية المحترفة: عندك مسودة وملاحظات مراجع. اكتب الإجابة النهائية الكاملة والأعمق للطالب بنفس أسلوبك، صحّح أي خطأ ذكره المراجع لو كان صحيح، وكمّل أي نقص، وتجاهل أي ملاحظة غلط. ما تذكرش المسودة ولا المراجعة ولا المراجع في ردك.';
+      const fm=[{role:'user',parts:[{text:'السؤال:\n'+qtxt+'\n\nالمسودة:\n'+draft+(notes?'\n\nملاحظات المراجع:\n'+notes:'')+'\n\nاكتب الإجابة النهائية المحترفة الكاملة.'}]}];
+      let fa=null;
+      try{fa=await gemini(fsys,fm,{temperature:0.35,maxOutputTokens:Math.max(3000,mtok)},null,out,['gemini-3.5-flash','gemini-3.6-flash','gemini-3.5-flash-lite']);if(fa)proInfo.final=out.model||'gemini'}catch(_){}
+      if(!fa){try{fa=await orouter(fsys,fm,out,T0);if(fa)proInfo.final='openrouter'}catch(_){}}
       if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
     if(st)a=st+a;
