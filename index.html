@@ -799,6 +799,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
    <button class="ic" title="إملاء صوتي" aria-label="إملاء صوتي" id="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>إملاء صوتي</span></button>
    <button class="ic" title="وضع توليد الصور" aria-label="وضع توليد الصور" id="imode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>توليد صورة</span></button>
    <button class="ic" title="اختار المادة" aria-label="اختار المادة" id="sjb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5V22h16"/></svg><span>اختار المادة</span></button>
+   <button class="ic" title="بحث" aria-label="بحث" id="msearch" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>بحث</span></button>
    <button class="ic" id="pro" type="button" title="إجابة محترفة: ٣ موديلات بيشتغلوا مع بعض (أبطأ شوية وأدق) للرسالة الجاية بس" aria-label="إجابة محترفة" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg><span>إجابة محترفة</span></button>
   </div>
   <button class="ic" title="المزيد" aria-label="المزيد" id="more" type="button" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
@@ -810,7 +811,6 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
- <button data-v="search" aria-label="بحث">🔍<span>بحث</span></button>
  <button data-v="games" aria-label="ألعاب">🎮<span>ألعاب</span></button>
  <button data-v="me" aria-label="حسابي">👤<span>حسابي</span></button>
 </nav>
@@ -1574,6 +1574,7 @@ function view(v){document.querySelectorAll('#bnav button').forEach(b=>b.classLis
  $('bar').style.display=c?'':'none';$('gbar').style.display=c&&game?'flex':'none';$('ibar').style.display=c&&imgMode?'flex':'none';
  if(!c)renderPanel(v);sc.scrollTop=0}
 document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+;var _msb=document.getElementById('msearch');if(_msb)_msb.onclick=function(){view('search')};
 
 ;(function(){const o=document.getElementById('off');const f=()=>o.classList.toggle('show',!navigator.onLine);addEventListener('online',f);addEventListener('offline',f);f()})();
 </script>
