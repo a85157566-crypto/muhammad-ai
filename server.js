@@ -785,6 +785,10 @@ const RORDER={
   code:['gemini','groq','or','cf']
 };
 const COOLMS={conn:15000,timeout:20000,rate:60000,s5:45000,empty:25000,auth:1800000,fail:20000};
+function clsNet(e){const n=String((e&&e.name)||'')+' '+String((e&&e.message)||'');return /abort|timeout|timed out|ETIMEDOUT/i.test(n)?'timeout':'conn'}
+function clsStatus(st){if(st===401||st===403)return 'auth';if(st===429)return 'rate';if(st===408||st===504)return 'timeout';if(st>=500)return 's5';return 's5'}
+function raMs(h){try{const v=h&&h.get&&h.get('retry-after');if(!v)return 0;const n=parseFloat(v);if(!isFinite(n))return 0;return n>1000?Math.round(n):Math.round(n*1000)}catch(_){return 0}}
+function setErr(out,p,cls,retry){if(out)out.err={p:p,cls:cls,retry:retry||0}}
 const PST={};
 function pst(id){return PST[id]||(PST[id]={cool:0,ok:0,fail:0,cls:{},lat:[],last:0,streak:0})}
 function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
@@ -793,10 +797,10 @@ function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
 function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
 function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
 function routeOf(c){if(c&&c.code)return 'code';if(c&&c.heavy)return 'heavy';return 'chat'}
-function planOf(route){const o=RORDER[route]||RORDER.chat;const now=Date.now();const hot=[],cold=[];
-  for(const id of o){const p=pst(id);(p.cool>now?cold:hot).push(id)}
+function planOf(route){const o=RORDER[route]||RORDER.chat;const now=Date.now();const hot=[],warn=[],cold=[];
+  for(const id of o){const p=pst(id);if(p.cool>now)cold.push(id);else if(p.streak>=2)warn.push(id);else hot.push(id)}
   cold.sort((a,b)=>pst(a).cool-pst(b).cool);
-  return hot.concat(cold)}
+  return hot.concat(warn,cold)}
 async function callProv(id,sys,ms,out,c){
   if(id==='groq')return groq(sys,ms,out,c.maxTok);
   if(id==='cf')return cfChat(sys,ms,out,c.code?6000:0);
@@ -806,14 +810,18 @@ async function callProv(id,sys,ms,out,c){
 async function runPlan(route,sys,ms,out,c){
   const order=planOf(route);const tried=[];
   for(const id of order){
+    if(out&&out.unsafe)break;
     if(c.stop&&c.stop())break;
+    if(out)out.err=null;
     const t1=Date.now();let txt=null;
-    try{txt=await callProv(id,sys,ms,out,c)}catch(_){txt=null}
+    try{txt=await callProv(id,sys,ms,out,c)}catch(e){if(out)out.err={p:id,cls:clsNet(e),retry:0}}
     const dt=Date.now()-t1;
     if(txt&&String(txt).trim().length>1){pNote(id,'ok',dt);if(out)out.plan=tried.concat(id+':ok');return txt}
-    const cls=(out&&out.err&&out.err.cls)||(txt?'empty':'fail');if(out)out.err=null;
+    const e=out&&out.err;
+    const cls=(e&&e.cls)||(txt?'empty':'conn');
     pNote(id,cls,dt);tried.push(id+':'+cls);
-    pst(id).cool=Date.now()+COOLMS[cls];
+    const wait=(e&&e.retry)||COOLMS[cls]||20000;
+    pst(id).cool=Date.now()+Math.min(wait,600000);
   }
   if(out)out.plan=tried;
   return null}
@@ -834,7 +842,8 @@ async function orouter(sys,contents,out,t0,models){
   try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.orTmo)||14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:(out&&out.orMaxTok)||2500,temperature:0.5})});
    const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
    if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a){out.model='openrouter:'+m.split('/')[1].replace(':free','');out.via='or'}}
-   if(a)return a}catch(_){if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
+   if(!r.ok)setErr(out,'or',clsStatus(r.status),raMs(r.headers));
+   if(a)return a;if(r.ok)setErr(out,'or','empty')}catch(e){setErr(out,'or',clsNet(e));if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
  return null}
 async function groq(sys,contents,out,maxTok){
  if(!E.GROQ_API_KEY)return null;
@@ -842,9 +851,11 @@ async function groq(sys,contents,out,maxTok){
  try{const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.4,...(/gpt-oss/.test(E.GROQ_MODEL||'openai/gpt-oss-120b')?{reasoning_effort:'low',include_reasoning:false}:{})})});
+  if(!r.ok){setErr(out,'groq',clsStatus(r.status),raMs(r.headers));if(out)(out.attempts=out.attempts||[]).push('groq:'+r.status);return null}
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
-  return a||null}catch(_){return null}}
+  if(!a)setErr(out,'groq','empty');
+  return a||null}catch(e){setErr(out,'groq',clsNet(e));return null}}
 
 
 const NDAY=()=>new Date().toISOString().slice(0,10);
@@ -874,8 +885,10 @@ async function cfChat(sys,contents,out,maxTok){
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+(E.CLOUDFLARE_ACCOUNT_ID||'d4e0b24bf7e1102e74cc8b402a44319d')+'/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.CLOUDFLARE_AI_TOKEN},signal:AbortSignal.timeout(Math.min(20000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):20000)),body:JSON.stringify({model:E.CLOUDFLARE_AI_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',messages:msgs.slice(-9),max_tokens:maxTok||2500,temperature:0.5})});
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   await cfAdd(cfNeurons(r,j));
+  if(!r.ok)setErr(out,'cf',clsStatus(r.status),raMs(r.headers));
   if(out){(out.attempts=out.attempts||[]).push('cf:'+(a?'ok':r.status));if(a){out.model='cloudflare';out.via='cf'}}
-  return a||null}catch(_){if(out)(out.attempts=out.attempts||[]).push('cf:net');return null}}
+  if(!a&&r.ok)setErr(out,'cf','empty');
+  return a||null}catch(e){setErr(out,'cf',clsNet(e));if(out)(out.attempts=out.attempts||[]).push('cf:net');return null}}
 
 async function visFB(sys,ms,out,T0){
  const m=[{role:'system',content:String(sys).slice(0,40000)}];
@@ -923,7 +936,7 @@ async function gemini(sys,contents,gc,tools,out,models){
  const sk=(out&&out.skip)||[];const lst=(models||MODELS).filter(m=>!sk.includes('gemini:'+m));const live=lst.filter(m=>!(COOL[m]>Date.now()));
  for(const M of (live.length?live:lst)){if(out&&out.gdead&&Date.now()>=out.gdead)break;
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000),(out&&out.gdead)?Math.max(800,out.gdead-Date.now()):1e9)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
-   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
+   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000;setErr(out,'gemini',ec?clsStatus(ec):'empty',ec===429?60000:0)}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(e){setErr(out,'gemini',clsNet(e));if(at)at.push(M+tg+':net')}}
  return null}
 
 
@@ -1299,7 +1312,7 @@ module.exports=async(req,res)=>{
      if(op&&op.model==='groq')pNote('groq','ok',Date.now()-T00);
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
-      const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');
+      const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');out.unsafe=true;
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){
        try{op.abort()}catch(_){}
