@@ -875,7 +875,7 @@ async function runPy(btn){const box=btn.closest('.code');const code=box.querySel
   out.innerHTML='<div class="pyh"><span>المخرجات</span><span class="pyx">✕</span></div>'+h;out.querySelector('.pyx').onclick=()=>{out.style.display='none'}}
  catch(e){out.innerHTML='<div class="pyh"><span>المخرجات</span><span></span></div><pre class="pye">محرك بايثون ماتحمّلش. حدّث الصفحة وجرّب تاني.</pre>'}
  btn.disabled=false;btn.textContent='▶ تشغيل'}
-function md0(src){const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,'')]);return '\u0000'+(blocks.length-1)+'\u0000'});
+function md0(src){src=String(src).replace(/\r\n?/g,'\n');const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,'')]);return '\u0000'+(blocks.length-1)+'\u0000'});
  const L=t.split('\n');let o='',i=0;
  while(i<L.length){const ln=L[i];let m;
   if(m=ln.match(/^\u0000(\d+)\u0000$/)){const [l,c]=blocks[m[1]];o+='<div class="code"><div class="ch"><span>'+(l||'code')+'</span><span>'+((l==='html'&&/(<|&lt;)\/?(html|body|div|script|style|head)/i.test(c))?'<button data-copy="prev">▶ معاينة</button><button data-copy="dl">تحميل</button>':'')+((l==='python'||l==='py')?'<button data-copy="run">▶ تشغيل</button>':'')+'<button data-copy="code">نسخ</button></span></div><pre>'+c+'</pre></div>';i++}
