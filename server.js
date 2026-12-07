@@ -1074,9 +1074,9 @@ module.exports=async(req,res)=>{
     if(WEBOFF>Date.now()&&WEBWHY==='quota')return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'});
     try{
      const fr2=/(أخبار|اخبار|النهاردة|النهارده|امبارح|إمبارح|الأسبوع|الاسبوع|نتيجة|مباراة|ماتش|مين فاز|سعر|أسعار|اسعار|الدولار|الذهب|الطقس|today|news|latest|price)/i.test(q0)?'oneWeek':'noLimit';
-     const call2=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lk},body:JSON.stringify({query:q0,count:8,freshness:f}),signal:AbortSignal.timeout(7000)});
+     const call2=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lk},body:JSON.stringify({query:q0,count:8,freshness:f}),signal:AbortSignal.timeout(5000)});
      let r2=await call2(fr2);let j2=null;
-     if(r2.ok){try{j2=await r2.json()}catch(_){}if(!(((j2||{}).data||{}).webPages||{}).value?.length){r2=await call2('noLimit');j2=null}}
+     if(r2.ok){try{j2=await r2.json()}catch(_){}if(fr2!=='noLimit'&&!(((j2||{}).data||{}).webPages||{}).value?.length){r2=await call2('noLimit');j2=null}}
      if(r2.status===429){const n2=new Date();const mid2=Date.UTC(n2.getUTCFullYear(),n2.getUTCMonth(),n2.getUTCDate()+1);const ww=r2.headers.get('retry-after');const burst2=ww&&+ww<120;WEBOFF=burst2?Date.now()+(+ww*1000):Math.min(mid2,Date.now()+3600e3);WEBWHY=burst2?'rate':'quota';if(!burst2)return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'})}
      if(r2.status===401||r2.status===403){WEBOFF=Date.now()+1800e3;WEBWHY='auth';return send(res,503,{error:'البحث مش متاح دلوقتي'})}
      if(!r2.ok)return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'});
