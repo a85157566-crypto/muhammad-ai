@@ -178,6 +178,14 @@ body.light #bnav{background:#fbfaf6}
 body.light #bnav button.on{background:#eceae5}
 #side .sidebtn,#side hr{display:none}
 .ptitle{font-size:14.5px;color:var(--mut);margin:18px 0 4px;text-align:center}
+.snote{color:var(--mut);font-size:14px;padding:10px 2px;text-align:center}
+.sr{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px;text-decoration:none;color:var(--txt);transition:border-color .15s}
+.sr b{display:block;font-size:15px;line-height:1.6;font-weight:700}
+.sr small{display:block;color:var(--acc);font-size:12px;margin:5px 0 3px;opacity:.92;direction:ltr;text-align:right}
+.sr span{display:block;color:var(--mut);font-size:13.5px;line-height:1.75}
+.sbox{display:flex;gap:8px;margin:8px 0 4px}
+.sbox input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:0 14px;font:inherit;font-size:15px}
+.sbox .btn{height:46px;padding:0 18px;border-radius:14px;white-space:nowrap;flex:none}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 20px}
 .tc{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:16px 12px;text-align:right;font-size:15px;line-height:1.5;transition:transform .12s,border-color .12s}
 .tc:hover{border-color:var(--mut)}.tc:active{transform:scale(.97)}
@@ -798,10 +806,11 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
   <button class="ic" title="محادثة صوتية" aria-label="محادثة صوتية" id="vmic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></button><input type="file" id="file" accept="image/*,application/pdf,.pptx,.docx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
   <textarea id="q" rows="1" placeholder="اسأل محمد أي حاجة..."></textarea>
   <button class="send" id="go" title="إرسال" aria-label="إرسال"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
- </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v41</div></div>
+ </div><div class="note">الردود من الذكاء الاصطناعي ممكن فيها أخطاء، راجع مادتك الأساسية. · v42</div></div>
 <nav id="bnav" aria-label="التنقل الرئيسي">
  <button data-v="chat" class="on" aria-label="الرئيسية">💬<span>الرئيسية</span></button>
  <button data-v="tools" aria-label="أدوات المذاكرة">📚<span>أدوات المذاكرة</span></button>
+ <button data-v="search" aria-label="بحث">🔍<span>بحث</span></button>
  <button data-v="games" aria-label="ألعاب">🎮<span>ألعاب</span></button>
  <button data-v="me" aria-label="حسابي">👤<span>حسابي</span></button>
 </nav>
@@ -972,7 +981,7 @@ async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);if(vmode&&mode==='voice')vQReset();const w=bubble('m','');const TH=['بيفكّر 🤔','بيراجع المعلومات 📚','بيظبط الشرح ✍️','بيدوّر على أحسن مثال 💡','بيلخّص الفكرة 🧠'];let thi=0;w.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="thk">'+TH[0]+'</span>';const thk=setInterval(()=>{const e=w.querySelector('.thk');if(!e||!w.isConnected)return clearInterval(thk);thi=(thi+1)%TH.length;e.textContent=TH[thi]},1900);
  try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(subj&&!game)body.subj=subj;if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
   if(localStorage.getItem('dbg'))body.dbg=true;const t0=performance.now();let r,j=null;
-  for(let at=0;at<2&&j===null;at++){
+  for(let at=0;at<2&&j===null;at++){if(at===1&&performance.now()-t0>15000)break;
    try{body.stream=at===0;
     r=await fetch('/api/chat',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
     if((r.headers.get('content-type')||'').includes('ndjson')&&r.body){let acc='',buf='',fin=null,raf=0,ft=0;const dec=new TextDecoder(),rd=r.body.getReader();
@@ -982,7 +991,7 @@ async function run(file,mode,skipSave){
      if(fin&&(fin.answer||fin.error)){j=fin;window.__dbg=fin.dbg}else if(acc.length>40)j={answer:acc};else if(at===1)j={error:'الرد مكملش، جرّب تاني'}}
     else j=await r.json()}
    catch(e){if(e.name==='AbortError'||at===1)throw e}}
-  if(j===null)j={error:'مش عارف أوصل للسيرفر دلوقتي.'};
+  if(j===null)j={error:'السيرفر ماردّش. جرّب تبعت السؤال تاني بعد لحظة.'};
   if(r.status===401){w.parentElement.remove();showAuth();if(vmode)vOn(false);return}
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
   if(!j.answer&&!j.image){w.textContent=j.error||'حصل خطأ';msgs.pop();if(vmode){vdone=true;vCap(j.error||'حصل خطأ','ai');setTimeout(vResume,1200)}return}
@@ -992,7 +1001,7 @@ async function run(file,mode,skipSave){
   const fol=document.createElement('div');fol.className='fol';suggests().forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
   msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;if(frVoice){frSay(store);vFinish()}else{vQAdd(rest);vCap(store,'ai');vFinish()}}else vTalk(store)}
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
- catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':'مش عارف أوصل للسيرفر دلوقتي.';if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
+ catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':(navigator.onLine?'السيرفر اتأخر في الرد. جرّب تبعته تاني.':'النت عندك فصل. رجّع النت وجرّب تاني.');if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
  finally{busy=null;setBusy(false)}}
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
  const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text=(fresh&&/^image\//.test(fresh.mime||''))?'حلّ السؤال اللي في الصورة واشرحه.':'حلّل الملف المرفق ولخّصه.';
@@ -1554,6 +1563,7 @@ const ME=[['📊','إحصائياتي','أسئلتك ونقاطك وتقدّمك
 function cards(arr){return arr.map((t,i)=>'<button class="tc" data-i="'+i+'"><span class="icn">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join('')}
 function renderPanel(v){const p=$('panel');
  if(v==='tools')p.innerHTML='<div class="ptitle">أدوات المذاكرة</div><div class="tgrid">'+cards(TOOLS)+'</div>';
+ else if(v==='search'){p.innerHTML='<div class="ptitle">بحث في النت</div><div class="sbox"><input id="sq" type="search" enterkeyhint="search" placeholder="اكتب اللي عايز تدوّر عليه..." aria-label="بحث"><button class="btn" id="sgo2">بحث</button></div><div id="sres"></div>';const inp=$('sq'),out=$('sres');const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));const go2=async()=>{const qq=inp.value.trim();if(qq.length<2){out.innerHTML='<div class="snote">اكتب كلمة تدوّر عليها.</div>';return}out.innerHTML='<div class="snote">بيدوّر على النت...</div>';try{const r=await api('/api/search',{method:'POST',body:JSON.stringify({q:qq})});const j=r.j||{};if(r.s!==200||!Array.isArray(j.r)){out.innerHTML='<div class="snote">'+esc(j.error||'البحث مش راضي يرد دلوقتي، جرّب تاني.')+'</div>';return}if(!j.r.length){out.innerHTML='<div class="snote">مفيش نتايج للبحث ده. جرّب كلمات تانية.</div>';return}out.innerHTML=j.r.map(x=>'<a class="sr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d||'')+(x.dt?' · '+esc(x.dt):'')+'</small><span>'+esc(x.s||'')+'</span></a>').join('');}catch(_){out.innerHTML='<div class="snote">النت فصل. اتأكد من الشبكة وجرّب تاني.</div>'}};$('sgo2').onclick=go2;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go2()}})}
  else if(v==='games')p.innerHTML='<div class="ptitle">ألعاب ذكية — كل رد في اللعبة بيتحسب سؤال من أسئلتك</div><div class="tgrid">'+Object.keys(GN).map(g=>'<button class="tc" data-g="'+g+'"><span class="icn">'+GICONS[g]+'</span><b>'+GN[g]+'</b><small>'+GDESC[g]+'</small></button>').join('')+'</div>';
  else if(v==='me')p.innerHTML='<div class="ptitle">حسابي</div><div class="tgrid">'+cards(ME)+'</div>';
  if(v==='tools')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>TOOLS[+b.dataset.i][3]());
