@@ -834,7 +834,7 @@ async function runPlan(route,sys,ms,out,c){
     const t1=Date.now();let txt=null;
     try{txt=await callProv(id,sys,ms,out,c)}catch(e){if(out)out.err={p:id,cls:clsNet(e),retry:0}}
     const dt=Date.now()-t1;
-    if(txt&&String(txt).trim().length>1){pNote(id,'ok',dt);if(out)out.plan=tried.concat(id+':ok');return txt}
+    if(txt&&String(txt).trim().length>1){pNote(id,'ok',dt);if(out){out.plan=tried.concat(id+':ok');(out.pd=out.pd||[]).push([id,'ok',dt])}return txt}
     const e=out&&out.err;
     const cls=(e&&e.cls)||(txt?'empty':'conn');
     pNote(id,cls,dt);tried.push(id+':'+cls);if(out)(out.pd=out.pd||[]).push([id,cls,dt]);
