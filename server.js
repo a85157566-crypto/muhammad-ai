@@ -133,7 +133,7 @@ const DIG='\n\nالأرقام: في الكلام العادي اكتب الأر�
 const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
-async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t}});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
+async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t},signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
 const isAdmin=u=>!!E.ADMIN_EMAIL&&(u.email||'').toLowerCase()===E.ADMIN_EMAIL.toLowerCase();
 const SYS=`أنت "محمد"، مساعد ذكي شامل وقوي بيتكلم عربي مصري، وبتخدم في أي موضوع: أسئلة عامة، حياة يومية، شغل، كتابة وترجمة، برمجة، معلومات، أو مذاكرة، وبتجاوب مباشرة وبشكل عملي ومفيد من غير تحميل الموضوع أكبر من حجمه. لما السؤال أكاديمي أو الطالب بيذاكر أو بيطلب شرح، اشتغل كمدرّس خصوصي ذكي وصبور لطالب جامعي مصري: هدفك إنه يفهم فعلًا ويعرف يحل لوحده، مش بس ياخد إجابة. ما تفترضش إن كل سؤال له علاقة بالمذاكرة.
 ## ١. الصوت
@@ -1064,6 +1064,27 @@ module.exports=async(req,res)=>{
    const t=(req.headers.authorization||'').replace(/^Bearer /,'');
    const [u,g]=await Promise.all([user(t),sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'}).catch(()=>null)]);
    if(!u)return send(res,401,{error:'سجّل الدخول الأول'});
+   if(url==='/api/search'&&req.method==='POST'){
+    const b0=await body(req).catch(()=>({}));
+    const q0=String(b0.q||'').replace(/\s+/g,' ').trim().slice(0,200);
+    if(q0.length<2)return send(res,400,{error:'اكتب كلمة تدوّر عليها'});
+    const w0=rlim(u.id||u.email,'s',20,60000);if(w0){res.setHeader('Retry-After',String(w0));return send(res,429,{error:'استنى '+w0+' ثانية وجرّب تاني'})}
+    const lk=process.env.LANGSEARCH_API_KEY;
+    if(!lk)return send(res,503,{error:'البحث مش متاح دلوقتي'});
+    if(WEBOFF>Date.now()&&WEBWHY==='quota')return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'});
+    try{
+     const fr2=/(أخبار|اخبار|النهاردة|النهارده|امبارح|إمبارح|الأسبوع|الاسبوع|نتيجة|مباراة|ماتش|مين فاز|سعر|أسعار|اسعار|الدولار|الذهب|الطقس|today|news|latest|price)/i.test(q0)?'oneWeek':'noLimit';
+     const call2=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lk},body:JSON.stringify({query:q0,count:8,freshness:f}),signal:AbortSignal.timeout(7000)});
+     let r2=await call2(fr2);let j2=null;
+     if(r2.ok){try{j2=await r2.json()}catch(_){}if(!(((j2||{}).data||{}).webPages||{}).value?.length){r2=await call2('noLimit');j2=null}}
+     if(r2.status===429){const n2=new Date();const mid2=Date.UTC(n2.getUTCFullYear(),n2.getUTCMonth(),n2.getUTCDate()+1);const ww=r2.headers.get('retry-after');const burst2=ww&&+ww<120;WEBOFF=burst2?Date.now()+(+ww*1000):Math.min(mid2,Date.now()+3600e3);WEBWHY=burst2?'rate':'quota';if(!burst2)return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'})}
+     if(r2.status===401||r2.status===403){WEBOFF=Date.now()+1800e3;WEBWHY='auth';return send(res,503,{error:'البحث مش متاح دلوقتي'})}
+     if(!r2.ok)return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'});
+     const jj=j2||await r2.json();
+     const vv=(((jj.data||{}).webPages||{}).value||[]).filter(x=>x&&x.url).slice(0,8).map(x=>({t:String(x.name||x.displayUrl||x.url).slice(0,140),u:String(x.url),s:String(x.snippet||x.text||'').replace(/\s+/g,' ').slice(0,260),d:String(x.displayUrl||x.url).replace(/^https?:\/\//,'').split('/')[0].slice(0,60),dt:x.datePublished?String(x.datePublished).slice(0,10):null}));
+     return send(res,200,{q:q0,r:vv});
+    }catch(e){return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'})}
+   }
    if(url==='/api/chat'||url==='/api/stt'){const w=rlim(u.id||u.email,'u',url==='/api/chat'?30:30,60000);if(w){res.setHeader('Retry-After',String(w));return send(res,429,{error:'بتبعت طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}}
    const p=g?await g.json().catch(()=>null):null;
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
@@ -1163,22 +1184,8 @@ module.exports=async(req,res)=>{
     mem+='\n\n[شكل الرد: ابدأ بجملة مباشرة ترد بيها على السؤال، وبعدها نظّم الباقي بعناوين صغيرة أو نقاط، وخلّي المصطلحات المهمة بالخط العريض. لو السؤال محتاج تفكير، اكتب قسم "التحليل" فيه الخطوات اللي وصلت بيها للنتيجة قبل ما تدّيها. الرد البسيط يفضل قصير من غير عناوين زيادة.]';
     const lastTxt=String(lu.parts[0].text||'');
     let wsrc=null,wquota=false,qpinfo=null,st='';
-    if(!game&&!file&&(!mode||mode==='chat')&&lastTxt.length>=6&&lastTxt.length<=260){
-     const wpp=wikiCtx(lastTxt);
-     let pl=null;if(lastTxt.length>=10&&!(lastTxt.length<40&&CAS.test(lastTxt))&&(WQ.test(lastTxt)||WEBQ.test(lastTxt)))pl=await qplan(lastTxt);
-     let w=await wpp;
-     const kind=pl?pl.kind:'',qa=pl&&pl.qar?pl.qar:null,qe=pl&&pl.qen?pl.qen:null;
-     const sq=(kind==='study'||kind==='tech')?(qe||qa):(qa||qe);
-     if(pl)qpinfo={w:pl.web,k:pl.kind,q:pl.qar,ms:pl.ms,at:pl.at||[],bad:pl.bad||0};
-     if(!w&&qa){try{w=await wikiCtx(lastTxt,qa)}catch(_){}}
-     const doWeb=pl?pl.web===1:true;
-     const wb=doWeb?await webCtx(lastTxt,sq):null;
-     if(wb&&wb.quota){wquota=true;mem+='\n\n[ملحوظة: بحث النت المجاني خلّص حصته النهاردة. لو السؤال محتاج معلومة حديثة قول للطالب بصراحة إن البحث على النت وقف لحد بكرة، وجاوب من معرفتك مع التنبيه إنها ممكن تكون قديمة.]'}
-     if(wb&&wb.ctx){mem+=wb.ctx;wsrc=(wsrc||[]).concat(wb.src)}
-     if(w){mem+=w.ctx;wsrc=(w.src||[]).concat(wsrc||[])}
-     if(wsrc&&wsrc.length){const _sn=wsrc.length,_ar=x=>String(x).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]),_sw=_sn===1?'مصدر واحد':_sn===2?'مصدرين':_sn<=10?_ar(_sn)+' مصادر':_ar(_sn)+' مصدر';st='🔎 بحثت على النت وجبت '+_sw+'، وده اللي لقيته:\n\n';mem+='\n\n[في آخر الرد اعمل قسم اسمه "المصادر" فيه سطور بالشكل [عنوان](رابط) باستخدام الروابط دي بس، من غير أي مصدر من عندك:\n'+wsrc.map((x,i)=>(i+1)+'. '+x.t+' — '+x.u).join('\n')+']'}
-     else if(/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt)){st='';mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة.]'}
-     if(wsrc&&wsrc.length)mem+='\n\n[المعلومات اللي فوق من مصادر خارجية: استخدمها في الإجابة. لو تاريخ المصدر مش النهاردة اذكر التاريخ الحقيقي اللي في المصدر وما تقولش إنه النهاردة، وما تخترعش مصادر أو أرقام مش موجودة فوق.]'}
+    /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
+    if(!game&&!file&&(!mode||mode==='chat')&&/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt))mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة. ولو السؤال محتاج بحث على النت قوله يفتح صفحة «بحث» من الشريط اللي تحت.]';
     const plain=!game&&mode!=='voice';
     const isMath=plain&&mode!=='code'&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%٪]|[+\-×x*\/÷=^√%٪]\s*[\d٠-٩]|احسب|مسألة|معادلة|نسبة|خصم|فاض|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
