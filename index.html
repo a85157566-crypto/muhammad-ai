@@ -763,13 +763,38 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
  .dsub{font-size:12px;max-width:270px}
  .dstage{zoom:.56}
 }
+/* --- review fixes v43 --- */
+#boot{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .18s ease}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .blogo{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;color:#eafaf6;background:radial-gradient(circle at 35% 30%,#2b3d63,#0d1526);border:2px solid var(--acc);box-shadow:0 0 22px rgba(45,212,191,.5)}
+#boot .btxt{color:var(--mut);font-size:14px}
+.app{height:calc(100dvh - var(--offh,0px))!important;margin-top:var(--offh,0px)}
+.auth{top:var(--offh,0px)}
+#inst{bottom:calc(126px + env(safe-area-inset-bottom))!important;background:#131b2e!important;color:var(--txt)!important;opacity:1!important}
+#inst #instx{color:var(--txt)!important}
+body.light #inst{background:#fbfaf6!important;color:#1f1f1f!important}
+body.light #inst #instx{color:#1f1f1f!important}
+body .row,body .row.u{animation-duration:.2s!important}
+body .st,body .hp span,body .ei,body .hero,body [class*=card],body [class*=tile],body [class*=Card]{animation-duration:.18s!important;animation-delay:0s!important}
+#scroll,#list,#panel{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.35) transparent;color-scheme:dark}
+#scroll::-webkit-scrollbar,#list::-webkit-scrollbar{width:8px;height:8px}
+#scroll::-webkit-scrollbar-track,#list::-webkit-scrollbar-track{background:transparent}
+#scroll::-webkit-scrollbar-thumb,#list::-webkit-scrollbar-thumb{background:rgba(45,212,191,.35);border-radius:8px}
+#scroll::-webkit-scrollbar-thumb:hover,#list::-webkit-scrollbar-thumb:hover{background:rgba(45,212,191,.6)}
+body.light #scroll,body.light #list{color-scheme:light;scrollbar-color:rgba(20,120,110,.45) transparent}
+body.light #scroll::-webkit-scrollbar-thumb,body.light #list::-webkit-scrollbar-thumb{background:rgba(20,120,110,.35)}
+#frf{color-scheme:dark;overflow:hidden}
+.gchip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;margin-inline-end:8px;vertical-align:-5px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.gchip svg{width:14px;height:14px;display:block}
+.ic-svg{vertical-align:-2px}
 </style>
 </head>
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
 <div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cnote">الصوت بيتولّد من جوجل (نسخة مجانية)، فنص الرد بيتبعتلها عشان يتحوّل لصوت</div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
-<div id="fr" role="dialog" aria-label="لانا بتشرح"><div id="frg"></div><iframe id="frf" title="لانا" allow="autoplay"></iframe><div id="frn">لانا بتشرح — أول مرة بتاخد ثانية تجهّز</div><div id="frb"><button id="frm" aria-label="كلّم لانا بالصوت" title="كلّم لانا بالصوت">🎤</button><button id="frp">▶️ اتكلم</button><button id="frs">⏹ وقّف</button><button id="frx">✕ اقفل</button></div></div>
-<div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status">📡 إنت أوفلاين، والأسئلة محتاجة نت. محادثاتك القديمة لسه قدامك.</div>
+<div id="fr" role="dialog" aria-label="لانا بتشرح"><div id="frg"></div><iframe id="frf" title="لانا" allow="autoplay" scrolling="no"></iframe><div id="frn">لانا بتشرح — أول مرة بتاخد ثانية تجهّز</div><div id="frb"><button id="frm" aria-label="كلّم لانا بالصوت" title="كلّم لانا بالصوت">🎤</button><button id="frp">▶️ اتكلم</button><button id="frs">⏹ وقّف</button><button id="frx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M6 6l12 12M18 6L6 18"/></svg>اقفل</button></div></div>
+<div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:6px"><path d="M2 3l20 20M8.5 8.6A6 6 0 0 0 5 11M2 8.8A11 11 0 0 1 5.6 6M12 19.5h.01M16.5 12.5a6 6 0 0 0-2.2-1.4M22 8.8a11 11 0 0 0-6.3-2.6"/></svg>إنت أوفلاين، والأسئلة محتاجة نت. محادثاتك القديمة لسه قدامك.</div>
+<div id="boot" aria-hidden="true"><div class="blogo">M</div><div class="btxt">بنجهّز حاجتك...</div></div>
 <div class="auth" id="auth"><div class="abox">
 <div class="logo" style="margin-bottom:8px">M</div>
 <div class="brand">Muhammad AI</div>
@@ -778,7 +803,7 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 <div class="freepill">🎁 ابدأ دلوقتي، من غير كارت ولا التزام</div>
 <h2 id="atitle">سجّل دخولك</h2>
 <input id="em" type="email" placeholder="Email" autocomplete="email" aria-label="الإيميل"><input id="pw" type="password" placeholder="Password (6+)" autocomplete="current-password" aria-label="الباسورد">
-<div id="tkw" style="display:none;margin:6px 0"></div><div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><button class="lnk" id="rsl" style="margin-top:8px">نسيت كلمة السر؟</button><div id="oauth" style="display:none;margin:10px 0 0"><div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:6px 0"><span style="flex:1;height:1px;background:var(--line)"></span>أو كمّل بحسابك<span style="flex:1;height:1px;background:var(--line)"></span></div><button class="btn" id="sgo" style="display:none;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;margin:6px 0" onclick="oauthGo('google')"><span style="font-weight:900;color:#4285F4;margin-inline-end:6px">G</span> متابعة بجوجل</button></div><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
+<div id="tkw" style="display:none;margin:6px 0"></div><div class="err" id="err" role="alert"></div><button class="btn" id="abtn">دخول</button><button class="lnk" id="rsl" style="margin-top:8px">نسيت كلمة السر؟</button><div id="oauth" style="display:none;margin:10px 0 0"><div style="display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:6px 0"><span style="flex:1;height:1px;background:var(--line)"></span>أو كمّل بحسابك<span style="flex:1;height:1px;background:var(--line)"></span></div><button class="btn" id="sgo" style="display:none;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;margin:6px 0" onclick="oauthGo('google')"><span class="gchip"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.3h12.5c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.7-10.3 6.7-17.4z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.9l-7.6-5.9c-2 1.4-4.8 2.4-8.2 2.4-6.4 0-11.7-3.8-13.6-9.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span> متابعة بجوجل</button></div><br><button class="lnk" id="alnk">ماعندكش حساب؟ سجّل</button>
 <div class="fine">بعد الأسئلة المجانية: اشتراك ١٥٠ جنيه في الشهر وأسئلة من غير حدود</div>
 </div></div>
 <dialog id="rsd" style="width:92%;max-width:400px"><b>🔑 نسيت كلمة السر</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب إيميلك وهنبعتلك لينك تغيّر منه الباسورد.</div><input id="rsem" type="email" placeholder="الإيميل" aria-label="الإيميل" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsmsg" role="alert"></div><button class="btn" id="rss">ابعتلي اللينك</button><br><button class="lnk" onclick="document.getElementById('rsd').close()">إغلاق</button></dialog><dialog id="rsnd" style="width:92%;max-width:400px"><b>🔑 باسورد جديد</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب باسوردك الجديد وهتدخل على طول.</div><input id="rsnp" type="password" placeholder="الباسورد الجديد (٦+)" aria-label="الباسورد الجديد" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit;margin:4px 0 8px"><div class="err" id="rsnmsg" role="alert"></div><button class="btn" id="rsp">حفظ الباسورد</button></dialog><div id="ov"></div><div id="side" role="dialog" aria-modal="true" aria-label="محادثاتي"><div class="shead"><h3>محادثاتي</h3><button id="sidex" aria-label="إغلاق" title="إغلاق">✕</button></div><button id="newc">+ محادثة جديدة</button><div class="csw"><input id="cs" type="search" placeholder="ابحث في محادثاتك…" autocomplete="off" enterkeyhint="search"><button id="csx" type="button" aria-label="مسح البحث">✕</button></div><div id="csr" class="csr"></div><div class="slab">آخر المحادثات</div><button class="sidebtn" id="sx">📝 وضع الامتحان</button><button class="sidebtn" id="sm">❌ أخطائي</button><button class="sidebtn" id="sb">🧠 ذاكرتي</button><button class="sidebtn" id="spl">📅 جدول مذاكرة</button><button class="sidebtn" id="smp">🗺 خريطة ذهنية</button><button class="sidebtn" id="str">🌐 ترجمة وتصحيح</button><button class="sidebtn" id="ssv">🧮 حل مسائل</button><button class="sidebtn" id="sdl">🏆 تحدي اليوم</button><button class="sidebtn" id="spm">⏲️ بومودورو</button><button class="sidebtn" id="sph">📸 لخّص نوتة أو سبورة</button><button class="sidebtn" id="sst">📊 إحصائياتي</button><button class="sidebtn" id="snt">🔔 تذكيرات</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><button class="sidebtn" id="scv">📄 اعمل CV</button><button class="sidebtn" id="swr">✉️ كاتب رسايل</button><hr style="border:0;border-top:1px solid var(--line);width:100%"><div id="convs"></div></div>
@@ -1028,12 +1053,14 @@ async function run(file,mode,skipSave){
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
  catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':(navigator.onLine?'السيرفر اتأخر في الرد. جرّب تبعته تاني.':'النت عندك فصل. رجّع النت وجرّب تاني.');if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
  finally{busy=null;setBusy(false)}}
+let _lt='',_la=0;
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
+ if(!o.mode&&!o.hidden&&text&&text===_lt&&Date.now()-_la<1200)return;_lt=text;_la=Date.now();
  const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text=(fresh&&/^image\//.test(fresh.mime||''))?'حلّ السؤال اللي في الصورة واشرحه.':'حلّل الملف المرفق ولخّصه.';
  const shown=(fresh?'📎 '+fresh.name+'\n':'')+text;
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
- await ensureConv(game?'🎮 '+GN[game]:text);
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(fresh?'\n[مرفق: '+fresh.name+']':'')});lastFile=file;
+ await ensureConv(game?'🎮 '+GN[game]:text);
  saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
@@ -1397,7 +1424,7 @@ document.addEventListener('keydown',e=>{const ae=document.activeElement;
  else if(e.key==='Escape'){document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(ae===q)q.blur();side(false)}});
 q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sub()}};
 
-function showAuth(){$('auth').classList.add('show');oauthReady()}
+function showAuth(){$('auth').classList.add('show');bootDone();oauthReady()}
 async function oauthReady(){try{const r=await fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.anon}});const j=await r.json();const ex=(j&&j.external)||{};let any=false;if(ex.google){$('sgo').style.display='';any=true}$('oauth').style.display=any?'':'none'}catch(_){}}
 function oauthGo(p){const rd=location.origin+location.pathname;location.href=cfg.url+'/auth/v1/authorize?provider='+p+'&redirect_to='+encodeURIComponent(rd)}
 $('rsl').onclick=()=>{$('rsem').value=$('em').value.trim();$('rsmsg').textContent='';$('rsd').showModal()};
@@ -1433,7 +1460,8 @@ async function boot(){
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
  if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
  $('auth').classList.remove('show');loadMemo().catch(()=>{}).then(()=>{if(!msgs.length&&!cur)home();onboard()});setTimeout(()=>{try{if(!list.children.length&&!msgs.length){cur=null;home()}}catch(_){}},1200);sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
- annLoad();if(r.j.admin){const a=document.createElement('a');a.href='/admin';a.className='subbtn';a.style.cssText='left:12px;right:auto;top:52px;text-decoration:none';a.textContent='الأدمن';document.querySelector('header').append(a)}}
+ annLoad();bootDone()}
+ function bootDone(){const b=$('boot');if(b&&b.parentNode){b.classList.add('gone');setTimeout(()=>b.remove(),220)}}
 // ---- referrals
 (function(){try{const u=new URL(location.href);const r=u.searchParams.get('r');if(r){localStorage.setItem('refCode',r);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search)}}catch(_){}})();
 async function refClaim(){const c=localStorage.getItem('refCode');if(!c||!tok)return;try{const r=await api('/api/ref/claim',{method:'POST',body:JSON.stringify({code:c})});if(r.j&&(r.j.ok||r.j.err))localStorage.removeItem('refCode')}catch(_){}}
@@ -1601,9 +1629,12 @@ function view(v){document.querySelectorAll('#bnav button').forEach(b=>b.classLis
 document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 ;var _msb=document.getElementById('msearch');if(_msb)_msb.onclick=function(){view('search')};
 
-;(function(){const o=document.getElementById('off');const f=()=>o.classList.toggle('show',!navigator.onLine);addEventListener('online',f);addEventListener('offline',f);f()})();
+;(function(){var o=document.getElementById('off');if(!o)return;var busy=false;
+ function paint(down){var on=!!down;o.classList.toggle('show',on);document.documentElement.style.setProperty('--offh',on?((o.offsetHeight||34)+'px'):'0px')}
+ async function check(){if(busy)return;busy=true;var ok=false;try{var c=new AbortController();var id=setTimeout(function(){c.abort()},5000);var r=await fetch('/api/health?ts='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(id);ok=!!r&&(r.ok||r.status<500)}catch(_){ok=false}busy=false;paint(!ok)}
+ addEventListener('online',check);addEventListener('offline',check);addEventListener('focus',check);setTimeout(check,600);setInterval(check,30000)})();
 </script>
-<div id="inst" role="status"><div id="instx"></div><button id="instb">ثبّت 📲</button><button id="instd" aria-label="إغلاق">✕</button></div>
+<div id="inst" role="status"><div id="instx"></div><button id="instb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>ثبّت</button><button id="instd" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script>
 function brandMark(x,W,H,above){
  const hs=Math.max(20,Math.round(W/24)),pad=Math.round(W/40),fs2=Math.max(12,Math.round(W/56)),gap=Math.round(hs*0.4);
