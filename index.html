@@ -770,12 +770,13 @@ body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{
 #boot .btxt{color:var(--mut);font-size:14px}
 .app{height:calc(100dvh - var(--offh,0px))!important;margin-top:var(--offh,0px)}
 .auth{top:var(--offh,0px)}
-#inst{bottom:calc(126px + env(safe-area-inset-bottom))!important;background:#131b2e!important;color:var(--txt)!important;opacity:1!important}
+#inst{bottom:calc(215px + var(--offh,0px) + env(safe-area-inset-bottom))!important;background:#131b2e!important;color:var(--txt)!important;opacity:1!important}
 #inst #instx{color:var(--txt)!important}
 body.light #inst{background:#fbfaf6!important;color:#1f1f1f!important}
 body.light #inst #instx{color:#1f1f1f!important}
 body .row,body .row.u{animation-duration:.2s!important}
 body .st,body .hp span,body .ei,body .hero,body [class*=card],body [class*=tile],body [class*=Card]{animation-duration:.18s!important;animation-delay:0s!important}
+body .tc{animation-duration:.18s!important;animation-delay:0s!important}
 #scroll,#list,#panel{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.35) transparent;color-scheme:dark}
 #scroll::-webkit-scrollbar,#list::-webkit-scrollbar{width:8px;height:8px}
 #scroll::-webkit-scrollbar-track,#list::-webkit-scrollbar-track{background:transparent}
