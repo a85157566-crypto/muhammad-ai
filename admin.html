@@ -15,6 +15,12 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 </style></head>
 <body><div class="w"><a href="/">← رجوع للموقع</a><h1>لوحة الأدمن</h1><div id="m" style="color:var(--mut)"></div>
 <div class="cards" id="cards"></div>
+<h2>صحة المزوّدين 🔌</h2>
+<div style="color:var(--mut);font-size:13px">آخر ٧ أيام من نفس بيانات <span dir="ltr">/api/providers</span>. التكلفة صفر معناها إن المزوّد مش بيعلن سعر لكل طلب على الخطة المجانية (Groq و Cloudflare و Gemini)، مش إن الخدمة مجانية للأبد؛ OpenRouter هو الوحيد اللي بيرجّع تكلفة، وموديلاتنا هناك :free فبترجع صفر.</div>
+<div class="cards" id="pvtot" style="margin-top:10px"></div>
+<div class="cards" id="pvprov" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+<h2>سياسة كل مسار 🧭</h2>
+<div id="pvpol"></div>
 <h2>مساعد الأدمن 🤖</h2>
 <div class="box"><div id="aichat" style="max-height:340px;overflow:auto"><div class="msg model">اسألني عن الموقع: كام مستخدم، نشاط النهاردة، محادثات حديثة... أو اطلب إجراء زي "صفر عدّاد فلان" أو "ضيف تحدي"، وهعرضهولك للتأكيد قبل التنفيذ.</div></div>
 <div class="bar" style="margin-top:8px"><input id="aiq" placeholder="اسأل أو اطلب إجراء..." style="direction:rtl;text-align:right"><button id="aisend" style="flex:none">إرسال</button></div></div>
@@ -109,4 +115,47 @@ async function loadAnn(){try{const L=await J('/api/admin/ann');const w=document.
 document.getElementById('annp').onclick=async()=>{const t=document.getElementById('annt').value.trim();if(!t)return;await J('/api/admin/ann/add',{text:t});document.getElementById('annt').value='';loadAnn()};
 async function loadRef(){try{const L=await J('/api/admin/referrals');const w=document.getElementById('rfl');w.innerHTML='';L.forEach(x=>{const d=el('div','box');d.append(el('div','',x.email+' · '+ar(x.count||0)+'/10'+(x.rewarded?' · 🎁 كسب الاشتراك المجاني':'')),el('small','','كود الدعوة: '+(x.code||'—')));w.append(d)});if(!L.length)w.append(el('div','box','مفيش إحالات لسه.'))}catch(e){}}
 loadAct();loadCh();loadAnn();loadRef();
+
+const PVN={groq:'Groq',cf:'Cloudflare',or:'OpenRouter',gemini:'Gemini'};
+const RTA={chat:'محادثة عادية',code:'برمجة',heavy:'سؤال تقيل'};
+const msA=x=>x==null?'—':ar(Math.round(x))+'ms';
+function pvCard(p,o,h,hc){
+ const okp=o.att?Math.round(1000*o.ok/o.att)/10:0;
+ const cls=Object.keys(o.cls||{}).map(k=>k+' '+ar(o.cls[k])).join(' · ')||'—';
+ const last=hc.ok===true?'نجح':hc.ok===false?'فشل':'—';
+ return '<div class="c"><b style="font-size:17px;margin-bottom:6px">'+(PVN[p]||p)+' <span class="tag '+(okp>=90?'s':okp<60?'x':'')+'">'+ar(okp)+'%</span></b>'+
+  '<div style="font-size:13px;color:var(--mut);line-height:1.95">'+
+  'محاولات: '+ar(o.att)+' · نجح: '+ar(o.ok)+' · فشل: '+ar(o.fail)+'<br>'+
+  'متوسط الزمن: '+(o.latn?msA(o.latw/o.latn):'—')+'<br>'+
+  'توكنز: '+ar(o.tin)+' داخل / '+ar(o.tout)+' خارج<br>'+
+  'التكلفة المعلنة: '+ar(o.cost)+'<br>'+
+  'الأعطال: '+cls+'<br>'+
+  'آخر فحص صحة: '+last+(hc.ms!=null?' · '+msA(hc.ms):'')+((h&&h.hAtt)?(' · فحوصات: '+ar(h.hOk)+'/'+ar(h.hAtt)):'')+
+  '</div></div>'}
+async function loadProv(){
+ const tot=document.getElementById('pvtot'),box=document.getElementById('pvprov'),pl=document.getElementById('pvpol');
+ try{
+  const d=await J('/api/admin/providers');
+  const rows=Array.isArray(d.agg)?d.agg:[];const per={};
+  rows.forEach(r=>{if(r.route==='health')return;const p=r.provider;const o=per[p]||(per[p]={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,latw:0,latn:0,cls:{}});
+   o.att+=+r.att||0;o.ok+=+r.ok||0;o.fail+=+r.fail||0;o.tin+=+r.tok_in||0;o.tout+=+r.tok_out||0;o.cost+=+r.cost||0;
+   const ln=+r.lat_n||0;if(ln&&r.avg_ms){o.latw+=(+r.avg_ms)*ln;o.latn+=ln}
+   const c=r.cls||{};for(const k in c){o.cls[k]=(o.cls[k]||0)+(+c[k]||0)}});
+  const mb=(d.mon&&d.mon.byProvider)||{},t=(d.mon&&d.mon.total)||{};
+  const okp=t.att?Math.round(1000*t.ok/t.att)/10:0;
+  tot.innerHTML=[['محاولات (٧ أيام)',ar(t.att||0)],['نسبة النجاح',ar(okp)+'%'],['توكنز داخلة',ar(t.tin||0)],['توكنز خارجة',ar(t.tout||0)],['تكلفة معلنة (دولار)',ar(t.cost||0)],['فحوصات صحة',ar(t.probes||0)]]
+   .map(a=>'<div class="c"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join('');
+  const ids=Object.keys(per).sort((a,b)=>per[b].att-per[a].att);
+  box.innerHTML=ids.length?ids.map(p=>pvCard(p,per[p],mb[p],(d.hc||{})[p]||{})).join(''):'<div class="box" style="color:var(--mut)">مفيش بيانات لسه</div>';
+  const pol=d.pol||{};
+  pl.innerHTML=Object.keys(pol).map(k=>{const q=pol[k]||{};
+   const order=(q.order||[]).map(x=>'<span class="tag" style="margin:2px;display:inline-block">'+((q.bad||[]).indexOf(x)>=0?'⚠ ':'')+(PVN[x]||x)+'</span>').join('');
+   const why=(q.bad||[]).length?('متأخرين لأنهم فشلوا في ٥٠٪ أو أكتر من محاولاتهم: '+(q.bad||[]).map(x=>PVN[x]||x).join('، ')):'مفيش مزوّد متأخر دلوقتي';
+   return '<div class="box"><b>'+(RTA[k]||k)+'</b> <small style="color:var(--mut)">· '+(q.src==='measured'?'الترتيب من أرقام مقاسة':'افتراضي، لسه مفيش قياس كفاية')+'</small>'+
+    '<div style="margin-top:7px">الترتيب: '+order+'</div>'+
+    '<div style="margin-top:6px;font-size:13.5px;color:var(--mut)">مهلة المسار: '+ar(Math.round((q.dead||0)/1000))+' ثانية · متوسط مقاس: '+(q.avg?msA(q.avg):'—')+'</div>'+
+    '<div style="margin-top:3px;font-size:13.5px;color:var(--mut)">'+why+'</div></div>'}).join('');
+ }catch(e){tot.innerHTML='';box.innerHTML='<div class="box" style="color:#d99">خطأ: '+e.message+'</div>';pl.innerHTML=''}
+}
+loadProv();
 </script></body></html>
