@@ -796,6 +796,24 @@ function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
   else{p.fail++;p.cls[cls]=(p.cls[cls]||0)+1;p.streak++}}
 function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
 function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
+function provDay(){return new Date().toISOString().slice(0,10)}
+async function provFlush(route,out){
+  try{
+    const pd=(out&&out.pd)||[];if(!pd.length)return;
+    const jobs=pd.map(function(x){
+      const b={p_day:provDay(),p_route:route,p_prov:x[0],p_att:1,p_ok:x[1]==='ok'?1:0,p_fail:x[1]==='ok'?0:1,p_cls:x[1]==='ok'?'':String(x[1]),p_lat:x[2]||0};
+      return fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){});
+    });
+    await Promise.race([Promise.all(jobs),new Promise(function(z){setTimeout(z,700)})]);
+  }catch(_){}
+}
+async function provAgg(days){
+  try{
+    const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_read',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_days:days||7}),signal:AbortSignal.timeout(2500)});
+    if(!r.ok)return null;
+    return await r.json();
+  }catch(_){return null}
+}
 function routeOf(c){if(c&&c.code)return 'code';if(c&&c.heavy)return 'heavy';return 'chat'}
 function planOf(route){const o=RORDER[route]||RORDER.chat;const now=Date.now();const hot=[],warn=[],cold=[];
   for(const id of o){const p=pst(id);if(p.cool>now)cold.push(id);else if(p.streak>=2)warn.push(id);else hot.push(id)}
@@ -819,7 +837,7 @@ async function runPlan(route,sys,ms,out,c){
     if(txt&&String(txt).trim().length>1){pNote(id,'ok',dt);if(out)out.plan=tried.concat(id+':ok');return txt}
     const e=out&&out.err;
     const cls=(e&&e.cls)||(txt?'empty':'conn');
-    pNote(id,cls,dt);tried.push(id+':'+cls);
+    pNote(id,cls,dt);tried.push(id+':'+cls);if(out)(out.pd=out.pd||[]).push([id,cls,dt]);
     const wait=(e&&e.retry)||COOLMS[cls]||20000;
     pst(id).cool=Date.now()+Math.min(wait,600000);
   }
@@ -1201,7 +1219,7 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
-   if(url==='/api/providers')return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats()});
+   if(url==='/api/providers'){const agg=await provAgg(7);return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj}=await body(req);
@@ -1304,12 +1322,12 @@ module.exports=async(req,res)=>{
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
      if(!op&&pst('cf').cool<=Date.now()&&Date.now()-T00<15000){const c1=Date.now();let t=null;try{t=await cfChat(sysG,ms,out,maxT)}catch(_){}
       if(t&&String(t).trim().length>1){pNote('cf','ok',Date.now()-c1);op={first:t,model:'cloudflare',abort:()=>{},next:async()=>null}}
-      else{pNote('cf','fail',Date.now()-c1);pst('cf').cool=Date.now()+COOLMS.fail}}
+      else{pNote('cf','fail',Date.now()-c1);if(out)(out.pd=out.pd||[]).push(['cf','conn',Date.now()-c1]);pst('cf').cool=Date.now()+COOLMS.fail}}
      if(!op&&pst('or').cool<=Date.now()&&Date.now()-T00<20000){const o1=Date.now();let t=null;try{t=await orouter(sysG,ms,out,T00)}catch(_){}
       if(t&&String(t).trim().length>1){pNote('or','ok',Date.now()-o1);op={first:t,model:out.model||'openrouter',abort:()=>{},next:async()=>null}}
-      else{pNote('or','fail',Date.now()-o1);pst('or').cool=Date.now()+COOLMS.fail}}
+      else{pNote('or','fail',Date.now()-o1);if(out)(out.pd=out.pd||[]).push(['or','conn',Date.now()-o1]);pst('or').cool=Date.now()+COOLMS.fail}}
      if(!op&&pst('gemini').cool<=Date.now()){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
-     if(op&&op.model==='groq')pNote('groq','ok',Date.now()-T00);
+     if(op){const _w=op.model==='cloudflare'?'cf':(op.model==='groq'?'groq':(String(op.model).indexOf('openrouter')===0?'or':'gemini'));pNote(_w,'ok',Date.now()-T00);if(out)(out.pd=out.pd||[]).push([_w,'ok',Date.now()-T00])}
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
       const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');out.unsafe=true;
@@ -1325,6 +1343,7 @@ module.exports=async(req,res)=>{
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
       if(full.trim().length<2){try{console.error('chat-fail',JSON.stringify({tier:tier,code:false,stream:true,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[],plan:out.plan||[]}))}catch(_){}res.write(JSON.stringify({done:1,error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.'})+'\n');return res.end()}
+      await provFlush(routeOf({code:isCode}),out);
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
       res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
@@ -1353,6 +1372,7 @@ module.exports=async(req,res)=>{
       if(fa&&String(fa).trim().length>20)a=fa}}
     if(isCode)a=ensureSite(a);
     if(st)a=st+a;
+    await provFlush(routeOf({code:isCode}),out);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
     return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
