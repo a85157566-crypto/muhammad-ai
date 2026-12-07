@@ -1211,11 +1211,11 @@ module.exports=async(req,res)=>{
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){
        try{op.abort()}catch(_){}
-       let a2=null;const left=52000-(Date.now()-T00);
-       if(left>4500){try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST)}catch(_){}}
-       if(!a2&&left>3500){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
-       if(!a2&&left>3500){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
-       if(!a2&&left>3500){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
+       let a2=null;const leftf=()=>52000-(Date.now()-T00);
+       if(leftf()>4500){try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST)}catch(_){}}
+       if(!a2&&leftf()>3500){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
+       if(!a2&&leftf()>3500){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
+       if(!a2&&leftf()>3500){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
@@ -1227,10 +1227,10 @@ module.exports=async(req,res)=>{
     if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
     if(!a&&tools.length&&!isImg)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
     if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
-    if(!a&&!file)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
-    if(!a&&!file)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
-    if(!a&&!file)a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
-    if(!a)return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});
+    if(!a&&!file&&Date.now()-T0<46000)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
+    if(!a&&!file&&Date.now()-T0<47000)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
+    if(!a&&!file&&Date.now()-T0<48000)a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
+    if(!a){try{console.error('chat-fail',JSON.stringify(out.attempts||[]))}catch(_){}return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
      proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
