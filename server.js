@@ -887,6 +887,10 @@ function hcMaybe(){
     hcProbe(id);
   }catch(_){}}
 /* ===== stage 5: monitoring ===== */
+async function provPayload(){
+  const agg=await provAgg(7);
+  try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}
+  return {ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg)}}
 function monOf(rows){
   const by={},tot={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0};
   for(const r of (rows||[])){
@@ -1317,7 +1321,7 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
-   if(url==='/api/providers'){const agg=await provAgg(7);try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg)})}
+   if(url==='/api/providers')return send(res,200,await provPayload())
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
@@ -1494,6 +1498,7 @@ module.exports=async(req,res)=>{
       r=await rpc('admin_save_challenge',{cid:b.id?parseInt(b.id):null,t:String(b.title||'').slice(0,120),q:qs,d:d,act:b.active!==false})}
      return r.ok?send(res,200,{ok:true,data:r.j}):send(res,500,{error:'sql',detail:r.j})}
     if(url==='/api/admin/stats'){const r=await rpc('admin_stats');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/providers')return send(res,200,await provPayload())
     if(req.method==='POST'){const b=await body(req);let r;
      if(url==='/api/admin/sub')r=await rpc('admin_set_sub',{uid:b.id,days:Math.max(0,Math.min(3650,parseInt(b.days)||0))});
      else if(url==='/api/admin/subscribe')r=await rpc('admin_set_sub',{uid:b.id,days:b.subscribed?30:0});
