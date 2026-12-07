@@ -1,5 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Muhammad AI</title>
-<style>:root{--line:#333337;--mut:#8d8b87;--card:#1d1d20}*{box-sizing:border-box}body{margin:0;background:#101012;color:#e2dfd9;font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:20px;font-size:15px}.w{max-width:1000px;margin:auto}h1{font-weight:600;margin:6px 0 14px}h2{font-weight:500;font-size:17px;margin:26px 0 8px;color:#cfcdc8}a{color:#a9b8c8}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><title>Admin | Muhammad AI</title>
+<style>:root{--line:#333337;--mut:#8d8b87;--card:#1d1d20}*{box-sizing:border-box}body{margin:0;background:#101012;color:#e2dfd9;font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;padding:20px;font-size:15px}.w{max-width:1000px;margin:auto}h1{font-weight:600;margin:6px 0 14px}h2{font-weight:500;font-size:17px;margin:26px 0 8px;color:#cfcdc8}a{color:#a9b8c8}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.c b{display:block;font-size:26px;font-weight:600}.c span{color:var(--mut);font-size:13px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}input,select{background:var(--card);border:1px solid var(--line);color:#e2dfd9;border-radius:12px;padding:9px 12px;font:inherit}input{flex:1;min-width:180px;direction:ltr;text-align:left}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:760px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:13px}td.e{direction:ltr;text-align:left}
@@ -38,13 +38,14 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <script>
 const tok=(JSON.parse(localStorage.getItem('sess')||'null')||{}).access_token;
 const H={'Content-Type':'application/json',Authorization:'Bearer '+tok};let U=[];
+if(!tok)location.replace('/');
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const D=s=>s?new Date(s).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 const DD=s=>new Date(s).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
 const ago=s=>{if(!s)return 'لم يستخدم';const m=Math.round((Date.now()-new Date(s))/6e4);return m<1?'الآن':m<60?'من '+ar(m)+' دقيقة':m<1440?'من '+ar(Math.round(m/60))+' ساعة':'من '+ar(Math.round(m/1440))+' يوم'};
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)alert('حصل خطأ');load()}
 async function load(){const [r,r2]=await Promise.all([fetch('/api/admin/users',{headers:H}),fetch('/api/admin/stats',{headers:H})]);
- if(!r.ok){document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
+ if(!r.ok){if(r.status===401||r.status===403){location.replace('/');return}document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
  U=await r.json();const s=await r2.json();
  const cd=[['users','إجمالي الحسابات'],['subscribers','مشتركين حاليًا'],['total_asked','إجمالي الأسئلة'],['active_24h','نشطين آخر ٢٤ ساعة'],['new_7d','جدد آخر ٧ أيام'],['expiring_7d','اشتراكات تنتهي قريبًا']];
  document.getElementById('cards').innerHTML=cd.map(([k,l])=>'<div class="c"><b>'+ar(s[k]||0)+'</b><span>'+l+'</span></div>').join('')+'<div class="c"><b>'+ar((s.subscribers||0)*150)+'</b><span>دخل شهري تقديري (ج.م)</span></div>';
