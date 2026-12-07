@@ -827,7 +827,7 @@ function polBuild(rows){
     if(ok>0&&avg>0){o.sum+=avg;o.n++}
   }
   for(const k in by){const o=by[k];o.avg=o.n?Math.round(o.sum/o.n):0;
-    const fl=k==='chat'?6000:20000,cp=k==='chat'?24000:40000;
+    const fl=k==='chat'?6000:30000,cp=k==='chat'?24000:45000;
     o.dead=o.avg?Math.min(cp,Math.max(fl,o.avg*3)):fl}
   return by}
 async function polRefresh(){
@@ -837,7 +837,7 @@ async function polRefresh(){
   return POLC.by}
 function polOf(route){
   const base=RORDER[route]||RORDER.chat;const b=POLC.by&&POLC.by[route];
-  if(!b||!b.n)return {order:base.slice(),dead:route==='chat'?6000:20000,bad:[],src:'default',avg:0};
+  if(!b||!b.n)return {order:base.slice(),dead:route==='chat'?6000:30000,bad:[],src:'default',avg:0};
   const keep=[],bad=[];
   for(const id of base){const m=b.prov[id];
     if(m&&m.att>=3&&m.ok>0&&(m.fail/m.att)>=0.5){bad.push(id);continue}
