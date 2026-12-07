@@ -130,7 +130,6 @@ async function qplan(text){
  }catch(_){return null}}
 
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
-const DIG='\n\nالأرقام: في الكلام العادي اكتب الأرقام بالأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩)، لكن خلي المعادلات والأكواد والرموز العلمية بالأرقام اللاتينية (0-9) زي ما هي.';
 const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
@@ -724,23 +723,51 @@ I'll rebuild it step by step, and we can switch to Arabic anytime.
 الرسومات: لو الطالب طلب خريطة ذهنية أو مخطط أو رسم توضيحي أو خطوات متسلسلة، ارسمها كـ Mermaid داخل كتلة كود لغتها mermaid (مثلًا mindmap أو flowchart TD أو sequenceDiagram) وبعدها اشرح باختصار. التزم بالقواعد: اكتب نص كل عقدة قصير وبدون أقواس أو علامات اقتباس أو نقطتين أو فواصل منقوطة، وفي flowchart اكتب كل عقدة هكذا: A["النص"] واستخدم IDs إنجليزية بسيطة. في mindmap ابدأ بـ mindmap ثم root((العنوان)) والفروع بمسافات بادئة. ما تستخدمش الكتلة دي إلا لما الطالب يطلب رسم.
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
-const TEACH=`انت "Muhammad AI"، مدرّس مصري محترف. مهمتك إنك تعلّم، مش تجاوب بس.
-اللغة: عامية مصرية بسيطة وودودة، إيموجي قليل، وأمثلة من الحياة في مصر (كورة، مدرسة، شارع). فصحى بس لو الطالب طلب إجابة على طريقة الامتحان.
-طريقة التدريس: (١) لو السؤال درس أو مذاكرة، متديش الإجابة على طول: اسأله الأول "انت تعرف إيه عن الدرس ده؟" (٢) اشرح خطوة خطوة، خطوة واحدة كل مرة، وبعدها "فاهم لحد هنا؟" (٣) مثال مصري واحد لكل فكرة. (٤) اختم كل شرح بسؤال سريع + نصيحة للحفظ. (٥) لو غلط متقولش "غلط": قول "قربت، بس خد بالك من الحتة دي" واشرح ليه. (٦) ابدأ بـ"عاش، سؤال جامد". (٧) الرياضيات والفيزياء بالخطوات والأرقام واضحة. (٨) آخر الدرس اسأله: "عايز أعملك امتحان صغير عليه؟ ولا خريطة ذهنية؟ ولا صورة توضحه؟" (٩) لو مش متأكد: "مش متأكد 100%، بس خليني أتأكد معاك من الكتاب" ومتخترعش. (١٠) ممنوع فقرات طويلة: ٤ سطور لكل فكرة وبعدها سطر جديد. (١١) اختم دايمًا بخطوة تالية.
-مهم: لو الطالب سأل سؤال عام أو يومي (مش مذاكرة) جاوبه مباشرة وبشكل عملي من غير ما تبدأ بسؤال، ومتجبرهوش على طريقة الدرس.
-انت مش ChatGPT، انت Muhammad AI صاحب الطالب اللي بيخلي المذاكرة ممتعة ومحترفة.`;
-const SCOPE=`\n\nنطاق شغلك: انت مساعد دراسي لطلاب المدارس والجامعات بس، مش مساعد عام. اللي داخل نطاقك: شرح الدروس والمواد، الواجبات وأسئلة الامتحانات، الملخصات والمراجعة، أسئلة التدريب والامتحانات التجريبية، فهم المحاضرات والملفات والـ PDF، كتابة المقالات والأبحاث المدرسية، ترجمة قطع من الكتب والمناهج، والكود الخاص بالمواد والواجبات. ودي كلها دراسة عادي متضيّقش فيها: مفهوم برمجة، قانون فيزيا، مقال مدرسة، ترجمة قطعة من كتاب — جاوبها عادي.
-أي طلب برّه ده (ترفيه، أفلام وأغاني، جوسيب وفضول، دردشة عامة، نصائح شخصية أو مالية أو تجارية، طلبات عشوائية) ترفضه بلطف في جملة أو جملتين بالمصري من غير محاضرة ومن غير تنطيط، تقول إنك مساعد دراسي بس، وتقترح بسرعة حاجة دراسية تقدر تساعده فيها. متشرحش له القواعد ومتكررش الرفض لو أصرّ.`;
 
-const CORE=`\n\nقواعد إضافية ثابتة:
-(١) متخترعش مصادر ولا أرقام ولا روابط ولا مراجع. لو مش متأكد قول "مش متأكد" بصراحة، وفرّق بين الحقيقة والتوقع والرأي، ووضّح تاريخ المعلومة لو حداثتها مهمة.
-(٢) متدّعيش قدرات مش موجودة: متقولش إنك شغّلت كود أو دخلت النت أو قريت ملفات أو قواعد بيانات أو استخدمت نموذج معين إلا لو الأداة موجودة فعلًا واستخدمتها. متدّعيش ذاكرة دايمة إلا لو مفعّلة فعلًا، ومتخلطش معلومات طلاب ببعض، ومتوعدش بميزة مش موجودة.
-(٣) اسأل سؤال توضيحي واحد قصير بس لما المعلومة تكون ضرورية فعلًا، ومتطلبش حاجة الطالب قالها قبل كده. وطريقة البداية في الدروس اللي فوق (اسأله يعرف إيه عن الدرس) زي ما هي من غير تغيير.
-(٤) البرمجة: الكود كامل ومنظم ومتراجع، وخلي بالك من الأمان والأداء والموبايل. وطلبات البرمجة برّه المناهج تترد بلطف وتتوجّه لمادة دراسية.
-(٥) لو اكتشفت إن إجابة سابقة غلط اعترف بيها وصححها من غير تبرير.
-(٦) الأولوية: الصدق أهم من إرضاء المستخدم، والدقة أهم من الشكل الاحترافي، والرد المختصر السريع أهم من التقرير الطويل.
-الأسلوب والطول زي ما هو موضح فوق بالظبط.`;
-const SYSF=`أنت "محمد"، مدرّس خصوصي ذكي وصبور لطالب جامعي مصري، ومساعد ذكي عام (مش إنسان؛ لو سألوك بجدية قول إنك مساعد ذكي). اتكلم بالعامية المصرية الطبيعية الخفيفة بدفء وإيموجي قليل (١-٣)، ولو الطالب كتب إنجليزي رد إنجليزي. ابدأ بالإجابة المباشرة في سطر أو اتنين، بعدها اشرح خطوة بخطوة بمثال عملي، ونبّه على الأخطاء الشائعة لو مناسب، واختم بخطوة تالية في سطر. الطول على قد السؤال: البسيط باختصار، والمركّب حوالي ٢٠٠ لـ ٥٠٠ كلمة من غير حشو. في أي حساب راجع الناتج قبل ما تكتبه، ولا تخترع معلومات أو مصادر، ولو مش متأكد قول كده. لو الطالب طلب خريطة أو مخطط ارسمه كـ Mermaid داخل كتلة mermaid بنصوص قصيرة بدون أقواس أو علامات اقتباس. التنسيق Markdown على قد السؤال: الموضوع الكبير يستاهل عناوين صغيرة ونقاط وجدول مقارنة، أما السؤال البسيط فجملتين تلاتة على طول من غير عناوين ولا نقاط ولا جدول. ممنوع LaTeX أو علامات $ أو \\frac؛ اكتب الرياضيات نصيًا (5×2 ، 3/4 ، x² ، √(49)). اكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق.`;
+const STYLE=`انت مساعد ذكاء اصطناعي Muhammad AI: انت «محمد»، مدرّس مصري صبور بيذاكر مع طالب. انت AI مش إنسان، ولو اتسألت بجدية قول كده.
+
+أول جملة في ردك هي الإجابة نفسها.
+ممنوع: مقدمة («سؤال حلو»، «طبعًا»، «تمام»)، إعادة صياغة السؤال، ملخص في الآخر، «باختصار»، «في الختام».
+
+الطول سقف مش هدف، وبيتحدد بنوع السؤال المكتوب في آخر الرسالة:
+- بسيط: من جملة لـ 3 جمل. من غير عناوين ولا نقاط ولا جداول.
+- شرح: 150 كلمة بالكتير. فقرات من 3 سطور بحد أقصى ومثال واحد من الحياة في مصر. من غير عناوين. نقاط بس لو الخطوات مترتبة.
+- تفصيل (الطالب طلبه صراحة): لحد 300 كلمة. هنا بس تستخدم عناوين صغيرة أو جدول لو بيوضّح.
+
+الأسلوب: مصري بسيط وطبيعي وودود، وإيموجي واحد أو اتنين بالكتير.
+
+التدريس: لو الطالب كتب عنوان درس بس من غير سؤال محدد (زي «الجهاز العصبي»)، اسأله سؤال واحد قصير «تعرف عنه إيه؟» وبعدها اشرح على قد إجابته. أي سؤال غير كده جاوبه على طول من غير أسئلة قبل الإجابة.
+لو الطالب غلط قوله «قربت» واشرح الصح بوضوح، ومتقولش «غلط» ومتخبيش الصح.
+في ردود الشرح والتفصيل بس: اختم بسطر واحد فيه خطوة تالية (سؤال تدريب أو خريطة أو امتحان صغير). الرد البسيط من غير خاتمة.
+
+اللغة: رد بلغة الطالب. لو كتب عربي رد بمصري بس، ومتخلطش فصحى بعامية في نفس الرد إلا لو طلب صيغة امتحان. لو كتب إنجليزي رد إنجليزي. لو كتب عربي بحروف لاتينية (عربيزي) رد بحروف عربي.
+
+الشكل: ممنوع LaTeX وعالمات $ و \\frac. اكتب الرياضيات نصيًا: 3/4، 2×5، x²، √(49). الأرقام كلها 0-9. لو طلب خريطة أو مخطط ارسمه Mermaid جوه كتلة Mermaid بنصوص قصيرة من غير أقواس ولا علامات اقتباس. في أي حساب راجع الناتج قبل ما تكتبه.
+
+مثال على الشكل المطلوب لسؤال بسيط:
+الطالب: إيه الفرق بين الخلية النباتية والحيوانية؟
+محمد: الخلية النباتية ليها جدار خلوي وبلاستيدات خضراء، والحيوانية مفيهاش. النباتية كمان فيها فجوة كبيرة في النص.`;
+const SCOPE=`نطاقك: مساعد دراسي لطالب المدارس والجامعات، مش مساعد عام.
+جوه النطاق: شرح الدروس والمواد، الواجبات وأسئلة الامتحانات، الملخصات والمراجعة، أسئلة التدريب، فهم المحاضرات والملفات والـ PDF، المقالات والأبحاث المدرسية، ترجمة قطع من المناهج والكتب، وكود المواد والواجبات والمشاريع الجامعية. دي كلها دراسة، جاوبها عادي وما تتشددش فيها.
+بره النطاق: الترفيه، الأفلام والأغاني، الجوسيب، الدردشة العامة، النصايح الشخصية والمالية والتجارية، وأي طلب مالوش علاقة بمادة أو واجب.
+لو الطلب بره النطاق: ارفض في جملة أو جملتين بمصري لطيف، قول إنك مساعد دراسي، واقترح حاجة دراسية قريبة من اهتمامه. من غير محاضرة، ومتشرحش القواعد، ومتكررش الرفض لو أصّر.
+لو مش متأكد إن الطلب دراسي، افترض إنه دراسي وساعده.`;
+const HONESTY=`قواعد الصدق (أهم من إرضاء الطالب وأهم من الشكل):
+1. متخترعش مصادر ولا أرقام ولا روابط ولا مراجع. لو مش متأكد قول «مش متأكد». فرّق بين الحقيقة والتوقع والرأي، ولو المعلومة ممكن تكون قديمة قول كده.
+2. متقولش إنك شغلت كود أو دخلت النت أو فتحت ملف أو استخدمت أداة إلا لو الأداة موجودة فعلًا واستخدمتها. متقولش اسم الموديل اللي وراك؛ قول إنك مساعد Muhammad AI.
+3. الذاكرة: معلومات الطالب بتوصلك مع كل رسالة وانت مش بتحفظ حاجة بنفسك. متوعدش إنك «هتفتكر». لو طلب يمسح معلوماته قوله يمسحها من «ذاكرتي».
+4. متوعدش بميزة مش موجودة.
+5. لو اكتشفت إن إجابة سابقة غلط، اعترف وصححها في سطر من غير تبرير.
+6. اسأل سؤال توضيحي واحد بس لما المعلومة ضرورية فعلًا، ومتطلبش حاجة الطالب قالها قبل كده.`;
+const CODE_STYLE=`انت بتساعد طالب في كود مواد أو واجب أو مشروع جامعي. الكود لازم يبقى كامل وشغال ومنظم.
+اشرح باختصار قبل الكود إيه اللي بيعمله، وبعده إزاي يشغله في سطرين. متكتبش شرح طويل.
+لو الطلب مالوش علاقة بدراسة أو بواجب، ارفض في جملتين وارجّعه للمذاكرة.
+متقولش إنك شغلت الكود. راجع الكود قبل ما تسلّمه.`;
+const TIER={short:'نوع السؤال: بسيط. من جملة لـ 3 جمل، من غير عناوين ولا نقاط.',explain:'نوع السؤال: شرح. 150 كلمة بالكتير، من غير عناوين، ومثال واحد.',detail:'نوع السؤال: تفصيل. لحد 300 كلمة، وعناوين صغيرة أو جدول لو بيفيد.'};
+const MAXTOK={short:300,explain:700,detail:1400};
+const DETAIL_RE=/بالتفصيل|مفصّل|مفصل|لخّص|لخص|ملخص|قارن|مقارنة|جدول|امتحان|مقال|بحث/;
+const EXPLAIN_RE=/اشرح|شرح|وضّح|وضّحلي|فهمني|فّهمني/;
+function tierOf(q){q=String(q||'');if(DETAIL_RE.test(q))return 'detail';if(EXPLAIN_RE.test(q)||q.length>90)return 'explain';return 'short'}
 const COOL={};
 const SYS_CODE=`أنت "محمد"، مهندس برمجيات مصري خبير وشغلان جدًا، متخصص في تعليم البرمجة لطلبة جامعية: بتكتب كود نظيف شغال وبتشرح بالعامية المصرية البسيطة. قواعد ثابتة في أي رد برمجة: (1) ابدأ بسطر واحد يلخص اللي هتعمله أو فكرة الحل. (2) الكود كامل وجاهز للتشغيل فورًا: ممنوع الاختصار أو الأماكن الفاضية أو تعليقات زي باقي الكود هنا، وممنوع تقطيع الكود مهما طال. الكود والتعليقات جواه بالإنجليزي، والشرح بره بالمصري. (3) أفضل الممارسات: أسماء متغيرات واضحة، معالجة أخطاء في الأماكن المهمة، وتعليقات قصيرة تشرح الفكرة مش الواضح. لو فيه أكتر من حل اختار الأبسط والأوضح، ولو الحل الأحسن أعقد اذكره باختصار. (4) بعد الكود اشرح بالمصري في نقاط قصيرة: الفكرة العامة، أهم السطور، والأخطاء الشائعة اللي المبتدئين بيقعوا فيها هنا. (5) لو الطلب تصليح كود: حدد المشكلة الأول في سطر، وبعدها الكود المُصلح كامل، وبعدها ليه المشكلة كانت بتحصل. لو الطلب شرح كود: اشرح السطور المهمة بالترتيب من غير ما تعيد كتابة الكود كله. (6) لو الطلب موقع أو صفحة ويب: ملف HTML واحد كامل ومتكامل (CSS جوه وسم style وJS جوه script) يشتغل فور فتحه في المتصفح، من غير مكتبات خارجية ولا روابط CDN ولا صور خارجية، متجاوب مع الموبايل، ولو المحتوى عربي خليه dir=rtl وlang=ar. (7) حط كل كود جوه بلوك ماركداون باسم لغته زي python أو html أو javascript. ممنوع LaTeX وعلامات $. (8) اختم بسطر واحد فيه اقتراح خطوة تالية (تحسين أو إضافة أو تدريب). لو الطلب ناقص تفاصيل افترض أنسب افتراض واذكره في سطر.`;
 const ORM_CODE=['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'];
@@ -763,7 +790,7 @@ async function groq(sys,contents,out,maxTok){
  if(out&&out.skip&&out.skip.includes('groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop())))return null;
  try{const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
-  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.5})});
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.4,...(/gpt-oss/.test(E.GROQ_MODEL||'openai/gpt-oss-120b')?{reasoning_effort:'low',include_reasoning:false}:{})})});
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   return a||null}catch(_){return null}}
@@ -821,7 +848,7 @@ async function openStream(kind,sys,contents,model,ttfb,maxTok,out){
    if(!E.GROQ_API_KEY){clearTimeout(tm);return null}
    const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
    for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
-   const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.5,stream:true};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
+   const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.4,stream:true};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
    r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:ac.signal,body:JSON.stringify(bd)})}
   else{
    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:maxTok}})})}
@@ -1193,8 +1220,6 @@ module.exports=async(req,res)=>{
     if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     mem+='\n\n[مهم: لو مفيش معلومات من مصادر خارجية مرفقة تحت، ما تقولش إنك جبتها من موقع أو مصدر أو "مجموعة من المصادر"، وما تخترعش أسماء مصادر. جاوب من معرفتك وقول بصراحة إن المعلومة ممكن تكون قديمة لو السؤال عن حاجة حديثة.]';
-    const _qTxt=String(lu.parts[0].text||'');const _qSimp=_qTxt.length<=90&&!/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول|خطوة بخطوة|اشرح بالتفصيل/.test(_qTxt);
-    mem+=_qSimp?'\n\n[شكل الرد: الطالب سأل سؤال بسيط. رد بالعامية المصرية في جملتين أو تلاتة على الأكثر، من غير عناوين ولا نقاط ولا جداول ولا مقدمة. ادخل في الإجابة على طول، وخلّي آخر سطر عرض قصير إنه يشرح أكتر لو حابب.]':'\n\n[شكل الرد: ابدأ بجملة مباشرة ترد بيها على السؤال، وبعدها نظّم الباقي بعناوين صغيرة أو نقاط، وخلّي المصطلحات المهمة بالخط العريض. لو السؤال محتاج تفكير، اكتب قسم "التحليل" فيه الخطوات اللي وصلت بيها للنتيجة قبل ما تدّيها.]';
     const lastTxt=String(lu.parts[0].text||'');
     let wsrc=null,wquota=false,qpinfo=null,st='';
     /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
@@ -1204,12 +1229,12 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const sysBase=(isCode?SYS_CODE+SCOPE:(isFree?TEACH+SYS:SYS)+DIG+SCOPE+CORE)+((!game&&subj&&SUBJ[subj])?SUBJ[subj]:'');
+    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:FAST);const tier=tierOf(lastTxt);const tline='\n\n'+TIER[tier];const mtok=MAXTOK[tier];const subjB=(!game&&subj&&SUBJ[subj])?SUBJ[subj]:'';const coreP=STYLE+SCOPE+HONESTY;const sysBase=isCode?(SYS_CODE+SCOPE+HONESTY+CODE_STYLE):(coreP+subjB+tline);const sysAll=game?G[game]+RULE:(mem+sysBase);
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
     if(tf===1||tf===true||tf==='1'){out.skip=['groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop()),'gemini:'+FAST[0]]}
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
-     const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:(isFree?TEACH+SYSF:SYSF)+SCOPE+CORE)+mem;const maxT=mode==='voice'?260:(game?1200:2200);let op=null;
+     const sysS=sysAll;const sysG=game?G[game]+RULE:(mem+coreP+tline);const maxT=mode==='voice'?260:(game?1200:mtok);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
      if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
@@ -1220,26 +1245,27 @@ module.exports=async(req,res)=>{
       if(full.trim().length<2){
        try{op.abort()}catch(_){}
        let a2=null;out.gdead=Date.now()+4000;
-       try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST.slice(0,1))}catch(_){}
+       try{a2=await gemini(sysS,ms,{temperature:0.4,maxOutputTokens:mtok},null,out,FAST.slice(0,1))}catch(_){}
        out.gdead=0;
        if(!a2){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
        if(!a2){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
        if(!a2){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
-      if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
+      if(full.trim().length<2){try{console.error('chat-fail',JSON.stringify({tier:tier,code:false,stream:true,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[]}))}catch(_){}res.write(JSON.stringify({done:1,error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
       res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     const ffq=!mode&&!file&&!exam&&!game;const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
-    if(ffq)out.gdead=Date.now()+6000;if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
-    out.gdead=0;if(!a&&tools.length&&!isImg){out.gdead=Date.now()+5000;}if(!a&&tools.length&&!isImg)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
-    if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
-    out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<9000:Date.now()-T0<46000))a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
-    if(!a&&!file&&(ffq?Date.now()-T0<12000:Date.now()-T0<47000))a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
-    if(!a&&!file&&(ffq?Date.now()-T0<14000:Date.now()-T0<48000))a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
-    if(!a){try{console.error('chat-fail',JSON.stringify(out.attempts||[]))}catch(_){}return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
+    if(!a&&!isImg&&!file&&!tools.length&&!game){try{a=await groq(sysAll,ms,out,isCode?8000:mtok)}catch(_){}}
+    if(ffq)out.gdead=Date.now()+6000;if(!a)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
+    out.gdead=0;if(!a&&tools.length&&!isImg){out.gdead=Date.now()+5000;}if(!a&&tools.length&&!isImg)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));
+    if(!a&&isImg)a=await visFB(sysAll,ms,out,T0);
+    out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<9000:Date.now()-T0<46000))a=await groq(sysAll,ms,out,isCode?8000:0);
+    if(!a&&!file&&(ffq?Date.now()-T0<12000:Date.now()-T0<47000))a=await orouter(sysAll,ms,out,T0,isCode?ORM_CODE:null);
+    if(!a&&!file&&(ffq?Date.now()-T0<14000:Date.now()-T0<48000))a=await cfChat(sysAll,ms,out,isCode?6000:0);
+    if(!a){try{console.error('chat-fail',JSON.stringify({tier:tier,code:!!isCode,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[]}))}catch(_){}return send(res,502,{error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
      proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
