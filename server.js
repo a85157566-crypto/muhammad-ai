@@ -796,20 +796,23 @@ function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
   else{p.fail++;p.cls[cls]=(p.cls[cls]||0)+1;p.streak++}}
 function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
 function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
-function provDay(){return new Date().toISOString().slice(0,10)}
+function provDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(_){return new Date().toISOString().slice(0,10)}}
+function usgPut(out,id,i,o,c){if(!out)return;const u=out.usg||(out.usg={});u[id]={i:+i||0,o:+o||0,c:+c||0}}
 async function provFlush(route,out){
   try{
     const pd=(out&&out.pd)||[];if(!pd.length)return;
     const jobs=pd.map(function(x){
-      const b={p_day:provDay(),p_route:route,p_prov:x[0],p_att:1,p_ok:x[1]==='ok'?1:0,p_fail:x[1]==='ok'?0:1,p_cls:x[1]==='ok'?'':String(x[1]),p_lat:x[2]||0};
-      return fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){});
+      const u=(out&&out.usg&&out.usg[x[0]])||{i:0,o:0,c:0};
+      try{pst(x[0]).rl=Date.now()}catch(_){}
+      const b={p_day:provDay(),p_route:route,p_prov:x[0],p_att:1,p_ok:x[1]==='ok'?1:0,p_fail:x[1]==='ok'?0:1,p_cls:x[1]==='ok'?'':String(x[1]),p_lat:x[2]||0,p_tin:+u.i||0,p_tout:+u.o||0,p_cost:+u.c||0};
+      return fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){});
     });
     await Promise.race([Promise.all(jobs),new Promise(function(z){setTimeout(z,700)})]);
   }catch(_){}
 }
 async function provAgg(days){
   try{
-    const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_read',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_days:days||7}),signal:AbortSignal.timeout(2500)});
+    const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_read2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_days:days||7}),signal:AbortSignal.timeout(2500)});
     if(!r.ok)return null;
     return await r.json();
   }catch(_){return null}
@@ -847,6 +850,53 @@ function polOf(route){
     known.sort(function(x,y){return (b.prov[x].avg||0)-(b.prov[y].avg||0)});
     order=known.concat(keep.filter(function(id){return known.indexOf(id)<0}))}
   return {order:order.concat(bad),dead:b.dead,bad:bad,src:'measured',avg:b.avg};
+}
+/* ===== stage 4: active health probes ===== */
+const HCT=10*60*1000;
+const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null}};
+let HCK=0;
+async function hcProbe(id){
+  const out={t0:Date.now()};const t1=Date.now();let txt=null;
+  const ping=[{role:'user',parts:[{text:'ping'}]}];
+  try{
+    if(id==='groq')txt=await groq('Reply with the single word OK.',ping,out,8);
+    else if(id==='cf')txt=await cfChat('Reply with the single word OK.',ping,out,8);
+    else if(id==='or'){const o2={t0:Date.now(),orLimit:1,orTmo:8000,orMaxTok:8};txt=await orouter('Reply with the single word OK.',ping,o2,Date.now())}
+    else if(id==='gemini'){const o2={gdead:Date.now()+8000};txt=await gemini('Reply with the single word OK.',ping,{temperature:0,maxOutputTokens:8},null,o2,['gemini-3.5-flash-lite','gemini-3.5-flash'])}
+  }catch(_){}
+  const dt=Date.now()-t1;const good=!!(txt&&String(txt).trim());
+  HCS[id]={t:Date.now(),ok:good,ms:dt};
+  pNote(id,good?'ok':'fail',dt);
+  if(!good){const e=out&&out.err;const cls=(e&&e.cls)||'conn';pst(id).cool=Date.now()+Math.min(COOLMS[cls]||20000,300000)}
+  try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'health',p_prov:id,p_att:1,p_ok:good?1:0,p_fail:good?0:1,p_cls:good?'':((out&&out.err&&out.err.cls)||'conn'),p_lat:dt,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}
+  return good}
+function hcMaybe(){
+  try{
+    const now=Date.now();if(now-HCK<60000)return;
+    const ids=Object.keys(HCS).filter(function(id){const h=HCS[id],p=pst(id);
+      if(now-(h.t||0)<HCT)return false;
+      if(p.rl&&now-p.rl<120000)return false;
+      return true});
+    if(!ids.length)return;
+    HCK=now;
+    const id=ids.sort(function(a,b){return (HCS[a].t||0)-(HCS[b].t||0)})[0];
+    hcProbe(id);
+  }catch(_){}}
+/* ===== stage 5: monitoring ===== */
+function monOf(rows){
+  const by={},tot={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0};
+  for(const r of (rows||[])){
+    const p=String((r&&r.provider)||'x');
+    const o=by[p]||(by[p]={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0});
+    const att=+r.att||0,ok=+r.ok||0,fail=+r.fail||0,tin=+r.tok_in||0,tout=+r.tok_out||0,c=+r.cost||0;
+    if(r.route==='health'){o.probes+=att;tot.probes+=att;continue}
+    o.att+=att;o.ok+=ok;o.fail+=fail;o.tin+=tin;o.tout+=tout;o.cost+=c;
+    tot.att+=att;tot.ok+=ok;tot.fail+=fail;tot.tin+=tin;tot.tout+=tout;tot.cost+=c;
+  }
+  for(const p in by){const o=by[p];o.okPct=o.att?Math.round(1000*o.ok/o.att)/10:null}
+  return {window_days:7,byProvider:by,total:tot,
+    costNote:'Cost is recorded only where a provider reports it in its own response. OpenRouter reports a per-request cost and our models there are :free, so it comes back 0. Groq, Cloudflare and Gemini on their free tiers return token counts but no per-request price, so their cost stays 0 instead of being estimated.',
+    tokenNote:'Token counts come from each provider response. A streamed answer only reports usage if the provider sends a final usage chunk, so a few streamed calls may show 0 tokens.'};
 }
 function routeOf(c){if(c&&c.code)return 'code';if(c&&c.heavy)return 'heavy';return 'chat'}
 function planOf(route){const o=polOf(route).order;const now=Date.now();const hot=[],warn=[],cold=[];
@@ -894,6 +944,7 @@ async function orouter(sys,contents,out,t0,models){
   const left=55000-(Date.now()-t0)-1500;if(left<4000)break;
   try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.OPENROUTER_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.orTmo)||14000,left)),body:JSON.stringify({model:m,messages:msgs.slice(-8),max_tokens:(out&&out.orMaxTok)||2500,temperature:0.5})});
    const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+   if(j&&j.usage)usgPut(out,'or',j.usage.prompt_tokens,j.usage.completion_tokens,(j.usage.total_cost!=null?j.usage.total_cost:(j.usage.cost!=null?j.usage.cost:0)));
    if(out){(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':'+(a?'ok':r.status));if(a){out.model='openrouter:'+m.split('/')[1].replace(':free','');out.via='or'}}
    if(!r.ok)setErr(out,'or',clsStatus(r.status),raMs(r.headers));
    if(a)return a;if(r.ok)setErr(out,'or','empty')}catch(e){setErr(out,'or',clsNet(e));if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
@@ -906,6 +957,7 @@ async function groq(sys,contents,out,maxTok){
   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:AbortSignal.timeout(Math.min(15000,(out&&out.t0)?Math.max(2500,52000-(Date.now()-out.t0)):15000)),body:JSON.stringify({model:E.GROQ_MODEL||'openai/gpt-oss-120b',messages:msgs.slice(-8),max_tokens:maxTok||1500,temperature:0.4,...(/gpt-oss/.test(E.GROQ_MODEL||'openai/gpt-oss-120b')?{reasoning_effort:'low',include_reasoning:false}:{})})});
   if(!r.ok){setErr(out,'groq',clsStatus(r.status),raMs(r.headers));if(out)(out.attempts=out.attempts||[]).push('groq:'+r.status);return null}
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(j&&j.usage)usgPut(out,'groq',j.usage.prompt_tokens,j.usage.completion_tokens,0);
   if(out){(out.attempts=out.attempts||[]).push('groq:'+(a?'ok':r.status));if(a)out.model='groq'}
   if(!a)setErr(out,'groq','empty');
   return a||null}catch(e){setErr(out,'groq',clsNet(e));return null}}
@@ -937,6 +989,7 @@ async function cfChat(sys,contents,out,maxTok){
   for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+(E.CLOUDFLARE_ACCOUNT_ID||'d4e0b24bf7e1102e74cc8b402a44319d')+'/ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.CLOUDFLARE_AI_TOKEN},signal:AbortSignal.timeout(Math.min(20000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):20000)),body:JSON.stringify({model:E.CLOUDFLARE_AI_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',messages:msgs.slice(-9),max_tokens:maxTok||2500,temperature:0.5})});
   const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(j&&j.usage)usgPut(out,'cf',j.usage.prompt_tokens,j.usage.completion_tokens,0);
   await cfAdd(cfNeurons(r,j));
   if(!r.ok)setErr(out,'cf',clsStatus(r.status),raMs(r.headers));
   if(out){(out.attempts=out.attempts||[]).push('cf:'+(a?'ok':r.status));if(a){out.model='cloudflare';out.via='cf'}}
@@ -965,12 +1018,14 @@ async function openStream(kind,sys,contents,model,ttfb,maxTok,out){
    if(!E.GROQ_API_KEY){clearTimeout(tm);return null}
    const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
    for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
-   const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.4,stream:true};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
+   const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.4,stream:true,stream_options:{include_usage:true}};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
    r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:ac.signal,body:JSON.stringify(bd)})}
   else{
    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:maxTok}})})}
   if(!r.ok||!r.body){clearTimeout(tm);if(out)(out.attempts=out.attempts||[]).push(tag+':'+r.status+'@'+(Date.now()-t1));if(kind==='gemini'){if(r.status===429)COOL[model]=Date.now()+60000;else if(r.status===503)COOL[model]=Date.now()+12000}try{ac.abort()}catch(_){}return null}
-  const parse=ln=>{if(!ln.startsWith('data:'))return '';const d=ln.slice(5).trim();if(!d||d==='[DONE]')return '';try{const j=JSON.parse(d);if(kind==='groq'){const c=j.choices&&j.choices[0]&&j.choices[0].delta;return (c&&c.content)||''}const cd=j.candidates&&j.candidates[0]&&j.candidates[0].content;return cd?(cd.parts||[]).map(p=>p.text||'').join(''):''}catch(_){return ''}};
+  const parse=ln=>{if(!ln.startsWith('data:'))return '';const d=ln.slice(5).trim();if(!d||d==='[DONE]')return '';try{const j=JSON.parse(d);
+   try{if(kind==='groq'){if(j.usage)usgPut(out,'groq',j.usage.prompt_tokens,j.usage.completion_tokens,0)}else if(j.usageMetadata)usgPut(out,'gemini',j.usageMetadata.promptTokenCount,j.usageMetadata.candidatesTokenCount,0)}catch(_2){}
+   if(kind==='groq'){const c=j.choices&&j.choices[0]&&j.choices[0].delta;return (c&&c.content)||''}const cd=j.candidates&&j.candidates[0]&&j.candidates[0].content;return cd?(cd.parts||[]).map(p=>p.text||'').join(''):''}catch(_){return ''}};
   const it=sseLines(r.body)[Symbol.asyncIterator]();let first='';
   while(!first){const n=await it.next();if(n.done)break;first=parse(n.value)}
   clearTimeout(tm);
@@ -989,7 +1044,8 @@ async function gemini(sys,contents,gc,tools,out,models){
  const sk=(out&&out.skip)||[];const lst=(models||MODELS).filter(m=>!sk.includes('gemini:'+m));const live=lst.filter(m=>!(COOL[m]>Date.now()));
  for(const M of (live.length?live:lst)){if(out&&out.gdead&&Date.now()>=out.gdead)break;
   try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000),(out&&out.gdead)?Math.max(800,out.gdead-Date.now()):1e9)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
-   const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000;setErr(out,'gemini',ec?clsStatus(ec):'empty',ec===429?60000:0)}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(e){setErr(out,'gemini',clsNet(e));if(at)at.push(M+tg+':net')}}
+   const j=await r.json();const cand=j.candidates&&j.candidates[0];
+   if(j&&j.usageMetadata)usgPut(out,'gemini',j.usageMetadata.promptTokenCount,j.usageMetadata.candidatesTokenCount,0);const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000;setErr(out,'gemini',ec?clsStatus(ec):'empty',ec===429?60000:0)}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(e){setErr(out,'gemini',clsNet(e));if(at)at.push(M+tg+':net')}}
  return null}
 
 
@@ -1254,10 +1310,11 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
-   if(url==='/api/providers'){const agg=await provAgg(7);try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')}})}
+   if(url==='/api/providers'){const agg=await provAgg(7);try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg)})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
+    try{hcMaybe()}catch(_){}
     let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
