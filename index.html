@@ -858,14 +858,22 @@ async function mapDraw(tree,box){try{await mmLoad();const r=await mermaid.render
 function mm(root){try{const bl=[...root.querySelectorAll('.code')].filter(c=>!c.dataset.mm&&/mermaid/i.test((c.querySelector('.ch span')||{}).textContent||''));if(!bl.length)return;
  if(!window.__mmp){window.__mmp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.1/mermaid.min.js';s.onload=()=>{try{mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:document.body.classList.contains('light')?'default':'dark',fontFamily:'inherit'});ok()}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)})}
  window.__mmp.then(async()=>{for(const c of bl){if(c.dataset.mm)continue;c.dataset.mm=1;const src=c.querySelector('pre').textContent;try{const id='mm'+Math.random().toString(36).slice(2);const r=await mermaid.render(id,src);const d=document.createElement('div');d.className='mmd';d.style.cssText='background:var(--card,#1b1b22);border-radius:12px;padding:10px;margin:8px 0;overflow:auto;direction:ltr;text-align:center';d.innerHTML=r.svg;const sv=d.querySelector('svg');if(sv){sv.style.maxWidth='100%';sv.style.height='auto'}c.parentNode.insertBefore(d,c);c.style.display='none';const t=document.createElement('button');t.textContent='عرض الكود';t.style.cssText='font-size:12px;background:none;border:0;color:var(--mut,#999);cursor:pointer';t.onclick=()=>{c.style.display=c.style.display==='none'?'':'none'};d.after(t)}catch(_){document.querySelectorAll('[id^=dmm]').forEach(e=>e.remove())}}}).catch(()=>{})}catch(_){}}
-function hl(root){mm(root);try{if(!root.querySelector('.code pre'))return;const run=()=>root.querySelectorAll('.code pre').forEach(p=>{if(p.dataset.hl)return;p.dataset.hl=1;const l=(p.parentElement.querySelector('.ch span')||{}).textContent;try{p.innerHTML=(window.hljs.getLanguage(l)?window.hljs.highlight(p.textContent,{language:l,ignoreIllegals:true}):window.hljs.highlightAuto(p.textContent)).value}catch(_){}});
+function hl(root){mm(root);try{if(!root.querySelector('.code pre'))return;try{pyWarm()}catch(_){}const run=()=>root.querySelectorAll('.code pre').forEach(p=>{if(p.dataset.hl)return;p.dataset.hl=1;const l=(p.parentElement.querySelector('.ch span')||{}).textContent;try{p.innerHTML=(window.hljs.getLanguage(l)?window.hljs.highlight(p.textContent,{language:l,ignoreIllegals:true}):window.hljs.highlightAuto(p.textContent)).value}catch(_){}});
  if(window.hljs)return run();if(!window.__hlp){window.__hlp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  window.__hlp.then(run).catch(()=>{})}catch(_){}}
-const PY_URL='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
-const PYW_SRC="import {loadPyodide} from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';let py=null;self.onmessage=async(e)=>{const m=e.data;try{if(!py){self.postMessage({id:m.id,phase:'load'});py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'})}self.postMessage({id:m.id,phase:'run'});let out='';py.setStdout({batched:s=>{out+=s+'\\n'}});py.setStderr({batched:s=>{out+=s+'\\n'}});let err=null;try{await py.runPythonAsync(m.code)}catch(x){err=String((x&&x.message)||x)}self.postMessage({id:m.id,ok:true,out:out,err:err})}catch(x){self.postMessage({id:m.id,fatal:String((x&&x.message)||x)})}};";
+const PYW_SRC=`import {loadPyodide} from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';let py=null;
+function clean(x){const raw=String((x&&x.message)||x||'');const ls=raw.trim().split('\\n');const last=(ls[ls.length-1]||'').trim();
+ let line=null;const ms=raw.match(/File "<exec>", line (\\d+)/g);if(ms&&ms.length){const q=ms[ms.length-1].match(/line (\\d+)/);if(q)line=parseInt(q[1],10)}
+ let type='',msg=last;const i=last.indexOf(':');if(i>0){type=last.slice(0,i).trim();msg=last.slice(i+1).trim()}
+ if(!type&&x&&x.type)type=String(x.type);if(!type)type='خطأ';return {type:type,msg:msg,line:line}}
+self.onmessage=async(e)=>{const m=e.data;try{if(!py){self.postMessage({id:m.id,phase:'load'});py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/'})}
+ self.postMessage({id:m.id,phase:'run'});let out='';py.setStdout({batched:s=>{out+=s+'\\n'}});py.setStderr({batched:s=>{out+=s+'\\n'}});
+ let err=null;try{await py.runPythonAsync(m.code)}catch(x){err=clean(x)}
+ self.postMessage({id:m.id,ok:true,out:out,err:err})}catch(x){self.postMessage({id:m.id,fatal:String((x&&x.message)||x)})}};`;
 var _pyw=null;
 function pyWorker(){if(_pyw)return _pyw;const u=URL.createObjectURL(new Blob([PYW_SRC],{type:'text/javascript'}));_pyw={w:new Worker(u,{type:'module'}),id:0};return _pyw}
 function pyKill(){if(_pyw){try{_pyw.w.terminate()}catch(_){}}_pyw=null}
+function pyWarm(){if(window.__pyok||_pyw)return;try{const p=pyWorker();if(p.warm)return;p.warm=1;p.w.addEventListener('message',e=>{const d=e.data;if(d&&d.id===-1&&d.ok)window.__pyok=1});p.w.postMessage({id:-1,code:''})}catch(_){}}
 function pyRun(code,execMs,onRun){const p=pyWorker();const id=++p.id;return new Promise(res=>{let done=false,t=0,lt=0;const fin=v=>{if(done)return;done=true;if(t)clearTimeout(t);if(lt)clearTimeout(lt);res(v)};const on=e=>{const d=e.data;if(!d||d.id!==id)return;if(d.phase==='load'){return}if(d.phase==='run'){if(lt)clearTimeout(lt);try{onRun&&onRun()}catch(_){}t=setTimeout(()=>{pyKill();fin({timeout:true})},execMs);return}try{p.w.removeEventListener('message',on)}catch(_){}fin(d)};p.w.addEventListener('message',on);p.w.onerror=e=>{p.w.onerror=null;fin({fatal:(e&&e.message)||'worker'})};lt=setTimeout(()=>{pyKill();fin({timeout:true,load:true})},90000);p.w.postMessage({id:id,code:code})})}
 async function runPy(btn){
  const box=btn.closest('.code');const code=box.querySelector('pre').textContent;
@@ -880,11 +888,17 @@ async function runPy(btn){
   if(r.timeout&&r.load){window.__pyok=0;out.innerHTML=head('<div class="pye">محرك بايثون ماتحمّلش في الوقت المناسب. اتأكد من النت وجرّب تاني.</div>')}
   else if(r.timeout){window.__pyok=0;out.innerHTML=head('<div class="pye">الكود خد أكتر من ١٥ ثانية واتوقف قبل ما يعلّق الصفحة. غالبًا فيه لفة مش بتخلص (while True) أو حساب تقيل جدًا. ظبطه وجرّب تاني.</div>')}
   else if(r.fatal){window.__pyok=0;out.innerHTML=head('<div class="pye">محرك بايثون ماتحمّلش. اتأكد من النت وجرّب تاني.</div>')}
-  else{window.__pyok=1;let h='';if(r.err)h+='<div class="pyn">الكود وقف بخطأ:</div><pre class="pye">'+esc(r.err)+'</pre>';if(r.out)h+='<pre>'+esc(r.out)+'</pre>';if(!h)h='<div class="pyn">تم التشغيل من غير مخرجات. جرّب تضيف print عشان تشوف النتيجة.</div>';out.innerHTML=head(h)}
+  else{window.__pyok=1;let h='';
+   if(r.err){const e=r.err;const lines=code.split('\n');const src=(e.line&&lines[e.line-1])?lines[e.line-1].trim():'';
+    h+='<div class="pyn">الكود وقف بخطأ:</div><pre class="pye">'+esc(e.type+(e.msg?': '+e.msg:''))+'</pre>';
+    if(src)h+='<div class="pyn">السطر '+e.line+':</div><pre>'+esc(src)+'</pre>'}
+   if(r.out)h+='<pre>'+esc(r.out)+'</pre>';
+   if(!h)h='<div class="pyn">تم التشغيل من غير مخرجات. جرّب تضيف print عشان تشوف النتيجة.</div>';out.innerHTML=head(h)}
  }
  catch(e){out.innerHTML=head('<div class="pye">حصلت مشكلة وأنا بشغّل الكود. جرّب تاني.</div>')}
  finally{btn.disabled=false;btn.textContent='▶ تشغيل';const x=out.querySelector('.pyx');if(x)x.onclick=()=>{out.style.display='none'}}
 }
+
 
 function md0(src){src=String(src).replace(/\r\n?/g,'\n');const blocks=[];let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,'')]);return '\u0000'+(blocks.length-1)+'\u0000'});
  const L=t.split('\n');let o='',i=0;
