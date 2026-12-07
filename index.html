@@ -1121,11 +1121,11 @@ async function csSearch(q){
  });
  box.classList.add('on');
 }
-function side(on){$('side').classList.toggle('open',on);$('ov').classList.toggle('show',on);document.body.classList.toggle('drawer',!!on)}
+let _sg=0;function side(on){if(on===false)_sg=Date.now();$('side').classList.toggle('open',on);$('ov').classList.toggle('show',on);document.body.classList.toggle('drawer',!!on)}
 
 try{const _cs=$('cs'),_cx=$('csx');if(_cs){_cs.oninput=csFilter;_cs.addEventListener('keydown',e=>{if(e.key==='Escape'){_cs.value='';csFilter();_cs.blur()}})}if(_cx)_cx.onclick=()=>{const e=$('cs');if(e){e.value='';csFilter();e.focus()}}}catch(_){}
-{const _sx=$('sidex');if(_sx){_sx.onclick=()=>side(false);_sx.onpointerup=()=>side(false)}}document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
-$('menu').onclick=()=>{loadList();side(true)};$('ov').onclick=()=>side(false);
+{const _sx=$('sidex');if(_sx){_sx.onclick=e=>{try{e.stopPropagation();e.preventDefault()}catch(_){}side(false)}}}document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
+$('menu').onclick=()=>{if(Date.now()-_sg<350)return;loadList();side(true)};$('ov').onclick=()=>side(false);
 
 function greetS(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';return h<5?'لسه صاحي'+nn+'؟ 🌙':h<12?'صباح الخير'+nn+' ☀️':h<17?'أهلاً'+nn+' 👋':'مساء الخير'+nn+' 🌙'}
 function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';
