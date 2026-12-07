@@ -588,9 +588,10 @@ body.light .xopt{background:#fff}body.light .xq{background:#fff}body.light .xopt
 #side.open{transform:none}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;position:relative;z-index:1}
 .shead h3{margin:0;font-size:17px;font-weight:700;color:var(--txt);letter-spacing:0}
-#sidex{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.12);
+#sidex{width:34px;height:34px;flex:0 0 auto;position:relative;border-radius:50%;border:1px solid rgba(255,255,255,.12);
  background:rgba(255,255,255,.05);color:var(--txt);font-size:15px;line-height:1;cursor:pointer;transition:.2s}
 #sidex:hover{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.5)}#sidex{touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center}
+#sidex::after{content:"";position:absolute;inset:-5px;border-radius:0}
 #newc{width:100%;border:0;border-radius:15px;padding:12px;font:inherit;font-size:15px;font-weight:700;color:#04241f;
  background:linear-gradient(135deg,#2dd4bf,#22c3a6);box-shadow:0 8px 26px rgba(45,212,191,.30);margin:0 0 12px;cursor:pointer;
  position:relative;z-index:1;transition:transform .18s,box-shadow .18s}
