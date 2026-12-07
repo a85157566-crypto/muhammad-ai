@@ -814,8 +814,42 @@ async function provAgg(days){
     return await r.json();
   }catch(_){return null}
 }
+/* ===== stage 3: per-route policy from measured numbers ===== */
+const POLT=5*60*1000;const POLC={t:0,by:{}};
+function polBuild(rows){
+  const by={};
+  for(const r of (rows||[])){
+    const k=String(r&&r.route||''),p=String(r&&r.provider||'');
+    if(!k||!PROV[p])continue;
+    const o=by[k]||(by[k]={prov:{},sum:0,n:0,avg:0,dead:0});
+    const ok=+r.ok||0,att=+r.att||0,avg=+r.avg_ms||0;
+    o.prov[p]={att:att,ok:ok,fail:+r.fail||0,avg:avg,latn:+r.lat_n||0};
+    if(ok>0&&avg>0){o.sum+=avg;o.n++}
+  }
+  for(const k in by){const o=by[k];o.avg=o.n?Math.round(o.sum/o.n):0;
+    const fl=k==='chat'?6000:20000,cp=k==='chat'?24000:40000;
+    o.dead=o.avg?Math.min(cp,Math.max(fl,o.avg*3)):fl}
+  return by}
+async function polRefresh(){
+  if(Date.now()-POLC.t<POLT)return POLC.by;
+  POLC.t=Date.now();
+  try{const rows=await provAgg(7);if(Array.isArray(rows))POLC.by=polBuild(rows)}catch(_){}
+  return POLC.by}
+function polOf(route){
+  const base=RORDER[route]||RORDER.chat;const b=POLC.by&&POLC.by[route];
+  if(!b||!b.n)return {order:base.slice(),dead:route==='chat'?6000:20000,bad:[],src:'default',avg:0};
+  const keep=[],bad=[];
+  for(const id of base){const m=b.prov[id];
+    if(m&&m.att>=3&&m.ok>0&&(m.fail/m.att)>=0.5){bad.push(id);continue}
+    keep.push(id)}
+  let order=keep;
+  if(route==='chat'){const known=keep.filter(function(id){const m=b.prov[id];return m&&m.att>=3&&m.ok>0});
+    known.sort(function(x,y){return (b.prov[x].avg||0)-(b.prov[y].avg||0)});
+    order=known.concat(keep.filter(function(id){return known.indexOf(id)<0}))}
+  return {order:order.concat(bad),dead:b.dead,bad:bad,src:'measured',avg:b.avg};
+}
 function routeOf(c){if(c&&c.code)return 'code';if(c&&c.heavy)return 'heavy';return 'chat'}
-function planOf(route){const o=RORDER[route]||RORDER.chat;const now=Date.now();const hot=[],warn=[],cold=[];
+function planOf(route){const o=polOf(route).order;const now=Date.now();const hot=[],warn=[],cold=[];
   for(const id of o){const p=pst(id);if(p.cool>now)cold.push(id);else if(p.streak>=2)warn.push(id);else hot.push(id)}
   cold.sort((a,b)=>pst(a).cool-pst(b).cool);
   return hot.concat(warn,cold)}
@@ -826,9 +860,10 @@ async function callProv(id,sys,ms,out,c){
   if(id==='gemini'){out.gdead=c.gdead||0;try{return await gemini(sys,ms,c.gopt,null,out,c.chain)}finally{out.gdead=0}}
   return null}
 async function runPlan(route,sys,ms,out,c){
-  const order=planOf(route);const tried=[];
+  const order=planOf(route);const tried=[];const dl=polOf(route).dead;const T1=Date.now();
   for(const id of order){
     if(out&&out.unsafe)break;
+    if(Date.now()-T1>dl)break;
     if(c.stop&&c.stop())break;
     if(out)out.err=null;
     const t1=Date.now();let txt=null;
@@ -1219,9 +1254,10 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
-   if(url==='/api/providers'){const agg=await provAgg(7);return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg})}
+   if(url==='/api/providers'){const agg=await provAgg(7);try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')}})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
+    try{polRefresh()}catch(_){}
     let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
@@ -1317,16 +1353,17 @@ module.exports=async(req,res)=>{
     if(tf===1||tf===true||tf==='1'){out.skip=['groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop()),'gemini:'+FAST[0]]}
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
+     const _P=polOf('chat');const _DL=_P.dead;const _BAD=_P.bad||[];
      const sysS=sysAll;const sysG=game?G[game]+RULE:(mem+coreP+tline);const maxT=mode==='voice'?260:(game?1200:mtok);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
-     for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
-     if(!op&&pst('cf').cool<=Date.now()&&Date.now()-T00<15000){const c1=Date.now();let t=null;try{t=await cfChat(sysG,ms,out,maxT)}catch(_){}
+     for(const gm of GM){if(_BAD.indexOf('groq')>=0)break;if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>Math.min(14000,_DL))break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
+     if(!op&&_BAD.indexOf('cf')<0&&pst('cf').cool<=Date.now()&&Date.now()-T00<Math.min(15000,_DL)){const c1=Date.now();let t=null;try{t=await cfChat(sysG,ms,out,maxT)}catch(_){}
       if(t&&String(t).trim().length>1){pNote('cf','ok',Date.now()-c1);op={first:t,model:'cloudflare',abort:()=>{},next:async()=>null}}
       else{pNote('cf','fail',Date.now()-c1);if(out)(out.pd=out.pd||[]).push(['cf','conn',Date.now()-c1]);pst('cf').cool=Date.now()+COOLMS.fail}}
-     if(!op&&pst('or').cool<=Date.now()&&Date.now()-T00<20000){const o1=Date.now();let t=null;try{t=await orouter(sysG,ms,out,T00)}catch(_){}
+     if(!op&&_BAD.indexOf('or')<0&&pst('or').cool<=Date.now()&&Date.now()-T00<Math.min(20000,_DL)){const o1=Date.now();let t=null;try{t=await orouter(sysG,ms,out,T00)}catch(_){}
       if(t&&String(t).trim().length>1){pNote('or','ok',Date.now()-o1);op={first:t,model:out.model||'openrouter',abort:()=>{},next:async()=>null}}
       else{pNote('or','fail',Date.now()-o1);if(out)(out.pd=out.pd||[]).push(['or','conn',Date.now()-o1]);pst('or').cool=Date.now()+COOLMS.fail}}
-     if(!op&&pst('gemini').cool<=Date.now()){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
+     if(!op&&_BAD.indexOf('gemini')<0&&pst('gemini').cool<=Date.now()){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
      if(op){const _w=op.model==='cloudflare'?'cf':(op.model==='groq'?'groq':(String(op.model).indexOf('openrouter')===0?'or':'gemini'));pNote(_w,'ok',Date.now()-T00);if(out)(out.pd=out.pd||[]).push([_w,'ok',Date.now()-T00])}
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
