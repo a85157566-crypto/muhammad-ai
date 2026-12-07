@@ -1,4 +1,4 @@
-const C='muhammad-ai-v15',A=['/','/manifest.json','/api/icon-192.png','/api/icon-512.png','/api/apple-touch-icon.png'];
+const C='muhammad-ai-v16',A=['/','/manifest.json','/api/icon-192.png','/api/icon-512.png','/api/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
