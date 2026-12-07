@@ -856,13 +856,13 @@ const HCT=10*60*1000;
 const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null}};
 let HCK=0;
 async function hcProbe(id){
-  const out={t0:Date.now()};const t1=Date.now();let txt=null;
+  const out={t0:Date.now()-49000};const t1=Date.now();let txt=null;
   const ping=[{role:'user',parts:[{text:'ping'}]}];
   try{
     if(id==='groq')txt=await groq('Reply with the single word OK and nothing else.',ping,out,128);
     else if(id==='cf')txt=await cfChat('Reply with the single word OK and nothing else.',ping,out,128);
-    else if(id==='or'){const o2={t0:Date.now(),orLimit:1,orTmo:9000,orMaxTok:128};txt=await orouter('Reply with the single word OK.',ping,o2,Date.now())}
-    else if(id==='gemini'){const o2={gdead:Date.now()+9000};txt=await gemini('Reply with the single word OK.',ping,{temperature:0,maxOutputTokens:128},null,o2,['gemini-3.5-flash-lite','gemini-3.5-flash'])}
+    else if(id==='or'){const o2={t0:Date.now()-49000,orLimit:1,orTmo:5000,orMaxTok:128};txt=await orouter('Reply with the single word OK.',ping,o2,Date.now())}
+    else if(id==='gemini'){const o2={gdead:Date.now()+4000};txt=await gemini('Reply with the single word OK.',ping,{temperature:0,maxOutputTokens:128},null,o2,['gemini-3.5-flash-lite','gemini-3.5-flash'])}
   }catch(_){}
   const dt=Date.now()-t1;const cls=(out&&out.err&&out.err.cls)||'';
   const good=!(out&&out.err)&&!!(txt&&String(txt).trim());
@@ -875,7 +875,9 @@ async function hcProbe(id){
 function hcMaybe(){
   try{
     const now=Date.now();if(now-HCK<60000)return;
+    const top=(planOf('chat').order||[])[0];
     const ids=Object.keys(HCS).filter(function(id){const h=HCS[id],p=pst(id);
+      if(id===top)return false;
       if(now-(h.t||0)<HCT)return false;
       if(p.rl&&now-p.rl<120000)return false;
       return true});
