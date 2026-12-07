@@ -853,6 +853,10 @@ function polOf(route){
     order=known.concat(keep.filter(function(id){return known.indexOf(id)<0}))}
   return {order:order.concat(bad),dead:b.dead,bad:bad,src:'measured',avg:b.avg};
 }
+/* مزوّد اتجرّب النهاردة وولا مرة نجح (في أي مسار): منبدأش بيه في مسار الحساب */
+function provDead0(id){let att=0,ok=0;
+  for(const k in POLC.by){const m=POLC.by[k]&&POLC.by[k].prov&&POLC.by[k].prov[id];if(m){att+=m.att||0;ok+=m.ok||0}}
+  return att>=3&&ok===0}
 /* ===== stage 4: active health probes ===== */
 const HCT=10*60*1000;
 const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null}};
@@ -1459,11 +1463,12 @@ module.exports=async(req,res)=>{
     const _plain=!isImg&&!file&&!tools.length&&!game;
     if(!a&&_plain)a=await runPlan(routeOf({code:isCode}),sysAll,ms,out,{maxTok:isCode?8000:mtok,code:isCode,chain:chain,gdead:isCode?Date.now()+9000:Date.now()+6000,gopt:{temperature:0.4,maxOutputTokens:isCode?9000:mtok}});
     if(!a&&!_plain){
-    if(ffq)out.gdead=Date.now()+(tools.length?4500:6000);if(!a)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
-    out.gdead=0;
+    const _gDead=provDead0('gemini');/* لو gemini جرّب النهاردة وولا مرة نجح: الحساب يروح لـ groq الأول بدل ما نحرق ٤.٥ ثانية على دورات فاشلة */
+    if(!a&&_gDead&&tools.length&&!isImg&&!isCode&&!file&&Date.now()-T0<20000)a=await groq(sysAll,ms,out,0);
+    if(!a&&!_gDead){if(ffq)out.gdead=Date.now()+(tools.length?4500:6000);a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);out.gdead=0}
     /* حساب: الدورة اللي فوق (بأداة الكود) هي الحاجة الوحيدة اللي محتاجين gemini فيها. لو فشلت، خد أسرع مزوّد بالإحصائيات على طول بدل ما نصرف الباقي على gemini تاني — ده اللي كان بيحرق بوابة groq (9 ثانية) ويخلّي الرد «السيرفرات مزحومة» بعد 12 ثانية. */
-    if(!a&&tools.length&&!isImg&&!isCode&&!file&&Date.now()-T0<22000)a=await groq(sysAll,ms,out,0);
-    if(!a&&tools.length&&!isImg){out.gdead=Date.now()+4000;}if(!a&&tools.length&&!isImg)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));
+    if(!a&&!_gDead&&tools.length&&!isImg&&!isCode&&!file&&Date.now()-T0<22000)a=await groq(sysAll,ms,out,0);
+    if(!a&&!_gDead&&tools.length&&!isImg){out.gdead=Date.now()+4000;a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));out.gdead=0}
     if(!a&&isImg)a=await visFB(sysAll,ms,out,T0);
     out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<26000:Date.now()-T0<46000))a=await groq(sysAll,ms,out,isCode?8000:0);
     if(!a&&!file&&(ffq?Date.now()-T0<32000:Date.now()-T0<47000))a=await orouter(sysAll,ms,out,T0,isCode?ORM_CODE:null);
