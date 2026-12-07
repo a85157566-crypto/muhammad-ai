@@ -835,8 +835,8 @@ async function condense(t){
 async function gemini(sys,contents,gc,tools,out,models){
  const at=out?(out.attempts=out.attempts||[]):null;const tg=tools&&tools.length?'+tools':'';
  const sk=(out&&out.skip)||[];const lst=(models||MODELS).filter(m=>!sk.includes('gemini:'+m));const live=lst.filter(m=>!(COOL[m]>Date.now()));
- for(const M of (live.length?live:lst)){
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
+ for(const M of (live.length?live:lst)){if(out&&out.gdead&&Date.now()>=out.gdead)break;
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000),(out&&out.gdead)?Math.max(800,out.gdead-Date.now()):1e9)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
    const j=await r.json();const cand=j.candidates&&j.candidates[0];const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(_){if(at)at.push(M+tg+':net')}}
  return null}
 
@@ -1204,18 +1204,19 @@ module.exports=async(req,res)=>{
      const sysS=(game?G[game]+RULE:sysBase)+mem;const sysG=(game?G[game]+RULE:(isFree?TEACH+SYSF:SYSF)+SCOPE)+mem;const maxT=mode==='voice'?260:(game?1200:2200);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
-     if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>24000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
+     if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
       const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');
       try{let t;while((t=await op.next())!==null){full+=t;res.write(JSON.stringify({d:t})+'\n');if(Date.now()-T00>50000){op.abort();break}}}catch(_){}
       if(full.trim().length<2){
        try{op.abort()}catch(_){}
-       let a2=null;const leftf=()=>52000-(Date.now()-T00);
-       if(leftf()>4500){try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST)}catch(_){}}
-       if(!a2&&leftf()>3500){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
-       if(!a2&&leftf()>3500){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
-       if(!a2&&leftf()>3500){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
+       let a2=null;out.gdead=Date.now()+4000;
+       try{a2=await gemini(sysS,ms,{temperature:0.5,maxOutputTokens:3000},null,out,FAST.slice(0,1))}catch(_){}
+       out.gdead=0;
+       if(!a2){try{a2=await groq(sysS,ms,out,0)}catch(_){}}
+       if(!a2){try{a2=await orouter(sysS,ms,out,T00)}catch(_){}}
+       if(!a2){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
       if(full.trim().length<2){res.write(JSON.stringify({done:1,error:'الخدمة مشغولة، حاول تاني بعد شوية'})+'\n');return res.end()}
@@ -1223,13 +1224,13 @@ module.exports=async(req,res)=>{
       res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
-    const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
-    if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
-    if(!a&&tools.length&&!isImg)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
+    const ffq=!mode&&!file&&!exam&&!game;const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
+    if(ffq)out.gdead=Date.now()+6000;if(!a)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
+    out.gdead=0;if(!a&&tools.length&&!isImg){out.gdead=Date.now()+5000;}if(!a&&tools.length&&!isImg)a=await gemini((game?G[game]+RULE:sysBase)+mem,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.5,maxOutputTokens:isCode?9000:3000},null,out,chain||MODELS.slice(1));
     if(!a&&isImg)a=await visFB(sysBase+mem,ms,out,T0);
-    if(!a&&!file&&Date.now()-T0<46000)a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
-    if(!a&&!file&&Date.now()-T0<47000)a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
-    if(!a&&!file&&Date.now()-T0<48000)a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
+    out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<9000:Date.now()-T0<46000))a=await groq((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?8000:0);
+    if(!a&&!file&&(ffq?Date.now()-T0<12000:Date.now()-T0<47000))a=await orouter((game?G[game]+RULE:sysBase)+mem,ms,out,T0,isCode?ORM_CODE:null);
+    if(!a&&!file&&(ffq?Date.now()-T0<14000:Date.now()-T0<48000))a=await cfChat((game?G[game]+RULE:sysBase)+mem,ms,out,isCode?6000:0);
     if(!a){try{console.error('chat-fail',JSON.stringify(out.attempts||[]))}catch(_){}return send(res,502,{error:'الخدمة مشغولة، حاول تاني بعد شوية',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
