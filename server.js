@@ -769,6 +769,57 @@ const DETAIL_RE=/بالتفصيل|مفصّل|مفصل|لخّص|لخص|ملخص|�
 const EXPLAIN_RE=/اشرح|شرح|وضّح|وضّحلي|فهمني|فّهمني/;
 function tierOf(q){q=String(q||'');if(DETAIL_RE.test(q))return 'detail';if(EXPLAIN_RE.test(q)||q.length>90)return 'explain';return 'short'}
 const COOL={};
+/* ================= stage 1: provider registry + router =================
+   One place that knows the providers, their order per route, their health and
+   their cooldown. Nothing here holds a key: the adapters read keys from env. */
+const PROV={
+  groq:{kind:'fast'},
+  cf:{kind:'fast'},
+  or:{kind:'fast'},
+  gemini:{kind:'quality'}
+};
+const RORDER={
+  chat:['groq','cf','or','gemini'],
+  stream:['groq','cf','or','gemini'],
+  heavy:['gemini','groq','or','cf'],
+  code:['gemini','groq','or','cf']
+};
+const COOLMS={conn:15000,timeout:20000,rate:60000,s5:45000,empty:25000,auth:1800000,fail:20000};
+const PST={};
+function pst(id){return PST[id]||(PST[id]={cool:0,ok:0,fail:0,cls:{},lat:[],last:0,streak:0})}
+function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
+  if(cls==='ok'){p.ok++;p.streak=0;p.cool=0;if(ms>0){p.lat.push(ms);if(p.lat.length>60)p.lat.shift()}}
+  else{p.fail++;p.cls[cls]=(p.cls[cls]||0)+1;p.streak++}}
+function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
+function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
+function routeOf(c){if(c&&c.code)return 'code';if(c&&c.heavy)return 'heavy';return 'chat'}
+function planOf(route){const o=RORDER[route]||RORDER.chat;const now=Date.now();const hot=[],cold=[];
+  for(const id of o){const p=pst(id);(p.cool>now?cold:hot).push(id)}
+  cold.sort((a,b)=>pst(a).cool-pst(b).cool);
+  return hot.concat(cold)}
+async function callProv(id,sys,ms,out,c){
+  if(id==='groq')return groq(sys,ms,out,c.maxTok);
+  if(id==='cf')return cfChat(sys,ms,out,c.code?6000:0);
+  if(id==='or')return orouter(sys,ms,out,out.t0,c.code?ORM_CODE:null);
+  if(id==='gemini'){out.gdead=c.gdead||0;try{return await gemini(sys,ms,c.gopt,null,out,c.chain)}finally{out.gdead=0}}
+  return null}
+async function runPlan(route,sys,ms,out,c){
+  const order=planOf(route);const tried=[];
+  for(const id of order){
+    if(c.stop&&c.stop())break;
+    const t1=Date.now();let txt=null;
+    try{txt=await callProv(id,sys,ms,out,c)}catch(_){txt=null}
+    const dt=Date.now()-t1;
+    if(txt&&String(txt).trim().length>1){pNote(id,'ok',dt);if(out)out.plan=tried.concat(id+':ok');return txt}
+    const cls=(out&&out.err&&out.err.cls)||(txt?'empty':'fail');if(out)out.err=null;
+    pNote(id,cls,dt);tried.push(id+':'+cls);
+    pst(id).cool=Date.now()+COOLMS[cls];
+  }
+  if(out)out.plan=tried;
+  return null}
+/* ================= end stage 1 ================= */
+
+
 const SYS_CODE=`أنت "محمد"، مهندس برمجيات مصري خبير وشغلان جدًا، متخصص في تعليم البرمجة لطلبة جامعية: بتكتب كود نظيف شغال وبتشرح بالعامية المصرية البسيطة. قواعد ثابتة في أي رد برمجة: (1) ابدأ بسطر واحد يلخص اللي هتعمله أو فكرة الحل. (2) الكود كامل وجاهز للتشغيل فورًا: ممنوع الاختصار أو الأماكن الفاضية أو تعليقات زي باقي الكود هنا، وممنوع تقطيع الكود مهما طال. الكود والتعليقات جواه بالإنجليزي، والشرح بره بالمصري. (3) أفضل الممارسات: أسماء متغيرات واضحة، معالجة أخطاء في الأماكن المهمة، وتعليقات قصيرة تشرح الفكرة مش الواضح. لو فيه أكتر من حل اختار الأبسط والأوضح، ولو الحل الأحسن أعقد اذكره باختصار. (4) بعد الكود اشرح بالمصري في نقاط قصيرة: الفكرة العامة، أهم السطور، والأخطاء الشائعة اللي المبتدئين بيقعوا فيها هنا. (5) لو الطلب تصليح كود: حدد المشكلة الأول في سطر، وبعدها الكود المُصلح كامل، وبعدها ليه المشكلة كانت بتحصل. لو الطلب شرح كود: اشرح السطور المهمة بالترتيب من غير ما تعيد كتابة الكود كله. (6) لو الطلب موقع أو صفحة ويب: ملف HTML واحد كامل ومتكامل (CSS جوه وسم style وJS جوه script) يشتغل فور فتحه في المتصفح، من غير مكتبات خارجية ولا روابط CDN ولا صور خارجية، متجاوب مع الموبايل، ولو المحتوى عربي خليه dir=rtl وlang=ar. (7) حط كل كود جوه بلوك ماركداون باسم لغته زي python أو html أو javascript. ممنوع LaTeX وعلامات $. (8) اختم بسطر واحد فيه اقتراح خطوة تالية (تحسين أو إضافة أو تدريب). لو الطلب ناقص تفاصيل افترض أنسب افتراض واذكره في سطر.`;
 const ORM_CODE=['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'];
 const ORM=['google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-26b-a4b-it:free'];
@@ -1137,6 +1188,7 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
+   if(url==='/api/providers')return send(res,200,{ts:Date.now(),routes:RORDER,prov:pStats()});
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj}=await body(req);
@@ -1237,7 +1289,14 @@ module.exports=async(req,res)=>{
      const sysS=sysAll;const sysG=game?G[game]+RULE:(mem+coreP+tline);const maxT=mode==='voice'?260:(game?1200:mtok);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
      for(const gm of GM){if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>14000)break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
-     if(!op){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
+     if(!op&&pst('cf').cool<=Date.now()&&Date.now()-T00<15000){const c1=Date.now();let t=null;try{t=await cfChat(sysG,ms,out,maxT)}catch(_){}
+      if(t&&String(t).trim().length>1){pNote('cf','ok',Date.now()-c1);op={first:t,model:'cloudflare',abort:()=>{},next:async()=>null}}
+      else{pNote('cf','fail',Date.now()-c1);pst('cf').cool=Date.now()+COOLMS.fail}}
+     if(!op&&pst('or').cool<=Date.now()&&Date.now()-T00<20000){const o1=Date.now();let t=null;try{t=await orouter(sysG,ms,out,T00)}catch(_){}
+      if(t&&String(t).trim().length>1){pNote('or','ok',Date.now()-o1);op={first:t,model:out.model||'openrouter',abort:()=>{},next:async()=>null}}
+      else{pNote('or','fail',Date.now()-o1);pst('or').cool=Date.now()+COOLMS.fail}}
+     if(!op&&pst('gemini').cool<=Date.now()){for(const M of FAST){if(COOL[M]>Date.now())continue;if(Date.now()-T00>6000)break;op=await openStream('gemini',sysS,ms,M,5000,3000,out);if(op)break}}
+     if(op&&op.model==='groq')pNote('groq','ok',Date.now()-T00);
      if(op){
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
       const ttft=Date.now()-T00;let full=op.first;if(st){res.write(JSON.stringify({d:st})+'\n');full=st+op.first}res.write(JSON.stringify({d:op.first})+'\n');
@@ -1252,20 +1311,23 @@ module.exports=async(req,res)=>{
        if(!a2){try{a2=await cfChat(sysS,ms,out,0)}catch(_){}}
        if(a2){const pre=String(full||'').trim();full=(pre?pre+'\n\n':'')+a2;res.write(JSON.stringify({d:full})+'\n')}
       }
-      if(full.trim().length<2){try{console.error('chat-fail',JSON.stringify({tier:tier,code:false,stream:true,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[]}))}catch(_){}res.write(JSON.stringify({done:1,error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.'})+'\n');return res.end()}
+      if(full.trim().length<2){try{console.error('chat-fail',JSON.stringify({tier:tier,code:false,stream:true,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[],plan:out.plan||[]}))}catch(_){}res.write(JSON.stringify({done:1,error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.'})+'\n');return res.end()}
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
       res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     const ffq=!mode&&!file&&!exam&&!game;const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
-    if(!a&&!isImg&&!file&&!tools.length&&!game){try{a=await groq(sysAll,ms,out,isCode?8000:mtok)}catch(_){}}
+    const _plain=!isImg&&!file&&!tools.length&&!game;
+    if(!a&&_plain)a=await runPlan(routeOf({code:isCode}),sysAll,ms,out,{maxTok:isCode?8000:mtok,code:isCode,chain:chain,gdead:isCode?Date.now()+9000:Date.now()+6000,gopt:{temperature:0.4,maxOutputTokens:isCode?9000:mtok}});
+    if(!a&&!_plain){
     if(ffq)out.gdead=Date.now()+6000;if(!a)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},isImg?null:tools,out,isImg?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash']:chain);
     out.gdead=0;if(!a&&tools.length&&!isImg){out.gdead=Date.now()+5000;}if(!a&&tools.length&&!isImg)a=await gemini(sysAll,ms,game?{temperature:0.9,maxOutputTokens:1200}:{temperature:0.4,maxOutputTokens:isCode?9000:mtok},null,out,chain||MODELS.slice(1));
     if(!a&&isImg)a=await visFB(sysAll,ms,out,T0);
     out.gdead=0;if(!a&&!file&&(ffq?Date.now()-T0<9000:Date.now()-T0<46000))a=await groq(sysAll,ms,out,isCode?8000:0);
     if(!a&&!file&&(ffq?Date.now()-T0<12000:Date.now()-T0<47000))a=await orouter(sysAll,ms,out,T0,isCode?ORM_CODE:null);
     if(!a&&!file&&(ffq?Date.now()-T0<14000:Date.now()-T0<48000))a=await cfChat(sysAll,ms,out,isCode?6000:0);
-    if(!a){try{console.error('chat-fail',JSON.stringify({tier:tier,code:!!isCode,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[]}))}catch(_){}return send(res,502,{error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
+    }
+    if(!a){try{console.error('chat-fail',JSON.stringify({tier:tier,code:!!isCode,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[],plan:out.plan||[]}))}catch(_){}return send(res,502,{error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.',...(dbg?{dbg:{attempts:out.attempts||[]}}:{})});}
     let proInfo=null;
     if(pro===true&&plain&&!file&&!isCode&&mode!=='voice'&&!game){
      proInfo={draft:out.model||'gemini',review:null,final:null};const el=()=>Date.now()-T0;
