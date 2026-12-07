@@ -859,16 +859,18 @@ async function hcProbe(id){
   const out={t0:Date.now()};const t1=Date.now();let txt=null;
   const ping=[{role:'user',parts:[{text:'ping'}]}];
   try{
-    if(id==='groq')txt=await groq('Reply with the single word OK.',ping,out,8);
-    else if(id==='cf')txt=await cfChat('Reply with the single word OK.',ping,out,8);
-    else if(id==='or'){const o2={t0:Date.now(),orLimit:1,orTmo:8000,orMaxTok:8};txt=await orouter('Reply with the single word OK.',ping,o2,Date.now())}
-    else if(id==='gemini'){const o2={gdead:Date.now()+8000};txt=await gemini('Reply with the single word OK.',ping,{temperature:0,maxOutputTokens:8},null,o2,['gemini-3.5-flash-lite','gemini-3.5-flash'])}
+    if(id==='groq')txt=await groq('Reply with the single word OK and nothing else.',ping,out,128);
+    else if(id==='cf')txt=await cfChat('Reply with the single word OK and nothing else.',ping,out,128);
+    else if(id==='or'){const o2={t0:Date.now(),orLimit:1,orTmo:9000,orMaxTok:128};txt=await orouter('Reply with the single word OK.',ping,o2,Date.now())}
+    else if(id==='gemini'){const o2={gdead:Date.now()+9000};txt=await gemini('Reply with the single word OK.',ping,{temperature:0,maxOutputTokens:128},null,o2,['gemini-3.5-flash-lite','gemini-3.5-flash'])}
   }catch(_){}
-  const dt=Date.now()-t1;const good=!!(txt&&String(txt).trim());
-  HCS[id]={t:Date.now(),ok:good,ms:dt};
-  pNote(id,good?'ok':'fail',dt);
-  if(!good){const e=out&&out.err;const cls=(e&&e.cls)||'conn';pst(id).cool=Date.now()+Math.min(COOLMS[cls]||20000,300000)}
-  try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'health',p_prov:id,p_att:1,p_ok:good?1:0,p_fail:good?0:1,p_cls:good?'':((out&&out.err&&out.err.cls)||'conn'),p_lat:dt,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}
+  const dt=Date.now()-t1;const cls=(out&&out.err&&out.err.cls)||'';
+  const good=!(out&&out.err)&&!!(txt&&String(txt).trim());
+  const prev=(HCS[id]&&HCS[id].bad)||0;
+  HCS[id]={t:Date.now(),ok:good,ms:dt,cls:good?'':(cls||'empty'),bad:good?0:prev+1};
+  if(good){try{if(pst(id).cool>Date.now()){pst(id).cool=0;pst(id).streak=0}}catch(_){}}
+  else if(HCS[id].bad>=2&&cls&&cls!=='empty'){try{pst(id).cool=Date.now()+Math.min(COOLMS[cls]||20000,300000)}catch(_){}}
+  try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'health',p_prov:id,p_att:1,p_ok:good?1:0,p_fail:good?0:1,p_cls:good?'':(cls||'empty'),p_lat:dt,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}
   return good}
 function hcMaybe(){
   try{
@@ -889,11 +891,14 @@ function monOf(rows){
     const p=String((r&&r.provider)||'x');
     const o=by[p]||(by[p]={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0});
     const att=+r.att||0,ok=+r.ok||0,fail=+r.fail||0,tin=+r.tok_in||0,tout=+r.tok_out||0,c=+r.cost||0;
-    if(r.route==='health'){o.probes+=att;tot.probes+=att;continue}
+    if(r.route==='health'){o.probes+=att;tot.probes+=att;
+      o.hAtt=(o.hAtt||0)+att;o.hOk=(o.hOk||0)+ok;o.hFail=(o.hFail||0)+fail;
+      const a=+r.avg_ms||0;const w=Math.max(att,1);if(a>0){o.hSum=(o.hSum||0)+a*w;o.hN=(o.hN||0)+w}
+      continue}
     o.att+=att;o.ok+=ok;o.fail+=fail;o.tin+=tin;o.tout+=tout;o.cost+=c;
     tot.att+=att;tot.ok+=ok;tot.fail+=fail;tot.tin+=tin;tot.tout+=tout;tot.cost+=c;
   }
-  for(const p in by){const o=by[p];o.okPct=o.att?Math.round(1000*o.ok/o.att)/10:null}
+  for(const p in by){const o=by[p];o.okPct=o.att?Math.round(1000*o.ok/o.att)/10:null;o.hAvg=o.hN?Math.round(o.hSum/o.hN):null}
   return {window_days:7,byProvider:by,total:tot,
     costNote:'Cost is recorded only where a provider reports it in its own response. OpenRouter reports a per-request cost and our models there are :free, so it comes back 0. Groq, Cloudflare and Gemini on their free tiers return token counts but no per-request price, so their cost stays 0 instead of being estimated.',
     tokenNote:'Token counts come from each provider response. A streamed answer only reports usage if the provider sends a final usage chunk, so a few streamed calls may show 0 tokens.'};
