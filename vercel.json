@@ -2,7 +2,7 @@
  "version": 2,
  "builds": [
   {
-   "src": "server.js",
+   "src": "2-server.js",
    "use": "@vercel/node",
    "config": {
     "maxDuration": 60
@@ -40,15 +40,15 @@
  "routes": [
   {
    "src": "/(apple-touch-icon|apple-touch-icon-precomposed)\\.png",
-   "dest": "/server.js"
+   "dest": "/2-server.js"
   },
   {
    "src": "/favicon\\.ico",
-   "dest": "/server.js"
+   "dest": "/2-server.js"
   },
   {
    "src": "/api/(.*)",
-   "dest": "/server.js"
+   "dest": "/2-server.js"
   },
   {
    "src": "/admin",
