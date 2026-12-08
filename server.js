@@ -1238,10 +1238,10 @@ const RLM=new Map();
 function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
 const TTS_STYLE='شاب مصري ودود وذكي بيتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
 let TTS38OFF=0,STT38OFF=0;
-async function gem38TTS(text){
+async function gem38TTS(text,tmo){
  if(TTS38OFF>Date.now())throw new Error('cool');
  const M=E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
  let j=null;try{j=await r.json()}catch(_){}
  if(!r.ok){if(r.status===429)TTS38OFF=Date.now()+60000;else if(r.status>=500)TTS38OFF=Date.now()+10000;else if(r.status===404||r.status===400)TTS38OFF=Date.now()+300000;throw new Error('g38-'+r.status+':'+String((j&&j.error&&(j.error.message||j.error.status))||'').replace(/[^\x20-\x7e]/g,'').slice(0,80))}
  let d=null,mt='';(function w(o){if(d||!o||typeof o!=='object')return;if(typeof o.data==='string'&&o.data.length>2000){d=o.data;mt=String(o.mime_type||o.mimeType||'');return}for(const k in o)w(o[k])})(j);
@@ -1284,7 +1284,7 @@ module.exports=async(req,res)=>{
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
    {const t0=Date.now();let why='',o=null;
-    if(!(E.TTS_ENGINE==='edge')){try{o=await gem38TTS(t)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
+    if(!(E.TTS_ENGINE==='edge')){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
     if(!o){try{o=await edgeTTS(t)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
     if(o){res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Ms':String(Date.now()-t0),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
     try{res.setHeader('X-TTS-Err',why.replace(/[^\x20-\x7e]/g,'').slice(0,160))}catch(_){}
