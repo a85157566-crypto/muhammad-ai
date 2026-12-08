@@ -802,6 +802,9 @@ function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
 function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
 function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
 function provDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(_){return new Date().toISOString().slice(0,10)}}
+/* counts every /api/tts call so /admin can show today's voice usage */
+async function ttsBump(prov,ok,cls,ms){
+ try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'tts',p_prov:String(prov||'none').slice(0,20),p_att:1,p_ok:ok?1:0,p_fail:ok?0:1,p_cls:String(cls||'').slice(0,40),p_lat:+ms||0,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}}
 function usgPut(out,id,i,o,c){if(!out)return;const u=out.usg||(out.usg={});u[id]={i:+i||0,o:+o||0,c:+c||0}}
 async function provFlush(route,out){
   try{
@@ -936,7 +939,7 @@ function hcMaybe(){
 async function provPayload(){
   const agg=await provAgg(7);
   try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}
-  return {ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg),gm:GMP.res,gmT:GMP.t,gml:(GMP.list&&GMP.list.arr)||[],gmlSt:(GMP.list&&GMP.list.st)||0,gm38:GM38}}
+  return {ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg),gm:GMP.res,gmT:GMP.t,gml:(GMP.list&&GMP.list.arr)||[],gmlSt:(GMP.list&&GMP.list.st)||0,gm38:GM38,tts:(function(){try{const dd=provDay();const rows=(Array.isArray(agg)?agg:[]).filter(r=>r&&r.route==='tts'&&r.day===dd);const sum=k=>rows.filter(r=>String(r.provider||'')===k).reduce((s,r)=>s+(+r.att||0),0);const g38=sum('gemini38'),edge=rows.filter(r=>String(r.provider||'').indexOf('edge')===0).reduce((s,r)=>s+(+r.att||0),0);return {day:dd,g38:g38,edge:edge,fail:sum('none'),cool:Math.max(0,Math.round((TTS38OFF-Date.now())/1000)),mode:(E.TTS_ENGINE==='edge'?'edge':'auto')}}catch(_){return {day:'',g38:0,edge:0,fail:0,cool:0,mode:'auto'}}})()}}
 function monOf(rows){
   const by={},tot={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0};
   for(const r of (rows||[])){
@@ -1280,13 +1283,18 @@ module.exports=async(req,res)=>{
   {const SH={'/api/og-card.jpg':['image/jpeg',AS.OG||ICON_512||''],'/favicon.ico':['image/x-icon',AS.FAV||ICON_192||''],'/api/favicon-32.png':['image/png',AS.FAV32||ICON_192||'']};const sh=SH[url];if(sh){res.writeHead(200,{'Content-Type':sh[0],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(sh[1],'base64'))}}
   {const IM={'/api/icon-maskable-512.png':ICON_MASKABLE,'/api/icon-192.png':ICON_192,'/api/icon-512.png':ICON_512,'/api/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon-precomposed.png':ICON_APPLE,'/favicon.ico':ICON_192};
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
-  if(url==='/api/tts'){const t=(new URL(req.url,'http://x').searchParams.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
+  if(url==='/api/tts'){const UQ=new URL(req.url,'http://x').searchParams;
+   const t=(UQ.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
-   {const t0=Date.now();let why='',o=null;
-    if(!(E.TTS_ENGINE==='edge')){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
-    if(!o){try{o=await edgeTTS(t)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
-    if(o){res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Ms':String(Date.now()-t0),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});return res.end(o.buf)}
+   {const ENG=String(UQ.get('eng')||'').toLowerCase();const edgeOnly=(ENG==='edge'||E.TTS_ENGINE==='edge');const gemOnly=(ENG==='gemini');
+    const t0=Date.now();let why='',o=null;
+    if(!edgeOnly){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
+    if(!o&&!gemOnly){try{o=await edgeTTS(t)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
+    const dms=Date.now()-t0;
+    if(o){res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Ms':String(dms),'X-TTS-Force':(edgeOnly?'edge':(gemOnly?'gemini':'auto')),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});res.end(o.buf);
+     await ttsBump(o.eng==='gemini38'?'gemini38':'edge',1,'',dms);return}
+    await ttsBump('none',0,why.slice(0,40),dms);
     try{res.setHeader('X-TTS-Err',why.replace(/[^\x20-\x7e]/g,'').slice(0,160))}catch(_){}
     return send(res,502,{error:'tts-failed',detail:why.slice(0,120)})}}
 
