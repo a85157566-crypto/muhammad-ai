@@ -863,14 +863,14 @@ function provDead0(id){let att=0,ok=0;
 /* ===== gemini model inventory: which model ids the free key can actually reach ===== */
 const GMPROBE=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-transcribe','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];
 const GMP={t:0,busy:0,res:[],list:null};
-async function gmProbeOne(id){
+async function gmProbeOne(id,extra,tag,tmo){
  const t0=Date.now();
  try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+id+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(12000),body:JSON.stringify({contents:[{role:'user',parts:[{text:'قل: تم'}]}],generationConfig:{temperature:0,maxOutputTokens:24}})});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+id+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||12000),body:JSON.stringify({contents:[{role:'user',parts:[{text:'قل: تم'}]}],generationConfig:{temperature:0,maxOutputTokens:24,...(extra||{})}})});
   let j=null;try{j=await r.json()}catch(_){}
   const c=j&&j.candidates&&j.candidates[0];const txt=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
-  return {id:id,st:r.status,ms:Date.now()-t0,ok:!!(r.ok&&String(txt).trim()),e:r.ok?'':String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)};
- }catch(e){return {id:id,st:0,ms:Date.now()-t0,ok:false,e:String((e&&e.message)||e).slice(0,50)}}
+  return {id:tag||id,st:r.status,ms:Date.now()-t0,ok:!!(r.ok&&String(txt).trim()),e:r.ok?'':String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)};
+ }catch(e){return {id:tag||id,st:0,ms:Date.now()-t0,ok:false,e:String((e&&e.message)||e).slice(0,50)}}
 }
 async function gmList(){
  try{
@@ -885,7 +885,8 @@ async function gmProbeAll(){
  try{
   const out=[];
   for(const id of GMPROBE)out.push(await gmProbeOne(id));
-  {const f38=out.find(x=>x.id==='gemini-3.8-flash');if(f38)GM38={ok:!!(f38.ok&&f38.ms<6000),ms:f38.ms,t:Date.now()}}
+  out.push(await gmProbeOne('gemini-3.8-flash',{thinkingConfig:{thinkingBudget:0}},'gemini-3.8-flash(z)',20000));
+  {const f38=out.find(x=>x.id==='gemini-3.8-flash(z)');if(f38)GM38={ok:!!(f38.ok&&f38.ms<5000),ms:f38.ms,t:Date.now()}}
   try{
    const t0=Date.now();
    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
@@ -1077,7 +1078,7 @@ async function openStream(kind,sys,contents,model,ttfb,maxTok,out){
    const bd={model,messages:msgs.slice(-9),max_tokens:maxTok,temperature:0.4,stream:true,stream_options:{include_usage:true}};if(/gpt-oss/.test(model)){bd.reasoning_effort='low';bd.include_reasoning=false}
    r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.GROQ_API_KEY},signal:ac.signal,body:JSON.stringify(bd)})}
   else{
-   r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:maxTok}})})}
+   r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:ac.signal,body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:maxTok,...(model==='gemini-3.8-flash'?{thinkingConfig:{thinkingBudget:0}}:{})}})})}
   if(!r.ok||!r.body){clearTimeout(tm);if(out)(out.attempts=out.attempts||[]).push(tag+':'+r.status+'@'+(Date.now()-t1));if(kind==='gemini'){if(r.status===429)COOL[model]=Date.now()+60000;else if(r.status===503)COOL[model]=Date.now()+12000}try{ac.abort()}catch(_){}return null}
   const parse=ln=>{if(!ln.startsWith('data:'))return '';const d=ln.slice(5).trim();if(!d||d==='[DONE]')return '';try{const j=JSON.parse(d);
    try{if(kind==='groq'){if(j.usage)usgPut(out,'groq',j.usage.prompt_tokens,j.usage.completion_tokens,0)}else if(j.usageMetadata)usgPut(out,'gemini',j.usageMetadata.promptTokenCount,j.usageMetadata.candidatesTokenCount,0)}catch(_2){}
@@ -1099,7 +1100,7 @@ async function gemini(sys,contents,gc,tools,out,models){
  const at=out?(out.attempts=out.attempts||[]):null;const tg=tools&&tools.length?'+tools':'';
  const sk=(out&&out.skip)||[];const lst=(models||MODELS).filter(m=>!sk.includes('gemini:'+m));const live=lst.filter(m=>!(COOL[m]>Date.now()));
  for(const M of (live.length?live:lst)){if(out&&out.gdead&&Date.now()>=out.gdead)break;
-  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000),(out&&out.gdead)?Math.max(800,out.gdead-Date.now()):1e9)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...(gc?{generationConfig:gc}:{}),...(tools&&tools.length?{tools}:{})})});
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(Math.min(Math.min((out&&out.tmo&&out.tmo[M])||TMO[M]||12000,(out&&out.t0)?Math.max(3000,52000-(Date.now()-out.t0)):12000),(out&&out.gdead)?Math.max(800,out.gdead-Date.now()):1e9)),body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents,...((gc||M==='gemini-3.8-flash')?{generationConfig:(M==='gemini-3.8-flash'?{...(gc||{}),thinkingConfig:{thinkingBudget:0}}:(gc||{}))}:{}),...(tools&&tools.length?{tools}:{})})});
    const j=await r.json();const cand=j.candidates&&j.candidates[0];
    if(j&&j.usageMetadata)usgPut(out,'gemini',j.usageMetadata.promptTokenCount,j.usageMetadata.candidatesTokenCount,0);const a=cand&&cand.content&&(cand.content.parts||[]).map(p=>p.text||'').join('');if(at)at.push(M+tg+':'+(a?'ok':(j.error?(j.error.code||r.status):r.status)));if(!a){const ec=j.error&&(j.error.code||r.status);if(ec===429)COOL[M]=Date.now()+60000;else if(ec===503)COOL[M]=Date.now()+12000;setErr(out,'gemini',ec?clsStatus(ec):'empty',ec===429?60000:0)}if(a){if(out){out.model=M;out.grounded=!!(cand.groundingMetadata&&cand.groundingMetadata.groundingChunks&&cand.groundingMetadata.groundingChunks.length);out.cex=(cand.content.parts||[]).some(p=>p.executableCode||p.codeExecutionResult)}return a}}catch(e){setErr(out,'gemini',clsNet(e));if(at)at.push(M+tg+':net')}}
  return null}
