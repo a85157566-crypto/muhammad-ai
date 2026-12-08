@@ -1217,7 +1217,9 @@ function speak(btn){
  const b=btn.closest('.bub');if(!b)return;
  const t=spText(b);if(!t)return;
  if(!window.Audio||!window.fetch)return spLocal(btn,t);
- const parts=[];let x=t;while(x.length>520){let c=x.lastIndexOf(' ',520);if(c<200)c=520;parts.push(x.slice(0,c));x=x.slice(c).trim()}
+ const parts=[];let x=t;
+ {const m0=x.match(/^[\s\S]{20,150}?[.!؟?\n،,]/);if(m0&&x.length>m0[0].length+40){parts.push(m0[0].trim());x=x.slice(m0[0].length).trim()}}
+ while(x.length>520){let c=x.lastIndexOf(' ',520);if(c<200)c=520;parts.push(x.slice(0,c));x=x.slice(c).trim()}
  if(x)parts.push(x);if(parts.length>3)parts.length=3;
  spStop();spBtn=btn;spPlay=true;spLbl(btn,'⏹ إيقاف');
  const get=i=>i<parts.length?fetch('/api/tts?t='+encodeURIComponent(parts[i])).then(r=>r.ok?r.blob():Promise.reject(0)).then(bl=>bl.size?URL.createObjectURL(bl):null).catch(()=>null):null;
