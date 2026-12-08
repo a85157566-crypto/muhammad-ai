@@ -1382,6 +1382,14 @@ module.exports=async(req,res)=>{
     try{res.setHeader('X-STT-Engine',eng)}catch(_){}
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
    if(url==='/api/providers'){if(Date.now()-GMP.t>600000&&!GMP.busy)gmProbeAll();return send(res,200,await provPayload())}
+   if(url==='/api/gm1'){
+    const w0=rlim(u.id||u.email,'gm1',8,60000);if(w0)return send(res,429,{error:'slow'});
+    const uq=new URL(req.url,'http://x').searchParams;
+    const m=(uq.get('m')||'gemini-3.8-flash').slice(0,60);
+    const z=uq.get('z')!=='0';
+    const r1=await gmProbeOne(m,z?{thinkingConfig:{thinkingBudget:0}}:null,'one',20000);
+    if(m==='gemini-3.8-flash'&&z)GM38={ok:!!(r1.ok&&r1.ms<5000),ms:r1.ms,t:Date.now()};
+    return send(res,200,{...r1,gm38:GM38})}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
