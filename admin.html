@@ -19,6 +19,8 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <div style="color:var(--mut);font-size:13px">آخر ٧ أيام من نفس بيانات <span dir="ltr">/api/providers</span>. التكلفة صفر معناها إن المزوّد مش بيعلن سعر لكل طلب على الخطة المجانية (Groq و Cloudflare و Gemini)، مش إن الخدمة مجانية للأبد؛ OpenRouter هو الوحيد اللي بيرجّع تكلفة، وموديلاتنا هناك :free فبترجع صفر.</div>
 <div class="cards" id="pvtot" style="margin-top:10px"></div>
 <div class="cards" id="pvprov" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+<h2>الصوت 🔊</h2>
+<div class="box" id="pvtts" style="color:var(--mut)">بيتحمّل…</div>
 <h2>سياسة كل مسار 🧭</h2>
 <div id="pvpol"></div>
 <h2>مساعد الأدمن 🤖</h2>
@@ -132,6 +134,8 @@ function pvCard(p,o,h,hc){
   'الأعطال: '+cls+'<br>'+
   'آخر فحص صحة: '+last+(hc.ms!=null?' · '+msA(hc.ms):'')+((h&&h.hAtt)?(' · فحوصات: '+ar(h.hOk)+'/'+ar(h.hAtt)):'')+
   '</div></div>'}
+function setVoice(v){try{if(v)localStorage.setItem('voice_eng',v);else localStorage.removeItem('voice_eng')}catch(_){}
+ const m=document.getElementById('m');if(m)m.textContent=v?('الصوت اتقفل على '+v+' في المتصفح ده. افتح الموقع عشان يشتغل.'):'الصوت رجع تلقائي. افتح الموقع عشان يشتغل.'}
 async function loadProv(){
  const tot=document.getElementById('pvtot'),box=document.getElementById('pvprov'),pl=document.getElementById('pvpol');
  try{
@@ -155,6 +159,13 @@ async function loadProv(){
     '<div style="margin-top:7px">الترتيب: '+order+'</div>'+
     '<div style="margin-top:6px;font-size:13.5px;color:var(--mut)">مهلة المسار: '+ar(Math.round((q.dead||0)/1000))+' ثانية · متوسط مقاس: '+(q.avg?msA(q.avg):'—')+'</div>'+
     '<div style="margin-top:3px;font-size:13.5px;color:var(--mut)">'+why+'</div></div>'}).join('');
+  const tb=document.getElementById('pvtts');
+  if(tb){const v=(d&&d.tts)||{};const md=v.mode||'auto';const cool=(+v.cool>0)?('مقفول مؤقتًا '+ar(+v.cool)+' ثانية'):'متاح';
+   tb.innerHTML='<div style="color:#e2dfd9"><b>صوت Gemini النهاردة:</b> '+ar(v.g38||0)+' مقطع · <b>Edge:</b> '+ar(v.edge||0)+' مقطع'+((+v.fail)?(' · <span style="color:#d99">فشل '+ar(v.fail)+'</span>'):'')+'</div>'
+    +'<div style="margin-top:5px;font-size:13.5px">حالة Gemini دلوقتي: '+cool+' · الوضع: '+(md==='edge'?'مقفول على Edge':'تلقائي (Gemini الأول وبعده Edge)')+'</div>'
+    +'<div style="margin-top:9px;color:#e2dfd9">اقفل الصوت قبل العرض:</div>'
+    +'<div style="margin-top:4px"><button class="o" onclick="setVoice(\'\')">تلقائي</button> <button class="o" onclick="setVoice(\'gemini\')">Gemini دايمًا</button> <button class="o" onclick="setVoice(\'edge\')">Edge دايمًا (المضمون)</button></div>'
+    +'<div style="margin-top:7px;font-size:12.5px">القفل بيتحفظ في المتصفح ده بس، ومش بيأثر على الطلبة. من الموبايل: <span dir="ltr">muhammad-ai.vercel.app/?voice=edge</span></div>'}
  }catch(e){tot.innerHTML='';box.innerHTML='<div class="box" style="color:#d99">خطأ: '+e.message+'</div>';pl.innerHTML=''}
 }
 loadProv();
