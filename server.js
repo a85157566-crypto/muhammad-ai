@@ -857,6 +857,32 @@ function polOf(route){
 function provDead0(id){let att=0,ok=0;
   for(const k in POLC.by){const m=POLC.by[k]&&POLC.by[k].prov&&POLC.by[k].prov[id];if(m){att+=m.att||0;ok+=m.ok||0}}
   return att>=3&&ok===0}
+/* ===== gemini model inventory: which model ids the free key can actually reach ===== */
+const GMPROBE=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-transcribe','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];
+const GMP={t:0,busy:0,res:[]};
+async function gmProbeOne(id){
+ const t0=Date.now();
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+id+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(12000),body:JSON.stringify({contents:[{role:'user',parts:[{text:'قل: تم'}]}],generationConfig:{temperature:0,maxOutputTokens:24}})});
+  let j=null;try{j=await r.json()}catch(_){}
+  const c=j&&j.candidates&&j.candidates[0];const txt=((c&&c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
+  return {id:id,st:r.status,ms:Date.now()-t0,ok:!!(r.ok&&String(txt).trim()),e:r.ok?'':String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)};
+ }catch(e){return {id:id,st:0,ms:Date.now()-t0,ok:false,e:String((e&&e.message)||e).slice(0,50)}}
+}
+async function gmProbeAll(){
+ if(GMP.busy)return GMP.res;GMP.busy=1;
+ try{
+  const out=[];
+  for(const id of GMPROBE)out.push(await gmProbeOne(id));
+  try{
+   const t0=Date.now();
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
+   const ct=r.headers.get('content-type')||'';let j=null;try{j=await r.json()}catch(_){}
+   out.push({id:'tts:gemini-3.8-flash-tts',st:r.status,ms:Date.now()-t0,ok:r.ok,e:r.ok?ct:String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)});
+  }catch(e){out.push({id:'tts:gemini-3.8-flash-tts',st:0,ms:0,ok:false,e:String((e&&e.message)||e).slice(0,50)})}
+  GMP.res=out;GMP.t=Date.now();
+ }catch(_){}finally{GMP.busy=0}
+ return GMP.res}
 /* ===== stage 4: active health probes ===== */
 const HCT=10*60*1000;
 const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null}};
@@ -896,7 +922,7 @@ function hcMaybe(){
 async function provPayload(){
   const agg=await provAgg(7);
   try{if(Array.isArray(agg)){POLC.by=polBuild(agg);POLC.t=Date.now()}}catch(_){}
-  return {ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg)}}
+  return {ts:Date.now(),routes:RORDER,prov:pStats(),agg:agg,pol:{chat:polOf('chat'),code:polOf('code'),heavy:polOf('heavy')},hc:HCS,mon:monOf(agg),gm:GMP.res,gmT:GMP.t}}
 function monOf(rows){
   const by={},tot={att:0,ok:0,fail:0,tin:0,tout:0,cost:0,probes:0};
   for(const r of (rows||[])){
@@ -1327,7 +1353,7 @@ module.exports=async(req,res)=>{
     const txt=await gemini('أنت ناسخ صوتي دقيق.',[{role:'user',parts:[{text:'انسخ الكلام المنطوق في التسجيل ده حرفيًا زي ما اتقال بالظبط (غالبًا بالعامية المصرية)، من غير أي شرح أو ترجمة أو زيادة. لو مفيش كلام مفهوم في التسجيل رد بكلمة واحدة: صمت'},{inlineData:{mimeType:mime,data:audio}}]}],{temperature:0});
     const clean=(txt||'').trim();
     return send(res,200,{text:(!clean||clean==='صمت'||clean.length<2)?'':clean})}
-   if(url==='/api/providers')return send(res,200,await provPayload())
+   if(url==='/api/providers'){if(Date.now()-GMP.t>600000&&!GMP.busy)gmProbeAll();return send(res,200,await provPayload())}
    if(url==='/api/me')return send(res,200,me(u,p));
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
