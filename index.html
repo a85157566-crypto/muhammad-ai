@@ -879,7 +879,7 @@ body.light *::-webkit-scrollbar-thumb{background:rgba(20,120,110,.35)}
 <dialog id="memd" style="width:92%;max-width:420px"><b>🧠 ذاكرتي</b><div style="color:var(--mut);font-size:13px;margin:6px 0">اكتب معلومات عنك (تخصصك، سنتك، مواد الامتحانات، طريقة الشرح اللي تفضلها). الذكاء الاصطناعي هيستخدمها في كل محادثة.</div><textarea id="memt" maxlength="1500" placeholder="مثال: أنا طالب سنة تانية نظم معلومات إدارية، امتحان المحاسبة يوم 20، بفضّل الشرح بأمثلة بسيطة."></textarea><button class="btn" id="mems">حفظ</button> <button class="x" id="meml" style="margin-top:8px">✨ حدّثها من محادثتي</button> <button class="x" id="memc" style="margin-top:8px">🗑 امسح الذاكرة</button><div id="memn" style="color:var(--mut);font-size:12px;margin-top:6px"></div><br><button class="x" onclick="document.getElementById('memd').close()">إغلاق</button></dialog>
 <dialog id="dlg">
  <b>الاشتراك الشهري</b><div class="pr">١٠٠ جنيه في الشهر، لفترة محدودة</div>
- <div style="color:var(--mut);font-size:15px">أسئلة من غير حدود وأسئلة تدريب. عشان تشترك كلّمني على واتساب: 01289898058</div>
+ <div style="color:var(--mut);font-size:15px">أسئلة من غير الحد اليومي، وأسئلة تدريب. عشان تشترك كلّمني على واتساب: 01289898058</div>
  <a class="btn" href="https://wa.me/201289898058?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20Muhammad%20AI">اشترك عبر واتساب</a><br>
  <button class="x" onclick="document.getElementById('dlg').close()">إغلاق</button>
 </dialog>
@@ -888,7 +888,7 @@ const $=id=>document.getElementById(id),list=$('list'),sc=$('scroll'),q=$('q');l
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const sv=s=>{localStorage.setItem('sess',JSON.stringify(s));tok=s.access_token};
 function cnt(m){try{const _hs=document.querySelector('header .hsub');if(_hs){if(m.subscribed){_hs.textContent='PRO ✓';_hs.onclick=null;_hs.style.cursor='default'}else{_hs.textContent='اشترك';_hs.onclick=()=>document.getElementById('dlg').showModal();_hs.style.cursor=''}}}catch(_){}
-$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):(m.limit-m.used<=0?'خلّصت أسئلتك المجانية':'باقي لك '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' سؤال مجاني'+(m.limit-m.used<=2?' ✨':''))}
+$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):(m.limit-m.used<=0?'خلصت أسئلتك النهاردة':'باقي لك '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' سؤال النهاردة'+(m.limit-m.used<=2?' ✨':''))}
 async function api(p,o={}){let r=null,j=null;try{r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});try{j=await r.json()}catch(_){j=null}}catch(e){j=null}
  if(j===null){const st=r?r.status:0;j={error:st===429?'بتبعت طلبات كتير بسرعة. استنى لحظات وجرّب تاني.':(st>=500||st===0)?'الخدمة وقعت مؤقتًا. جرّب تاني بعد لحظة.':st===401?'الجلسة انتهت. سجّل دخول تاني.':'حصلت مشكلة في الاتصال. جرّب تاني.',__retry:1}}
  return {s:r?r.status:0,j}}
@@ -1048,7 +1048,7 @@ list.addEventListener('click',e=>{const t=e.target;
  else if(t.dataset.share){const b=t.closest('.bub');const txt=(b.dataset.raw||'').slice(0,1400);if(navigator.share){navigator.share({title:'Muhammad AI',text:txt,url:'https://muhammad-ai.vercel.app'}).catch(()=>{})}else{navigator.clipboard.writeText(txt+'\n\n— Muhammad AI\nhttps://muhammad-ai.vercel.app');t.textContent='اتنسخ ✓';setTimeout(()=>t.textContent='🔗 مشاركة',1400)}}
  else if(t.dataset.re&&!busy)regen()});
 function add(t,c){return c==='u'?bubble('u',t):bubble('m',t)}
-function wall(){const d=document.createElement('div');d.className='wall';d.innerHTML='خلصت الأسئلة المجانية. عشان تشترك (١٠٠ جنيه في الشهر، لفترة محدودة) كلّمني على واتساب: 01289898058<br><a class="btn" href="https://wa.me/201289898058">اشترك عبر واتساب</a>';list.append(d);sc.scrollTop=1e9}
+function wall(){const d=document.createElement('div');d.className='wall';d.innerHTML='خلصت أسئلتك النهاردة (١٥ سؤال). بترجع تاني بعد نص الليل 🌙<br><a href="#" id="wsub" style="color:var(--mut);font-size:13px;text-decoration:underline">لو حابب تكمل من غير الحد اليومي، الاشتراك متاح</a>';list.append(d);sc.scrollTop=1e9;try{document.getElementById('wsub').onclick=e=>{e.preventDefault();document.getElementById('dlg').showModal()}}catch(_){}}
 function setBusy(on){$('go').innerHTML=on?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';$('go').classList.toggle('stop',on)}
 async function ensureConv(title){if(cur)return cur;const r=await sbr('conversations',{method:'POST',body:JSON.stringify({title:title.slice(0,40),game:game})});if(r&&r[0]){cur=r[0].id;loadList()}return cur}
 async function saveMsg(role,content){if(!cur)return null;const r=await sbr('messages',{method:'POST',body:JSON.stringify({conv_id:cur,role,content:content.slice(0,30000)})});sbr('conversations?id=eq.'+cur,{method:'PATCH',body:JSON.stringify({updated_at:new Date().toISOString()})});return r&&r[0]?r[0].id:null}
@@ -1649,7 +1649,7 @@ $('sst').onclick=async()=>{side(false);const d=$('std');d.innerHTML='<b>📊 إ�
  const strongest=rated.length?rated[0][0]:null;
  const hrs=Math.floor((st.mins||0)/60),mins=(st.mins||0)%60;
  d.innerHTML='<b>📊 إحصائياتي</b><div class="stg">'
- +'<div class="stb"><div class="stn">'+ar(me?me.used:'؟')+(me&&!me.subscribed?' / '+ar(me.limit):'')+'</div><small>سؤال استخدمته'+(me&&me.subscribed?' (اشتراك فعّال ✓)':'')+'</small></div>'
+ +'<div class="stb"><div class="stn">'+ar(me?me.used:'؟')+(me&&!me.subscribed?' / '+ar(me.limit):'')+'</div><small>سؤال النهاردة'+(me&&me.subscribed?' (اشتراك فعّال ✓)':'')+'</small></div>'
  +'<div class="stb"><div class="stn">'+ar(dl.pts||0)+' ⭐</div><small>نقاط التحدي · ستريك '+ar(dl.streak||0)+' يوم 🔥</small></div>'
  +'<div class="stb"><div class="stn">'+(hrs?ar(hrs)+' س و ':'')+ar(mins)+' د</div><small>مذاكرة بومودورو · '+ar(st.sess||0)+' جلسة</small></div>'
  +'<div class="stb"><div class="stn">'+ar(ms.length)+'</div><small>خطأ محفوظ · '+ar(Object.keys(sr).length)+' مراجعة</small></div></div>'
@@ -1870,4 +1870,4 @@ body.light .acts button[data-copy],body.light .acts button[data-re]{background:r
 @keyframes pop2{from{opacity:1;transform:translateY(6px)}to{opacity:1;transform:none}}
 .row{animation:pop2 .22s ease both}
 @media (max-width:380px){.acts{gap:6px 8px}.acts button{min-height:32px;padding:0 9px;font-size:12.5px}}
-</style><style id="pol35">@keyframes s4in{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}</style><style id="pol41">@media (min-width:1000px){#panel{padding-bottom:132px}}</style></style><script>window.addEventListener('load',function(){try{if(window.matchMedia('(min-width:1000px)').matches&&typeof loadList==='function')loadList()}catch(e){}});</script></body></html>
+</style><style id="pol35">@keyframes s4in{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}</style><style id="pol42">@media (min-width:1000px){#panel{padding-bottom:132px}}</style></style><script>window.addEventListener('load',function(){try{if(window.matchMedia('(min-width:1000px)').matches&&typeof loadList==='function')loadList()}catch(e){}});</script></body></html>
