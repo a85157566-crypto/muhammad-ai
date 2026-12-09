@@ -1303,6 +1303,7 @@ module.exports=async(req,res)=>{
 
 
   if(url==='/api/duo'&&req.method==='POST'){
+   {const _tk=(req.headers.authorization||'').replace(/^Bearer /,'');const _uu=await user(_tk);if(!_uu)return send(res,401,{error:'سجّل الدخول الأول'})}
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'duo',8,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية'})}
    const b=await body(req).catch(()=>({}));
    const LONG=b.long===true||b.long===1;const src=String(b.text||'').replace(/\s+/g,' ').trim().slice(0,LONG?6000:3000);
