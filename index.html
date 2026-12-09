@@ -1141,13 +1141,64 @@ $('menu').onclick=()=>{if(Date.now()-_sg<350)return;loadList();side(true)};$('ov
 function greetS(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';return h<5?'لسه صاحي'+nn+'؟ 🌙':h<12?'صباح الخير'+nn+' ☀️':h<17?'أهلاً'+nn+' 👋':'مساء الخير'+nn+' 🌙'}
 function greet(){const n=localStorage.getItem('nm')||'',h=new Date().getHours(),nn=n?' يا '+n:'';
  return h<5?'لسه صاحي'+nn+'؟ 🌙 ربنا يوفقك، أنا معاك.':h<12?'صباح الخير'+nn+' ☀️ يلا نبدأ يومنا.':h<17?'أهلاً'+nn+' 👋 عامل إيه؟ أقدر أساعدك في إيه؟':'مساء الخير'+nn+' 🌙 تحب نعمل إيه؟'}
+/* ---- خطة مذاكرة محفوظة + نتائجي ---- */
+const PLK='plan_v1',RSK='exres_v1';
+const plLoad=()=>{try{return JSON.parse(localStorage.getItem(PLK)||'null')}catch(_){return null}};
+const plSave=p=>{try{localStorage.setItem(PLK,JSON.stringify(p))}catch(_){}};
+function plDlg(){let d=$('pld');if(!d){d=document.createElement('dialog');d.id='pld';d.style.cssText='width:94%;max-width:440px;border:1px solid var(--line);border-radius:18px;background:var(--card,#101826);color:var(--txt);padding:16px;direction:rtl';document.body.append(d)}return d}
+function plParse(t){let s=String(t||'').replace(/```[a-z]*/gi,'').trim();const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return null;
+ try{const o=JSON.parse(s.slice(a,b+1));if(!o||!Array.isArray(o.days))return null;
+  o.days=o.days.filter(d=>d&&Array.isArray(d.items)&&d.items.length).map(d=>({d:String(d.d||'').slice(0,40),items:d.items.filter(i=>i&&i.t).map(i=>({sub:String(i.sub||'').slice(0,30),t:String(i.t).slice(0,140),min:Math.max(5,Math.min(240,parseInt(i.min)||30)),done:!!i.done}))}));
+  return o.days.length?{days:o.days}:null}catch(_){return null}}
+function plProg(p){let t=0,d=0;(p.days||[]).forEach(x=>x.items.forEach(i=>{t++;if(i.done)d++}));return{t,d}}
+function plRender(p){const d=plDlg(),g=plProg(p),pc=g.t?Math.round(g.d*100/g.t):0;
+ d.innerHTML='<b>📅 خطتي</b><div style="color:var(--mut);font-size:13px;margin:4px 0 8px">خلصت '+ar(g.d)+' من '+ar(g.t)+' — الخطة محفوظة على الجهاز ده</div>'
+ +'<div style="height:8px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden;margin-bottom:10px"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#2ea3a3,#7ad9c6)"></i></div>'
+ +p.days.map((day,di)=>'<div style="margin:10px 0;border-top:1px solid var(--line);padding-top:8px"><b style="font-size:14.5px">'+EH(day.d)+'</b>'
+  +day.items.map((it,ii)=>'<label style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:14.5px;'+(it.done?'opacity:.55;text-decoration:line-through':'')+'"><input type="checkbox" data-d="'+di+'" data-i="'+ii+'"'+(it.done?' checked':'')+' style="margin-top:3px;width:18px;height:18px;flex:0 0 auto"><span>'+EH(it.t)+'<small style="display:block;color:var(--mut);font-size:12.5px">'+EH(it.sub||'')+' · '+ar(it.min)+' دقيقة</small></span></label>').join('')+'</div>').join('')
+ +'<button class="btn" id="plnew">خطة جديدة</button> <button class="x" id="plx2" style="margin-top:8px">إغلاق</button>';
+ if(!d.open)d.showModal();
+ d.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{const day=p.days[+c.dataset.d],it=day&&day.items[+c.dataset.i];if(!it)return;it.done=c.checked;plSave(p);plRender(p)});
+ $('plnew').onclick=()=>{try{localStorage.removeItem(PLK)}catch(_){}planOpen()};
+ $('plx2').onclick=()=>d.close()}
+function planOpen(){const p=plLoad();if(p&&p.days&&p.days.length)return plRender(p);
+ const d=plDlg(),src=localStorage.getItem('plan_src')||'';
+ d.innerHTML='<b>📅 خطة مذاكرة محفوظة</b><div style="color:var(--mut);font-size:13px;margin:4px 0 10px">اكتب موادك ومواعيد امتحاناتك، وأنا أعمل خطة يوم بيوم تتعلّم عليها وتفضل محفوظة.</div>'
+ +'<label style="font-size:13.5px">المواد ومواعيد الامتحانات</label><textarea id="plin" rows="3" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:10px 12px;font:inherit;margin:4px 0 10px" placeholder="مثال: محاسبة امتحان ٢٠/١٢، إحصاء ٢٤/١٢، برمجة مشروع ٢٨/١٢">'+EH(src)+'</textarea>'
+ +'<div style="display:flex;gap:8px"><div style="flex:1"><label style="font-size:13.5px">كام يوم</label><select id="pldn" style="width:100%;padding:9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"><option value="5">٥ أيام</option><option value="7" selected>أسبوع</option><option value="10">١٠ أيام</option><option value="14">أسبوعين</option></select></div>'
+ +'<div style="flex:1"><label style="font-size:13.5px">ساعات في اليوم</label><select id="plhr" style="width:100%;padding:9px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>'
+ +'<div id="plerr" style="color:#d99;font-size:13.5px;min-height:18px;margin-top:6px"></div>'
+ +'<button class="btn" id="plgo">اعمل الخطة</button><br><button class="x" id="plx" style="margin-top:8px">إغلاق</button>';
+ if(!d.open)d.showModal();$('plx').onclick=()=>d.close();
+ $('plgo').onclick=async()=>{const txt=($('plin').value||'').trim();if(txt.length<4)return $('plerr').textContent='اكتب موادك الأول';
+  localStorage.setItem('plan_src',txt.slice(0,600));$('plgo').disabled=true;$('plgo').textContent='بجهّز الخطة...';$('plerr').textContent='';
+  let memo='';try{memo=localStorage.getItem('memo')||''}catch(_){}
+  const pr='اعمل خطة مذاكرة عملية لطالب جامعي مصري (نظم معلومات). المواد ومواعيد الامتحانات: '+txt
+   +'\nعدد الأيام: '+$('pldn').value+'، ساعات المذاكرة المتاحة في اليوم: '+$('plhr').value+'.'
+   +(memo?'\nمعلومات عن الطالب: '+String(memo).slice(0,300):'')
+   +'\nقسّم كل يوم لبلوكات من ٣٠ لـ٩٠ دقيقة، وغطّي كل المواد بالترتيب، وخلّي آخر يوم أو اتنين مراجعة وأسئلة. خلّي كل بند عملي ومحدد (الفصل/الموضوع اللي يذاكره).'
+   +'\nأعد JSON فقط بدون أي كلام قبله أو بعده بالشكل ده بالظبط: {"days":[{"d":"السبت ١٣/١٢","items":[{"sub":"محاسبة","t":"مراجعة القيد المزدوج وأمثلة","min":45}]}]}';
+  try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({q:pr})});
+   if(j.wall){d.close();wall();return}
+   const ans=String(j.answer||'');const p2=plParse(ans);
+   if(!p2){$('plerr').textContent='مقدرتش أجهّز الخطة، جرّب تاني';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة';return}
+   cnt(j);p2.createdAt=Date.now();plSave(p2);plRender(p2)}
+  catch(_){$('plerr').textContent='مش عارف أتصل';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة'}}}
+function exSave(o){try{const a=JSON.parse(localStorage.getItem(RSK)||'[]');a.unshift(o);localStorage.setItem(RSK,JSON.stringify(a.slice(0,40)))}catch(_){}}
+function resOpen(){const d=plDlg();let a=[];try{a=JSON.parse(localStorage.getItem(RSK)||'[]')}catch(_){}
+ d.innerHTML='<b>📊 نتائجي</b><div style="color:var(--mut);font-size:13px;margin:4px 0 10px">آخر امتحاناتك ودرجاتك</div>'
+ +(a.length?a.map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px"><span>'+EH(String(r.sub||'امتحان').slice(0,40))+'<small style="display:block;color:var(--mut);font-size:12.5px">'+new Date(r.t).toLocaleDateString('ar-EG')+'</small></span><b style="color:'+(r.pct>=85?'#7ad9c6':r.pct>=60?'#e5c07b':'#e08a8a')+'">'+ar(r.sc)+'/'+ar(r.n)+'</b></div>').join(''):'<div style="color:var(--mut);font-size:14px;padding:10px 0">لسه مفيش امتحانات محفوظة. اعمل امتحان من «اختبرني» وهيتحفظ هنا.</div>')
+ +'<br><button class="x" id="plx3">إغلاق</button>';
+ if(!d.open)d.showModal();$('plx3').onclick=()=>d.close()}
+
 const STARTS=[['📘','اشرحلي حاجة صعبة','بالتفصيل وبمثال',()=>{q.value='اشرحلي ببساطة وبمثال: ';q.focus()}],
 ['🎨','ولّدلي صورة','اوصفها وأنا أرسمها',()=>{setImg(true)}],
 ['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك',()=>openDaily()],
 ['📄','لخّصلي محاضرتي','ارفع PDF أو صورة',()=>{q.value='لخّصلي الملف ده في نقاط مرتبة وأهم ما يجي في الامتحان';$('file').click()}],
 ['📝','اختبرني','امتحان بتصحيح وتايمر',()=>exSetup()],
 ['🎮','ألعاب ذكية','١٠ ألعاب للتسلية والمراجعة',()=>$('gdlg').showModal()],
-['📅','جدول مذاكرة','اعمله على قد وقتك',()=>{q.value='اعملّي جدول مذاكرة لمدة أسبوع لمادة: ';q.focus()}],
+['📅','خطة مذاكرة','خطة محفوظة تتعلّم عليها',()=>planOpen()],
+['📊','نتائجي','درجاتك وامتحاناتك',()=>resOpen()],
 ['💡','نصيحة سريعة','تركيز وتنظيم وقت',()=>ask('اديني نصيحة عملية قصيرة تخليني أذاكر بتركيز أكتر النهاردة')]];
 function home(){list.innerHTML='';const r=document.createElement('div');r.className='row b';r.innerHTML='<div class="bub"><div class="dhome"><div class="dstage"><div class="dtilt"><div class="dglow g2"></div><div class="dglow"></div><div class="dconic c2"></div><div class="dconic"></div><div class="dring"></div><div class="dring r2"></div><div class="dcore"><div class="dwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div><div class="dhey"></div><div class="dhero"><span>أنا محمد،</span><span>مساعدك الدراسي</span></div><div class="dsub">لطلاب المدارس والجامعات: شرح الدروس، ملخصات، مراجعة، امتحانات تدريب، وواجبات. اسأل في اللي بتدرسه وأنا معاك خطوة بخطوة.</div><div class="dchips"><button class="dchip" data-a="v">🎙️ ذاكر معايا</button><button class="dchip" data-a="s">📄 لخّص محاضرة</button><button class="dchip" data-a="e">✍️ امتحنّي</button></div></div></div>';r.querySelector('.dhey').textContent=greetS();list.append(r);
  r.querySelectorAll('.dchip').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='v'){const e=$('vmic');if(e)e.click()}else if(a==='s'){const e=$('clip');if(e)e.click()}else{const e=$('sx');if(e)e.click()}})}
@@ -1360,7 +1411,7 @@ function exRender(){const q0=ex.qs[ex.i];const last=ex.i===ex.qs.length-1;
 async function exFinish(){clearInterval(tmr);if(!ex||ex.done)return;ex.done=true;let sc=0;const wrong=[];
  ex.qs.forEach((x,k)=>{if(ex.ans[k]===x.a)sc++;else wrong.push({subject:ex.subject,q:x.q,correct:x.o[x.a],picked:ex.ans[k]!=null?x.o[ex.ans[k]]:'(بدون إجابة)',explain:x.e||''})});
  if(wrong.length)sbr('exam_mistakes',{method:'POST',body:JSON.stringify(wrong)});
- const pct=Math.round(sc*100/ex.qs.length);if(pct>=85)confetti();
+ const pct=Math.round(sc*100/ex.qs.length);exSave({t:Date.now(),sub:ex.subject,sc:sc,n:ex.qs.length,pct:pct});if(pct>=85)confetti();
  exd.innerHTML='<div style="text-align:center"><div style="font-size:34px;font-weight:600">'+ar(sc)+' / '+ar(ex.qs.length)+'</div><div style="color:var(--mut)">'+ar(pct)+'٪ '+(pct>=85?'ممتاز 👏':pct>=60?'كويس، كمّل':'محتاج مراجعة')+'</div></div>'+(wrong.length?'<b>أخطاؤك (اتحفظت في "أخطائي")</b>':'<p style="text-align:center">مفيش أخطاء!</p>')+wrong.map(w=>'<div class="mk">'+EH(w.q)+'<small>إجابتك: '+EH(w.picked)+'</small><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>'+EH(w.explain)+'</small></div>').join('')+'<button class="btn" id="exnw">امتحان جديد</button><br><button class="x" id="exx">إغلاق</button>';
  $('exx').onclick=()=>exd.close();$('exnw').onclick=exSetup}
 exd.addEventListener('close',()=>{clearInterval(tmr)});
@@ -1421,7 +1472,7 @@ async function xmFinish(timeUp){if(!xm||xm.done)return;const a0=$('xans');if(a0&
  const tot=sc.reduce((a,b)=>a+b,0),pct=Math.round(tot*100/n);
  const wrongIdx=sc.map((v,k)=>v<1?k:-1).filter(k=>k>=0);
  const ring=$('xring'),scEl=$('xsc');ring.style.setProperty('--p',pct);let c0=0;const target=tot;const stp=()=>{c0=Math.min(target,c0+Math.max(.1,target/22));scEl.textContent=ar((Math.round(c0*2)/2).toString().replace('.5','٫٥'))+' من '+ar(n);if(c0<target)requestAnimationFrame(stp)};stp();
- $('xverd').textContent=ar(pct)+'٪ · '+(pct>=85?'ممتاز 👏':pct>=60?'كويس، كمّل 💪':'محتاج مراجعة 📚');
+ exSave({t:Date.now(),sub:xm.subject,sc:Math.round(tot),n:n,pct:pct});$('xverd').textContent=ar(pct)+'٪ · '+(pct>=85?'ممتاز 👏':pct>=60?'كويس، كمّل 💪':'محتاج مراجعة 📚');
  if(pct>=85)confetti();
  $('xchips').innerHTML='<span class="ok">✓ '+ar(sc.filter(v=>v>=1).length)+' صح</span><span class="bad">✗ '+ar(sc.filter(v=>v===0).length)+' غلط</span>'+(sc.some((v,k)=>xm.qs[k].t==='sa'&&v>0&&v<1)?'<span class="mid">◐ '+ar(sc.filter((v,k)=>xm.qs[k].t==='sa'&&v>0&&v<1).length)+' جزئي</span>':'')+(sat?'<span class="mid">✍️ '+ar(sat)+' قصيرة</span>':'');
  $('xweak').innerHTML=weak?'<b>🎯 نقاط ضعفك</b><p>'+EH(weak)+'</p>':(wrongIdx.length?'<b>🎯 نقاط ضعفك</b><p>راجع الأسئلة اللي غلطت فيها تحت، وركّز على الشرح بتاعها.</p>':'<b>🌟 أداء ممتاز</b><p>مفيش نقاط ضعف ظاهرة في الامتحان ده.</p>');
