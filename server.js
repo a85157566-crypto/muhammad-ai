@@ -1,3 +1,4 @@
+// provider chain: groq > cf > gemini > bazaarlink > openrouter (all free tiers)
 // v23-marker: answer style for simple questions
 // v21: /api/config also pings Supabase so the 3-minute monitor keeps the project awake
 // Muhammad AI server. Secrets only in environment variables:
