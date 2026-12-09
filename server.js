@@ -1237,7 +1237,7 @@ function wavWrap(pcm,rate){const h=Buffer.alloc(44),ds=pcm.length;
  return Buffer.concat([h,pcm])}
 async function geminiTTS(text){
  const TM=E.GEMINI_TTS_MODEL||'gemini-2.5-flash-preview-tts';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({contents:[{parts:[{text:'اقرأ النص ده بلهجة مصرية عامية أصيلة زي ما المصريين بيتكلموا في الحياة اليومية (مش فصحى)، بصوت دافئ وواثق ومحترف زي مساعد في مكالمة تليفون، وبإيقاع طبيعي مش بطيء: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Charon'}}}}})});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({contents:[{parts:[{text:'اقرأ النص ده بلهجة مصرية عامية أصيلة زي ما المصريين بيتكلموا في الحياة اليومية (مش فصحى)، بصوت دافئ وواثق ومحترف زي مساعد في مكالمة تليفون، وبإيقاع طبيعي مش بطيء: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:LANA_VOICE}}}}})});
  const j=await r.json();const d=j.candidates&&j.candidates[0]&&j.candidates[0].content&&(j.candidates[0].content.parts||[]).find(p=>p.inlineData&&p.inlineData.data);
  if(!d)throw new Error('gemini-tts-'+(j.error?(j.error.code+' '+(j.error.status||'')):'noaudio'));
  const rate=parseInt((String(d.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||'24000');
@@ -1290,7 +1290,7 @@ const LANA_VOICE='Kore';/* female Arabic-capable prebuilt voice for Lana; falls 
 async function gem38TTS(text,tmo){
  if(TTS38OFF>Date.now())throw new Error('cool');
  const M=E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:LANA_VOICE}]}})});
  let j=null;try{j=await r.json()}catch(_){}
  if(!r.ok){if(r.status===429)TTS38OFF=Date.now()+60000;else if(r.status>=500)TTS38OFF=Date.now()+10000;else if(r.status===404||r.status===400)TTS38OFF=Date.now()+300000;throw new Error('g38-'+r.status+':'+String((j&&j.error&&(j.error.message||j.error.status))||'').replace(/[^\x20-\x7e]/g,'').slice(0,80))}
  let d=null,mt='';(function w(o){if(d||!o||typeof o!=='object')return;if(typeof o.data==='string'&&o.data.length>2000){d=o.data;mt=String(o.mime_type||o.mimeType||'');return}for(const k in o)w(o[k])})(j);
