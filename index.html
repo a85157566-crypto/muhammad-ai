@@ -1172,18 +1172,13 @@ function planOpen(){const p=plLoad();if(p&&p.days&&p.days.length)return plRender
  if(!d.open)d.showModal();$('plx').onclick=()=>d.close();
  $('plgo').onclick=async()=>{const txt=($('plin').value||'').trim();if(txt.length<4)return $('plerr').textContent='اكتب موادك الأول';
   localStorage.setItem('plan_src',txt.slice(0,600));$('plgo').disabled=true;$('plgo').textContent='بجهّز الخطة...';$('plerr').textContent='';
-  let memo='';try{memo=localStorage.getItem('memo')||''}catch(_){}
-  const pr='اعمل خطة مذاكرة عملية لطالب جامعي مصري (نظم معلومات). المواد ومواعيد الامتحانات: '+txt
-   +'\nعدد الأيام: '+$('pldn').value+'، ساعات المذاكرة المتاحة في اليوم: '+$('plhr').value+'.'
-   +(memo?'\nمعلومات عن الطالب: '+String(memo).slice(0,300):'')
-   +'\nقسّم كل يوم لبلوكات من ٣٠ لـ٩٠ دقيقة، وغطّي كل المواد بالترتيب، وخلّي آخر يوم أو اتنين مراجعة وأسئلة. خلّي كل بند عملي ومحدد (الفصل/الموضوع اللي يذاكره).'
-   +'\nأعد JSON فقط بدون أي كلام قبله أو بعده بالشكل ده بالظبط: {"days":[{"d":"السبت ١٣/١٢","items":[{"sub":"محاسبة","t":"مراجعة القيد المزدوج وأمثلة","min":45}]}]}';
-  try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({q:pr})});
+  try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({mode:'plan',planv:1,q:txt,planDays:$('pldn').value,planHrs:$('plhr').value})});
    if(j.wall){d.close();wall();return}
-   const ans=String(j.answer||'');const p2=plParse(ans);
-   if(!p2){$('plerr').textContent='مقدرتش أجهّز الخطة، جرّب تاني';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة';return}
+   const p2=(j.plan&&Array.isArray(j.plan.days))?{days:j.plan.days}:plParse(String(j.answer||''));
+   if(!p2||!p2.days.length){$('plerr').textContent=j.error||'مقدرتش أجهّز الخطة، جرّب تاني';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة';return}
    cnt(j);p2.createdAt=Date.now();plSave(p2);plRender(p2)}
-  catch(_){$('plerr').textContent='مش عارف أتصل';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة'}}}
+  catch(_){$('plerr').textContent='مش عارف أتصل';$('plgo').disabled=false;$('plgo').textContent='اعمل الخطة'}}
+}
 function exSave(o){try{const a=JSON.parse(localStorage.getItem(RSK)||'[]');a.unshift(o);localStorage.setItem(RSK,JSON.stringify(a.slice(0,40)))}catch(_){}}
 function resOpen(){const d=plDlg();let a=[];try{a=JSON.parse(localStorage.getItem(RSK)||'[]')}catch(_){}
  d.innerHTML='<b>📊 نتائجي</b><div style="color:var(--mut);font-size:13px;margin:4px 0 10px">آخر امتحاناتك ودرجاتك</div>'
@@ -1554,7 +1549,7 @@ boot();
 function oneMode(m,ph){oneShot=m;setImg(false);q.placeholder=ph;q.focus();side(false)}
 $('str').onclick=()=>oneMode('translate','اكتب أو الصق النص اللي عايز تترجمه أو يتصحح...');
 $('ssv').onclick=()=>oneMode('solve','اكتب المسألة أو المعادلة اللي عايز تحلها خطوة بخطوة...');
-$('spl').onclick=()=>{side(false);$('pld').showModal()};
+$('spl').onclick=()=>{side(false);planOpen()};
 $('plx').onclick=()=>$('pld').close();
 $('plgo').onclick=()=>{const sbj=$('plsub').value.trim();if(!sbj)return alert('اكتب موادك وتواريخ امتحاناتك الأول');
  const t='موادي وامتحاناتي:\n'+sbj.slice(0,1200)+'\nساعات المذاكرة يوميًا: '+($('plhr').value.trim()||'غير محدد')+'\nتاريخ النهاردة: '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1687,7 +1682,8 @@ $('cvgo').onclick=async()=>{const n=$('cvn').value.trim();if(!n)return alert('ا
 // ---- bottom nav views
 const GICONS={quiz:'❓',tf:'✅',riddle:'🧩',math:'🔢',cards:'🃏',term:'💭',hang:'🔤',q20:'🎯',story:'🕵️',chain:'🔗'};
 const GDESC={quiz:'اختيار من متعدد',tf:'عبارات سريعة',riddle:'ذكاء ومنطق',math:'مستويات تزيد',cards:'من ملاحظاتك',term:'تلميحات متدرجة',hang:'كلمات من مادتك',q20:'أنا أخمّن فكرتك',story:'قصة باختيارات',chain:'حرف النهاية'};
-const TOOLS=[['📝','امتحان تجريبي','اختيار من متعدد بتصحيح فوري وتايمر',()=>$('sx').click()],['❌','أخطائي ومراجعة','غلطات امتحاناتك بالتكرار المتباعد',()=>$('sm').click()],['📅','جدول مذاكرة','خطة على قد مواعيد امتحاناتك',()=>$('spl').click()],['🗺','خريطة ذهنية','حوّل أي محاضرة لشجرة مفاهيم',()=>$('smp').click()],['🌐','ترجمة وتصحيح','ترجم أو صحّح أي نص',()=>{$('str').click();view('chat')}],['🧮','حل مسائل','خطوة بخطوة لحد الناتج',()=>{$('ssv').click();view('chat')}],['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك يومي',()=>$('sdl').click()],['⏲️','بومودورو','مؤقت تركيز وراحة',()=>$('spm').click()],['📸','لخّص نوتة أو سبورة','صوّرها وهو يلخّصها ويسألك فيها',()=>{$('sph').click();view('chat')}],['🎨','توليد صور','اوصف الصورة وأنا أرسمها',()=>{setImg(true);view('chat')}]];
+const TOOLS=[['📝','امتحان تجريبي','اختيار من متعدد بتصحيح فوري وتايمر',()=>$('sx').click()],['❌','أخطائي ومراجعة','غلطات امتحاناتك بالتكرار المتباعد',()=>$('sm').click()],['📅','جدول مذاكرة','خطة على قد مواعيد امتحاناتك',()=>$('spl').click()],
+['📊','نتائجي','درجاتك وامتحاناتك',()=>resOpen()],['🗺','خريطة ذهنية','حوّل أي محاضرة لشجرة مفاهيم',()=>$('smp').click()],['🌐','ترجمة وتصحيح','ترجم أو صحّح أي نص',()=>{$('str').click();view('chat')}],['🧮','حل مسائل','خطوة بخطوة لحد الناتج',()=>{$('ssv').click();view('chat')}],['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك يومي',()=>$('sdl').click()],['⏲️','بومودورو','مؤقت تركيز وراحة',()=>$('spm').click()],['📸','لخّص نوتة أو سبورة','صوّرها وهو يلخّصها ويسألك فيها',()=>{$('sph').click();view('chat')}],['🎨','توليد صور','اوصف الصورة وأنا أرسمها',()=>{setImg(true);view('chat')}]];
 const ME=[['📊','إحصائياتي','أسئلتك ونقاطك وتقدّمك',()=>$('sst').click()],['🧠','ذاكرتي','معلومات عنك بتخصّص الشرح',()=>$('sb').click()],['🔔','تذكيرات','مذاكرة يومية ومواعيد امتحانات',()=>$('snt').click()],['💻','مساعد البرمجة','اكتب أو صلّح أو اشرح أي كود',()=>{oneMode('code','اكتب طلبك أو الصق الكود - أكواد بايثون تقدر تشغّلها هنا بزرار ▶');view('chat')}],['📄','اعمل CV','سيرة ذاتية احترافية PDF',()=>$('scv').click()],['✉️','كاتب رسايل','رسايل وإيميلات جاهزة',()=>{$('swr').click();view('chat')}],['💳','الاشتراك','١٥٠ ج/شهر بأسئلة بلا حدود',()=>$('dlg').showModal()],['🎨','المظهر','تبديل فاتح أو غامق',()=>$('thm').click()],['🎁','ادعي صحابك','لينك دعوة واشتراك مجاني هدية',()=>refOpen()],['🚪','تسجيل خروج','',()=>$('out').click()]];
 function cards(arr){return arr.map((t,i)=>'<button class="tc" data-i="'+i+'"><span class="icn">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join('')}
 function renderPanel(v){const p=$('panel');
