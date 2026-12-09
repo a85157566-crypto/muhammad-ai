@@ -1011,7 +1011,7 @@ function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map
 const mdBase=md;
 function _mxEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function _mathSpan(t,dm){const e=_mxEsc(t);return '<span class="mx" dir="ltr" data-tex="'+e+'"'+(dm?' data-dm="1"':'')+'>'+e+'</span>'}
-const MATHRE=/(\$\const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/g;
+const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/g;
 md=function(src){
  let s=String(src),K=[];
  try{s=s.replace(/([^\n])\s+(\d{1,2})[.)]\s+(?=\S)/g,'$1\n$2. ')}catch(_){}
@@ -1024,7 +1024,7 @@ md=function(src){
   else if(t.charAt(0)==='$'&&t.slice(-1)==='$'){t=t.slice(1,-1);if(!/[\\^_=]/.test(t))return t}
   t=t.trim();if(!t)return '';return _mathSpan(t,dm)})}catch(_){}
  return h};
-=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
+(function(){var kx=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
  function up(root){try{(root||document).querySelectorAll('.mx[data-tex]:not([data-kx])').forEach(function(el){el.setAttribute('data-kx','1');load().then(function(k){if(!k)return;try{k.render(el.getAttribute('data-tex'),el,{throwOnError:false,displayMode:el.hasAttribute('data-dm')})}catch(_){}})})}catch(_){}}
  window.__mathUp=up;
  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var an=ms[i].addedNodes;for(var j=0;j<an.length;j++){var n=an[j];if(n&&n.nodeType===1){var has=(n.classList&&n.classList.contains('mx'))||(n.querySelector&&n.querySelector('.mx'));if(has)up(n.parentNode||document)}}}}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
