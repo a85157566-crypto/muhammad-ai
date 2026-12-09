@@ -133,7 +133,8 @@ async function qplan(text){
  }catch(_){return null}}
 
 const RULE='\n\nقواعد: تكلّم بالعربية المصرية البسيطة وبأسلوب محترم ومختصر، رد واحد قصير في كل مرة، ولا تخرج من اللعبة.';
-const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
+const SEC={'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'strict-origin-when-cross-origin'};
+const send=(res,c,o)=>{if(res.headersSent){try{res.end()}catch(_){}return}res.writeHead(c,{'Content-Type':'application/json; charset=utf-8',...SEC});res.end(JSON.stringify(o))};
 const body=async req=>{if(req.body&&typeof req.body==='object'&&!Buffer.isBuffer(req.body))return req.body;if(typeof req.body==='string')return req.body?JSON.parse(req.body):{};let b='';for await(const c of req){b+=c;if(b.length>6e6)throw new Error('big')}return b?JSON.parse(b):{}};
 const sb=(p,t,o={})=>fetch(E.SUPABASE_URL+p,{...o,headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(o.headers||{})}});
 async function user(t){if(!t)return null;const r=await fetch(E.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+t},signal:AbortSignal.timeout(5000)});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
@@ -802,6 +803,8 @@ function pNote(id,cls,ms){const p=pst(id);p.last=Date.now();
 function pPct(a,q){if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
 function pStats(){const o={};for(const id in PROV){const p=pst(id);o[id]={ok:p.ok,fail:p.fail,cls:p.cls,streak:p.streak,coolFor:Math.max(0,p.cool-Date.now()),p50:pPct(p.lat,.5),p95:pPct(p.lat,.95),n:p.lat.length,last:p.last||null}}return o}
 function provDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(_){return new Date().toISOString().slice(0,10)}}
+/* daily cap on Gemini TTS so an anonymous caller cannot burn the whole free quota */
+let G38D='',G38C=0;
 /* counts every /api/tts call so /admin can show today's voice usage */
 async function ttsBump(prov,ok,cls,ms){
  try{await fetch(E.SUPABASE_URL+'/rest/v1/rpc/prov_bump2',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_day:provDay(),p_route:'tts',p_prov:String(prov||'none').slice(0,20),p_att:1,p_ok:ok?1:0,p_fail:ok?0:1,p_cls:String(cls||'').slice(0,40),p_lat:+ms||0,p_tin:0,p_tout:0,p_cost:0}),signal:AbortSignal.timeout(2500)})}catch(_){}}
@@ -1287,12 +1290,12 @@ module.exports=async(req,res)=>{
    const t=(UQ.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
-   {const ENG=String(UQ.get('eng')||'').toLowerCase();const edgeOnly=(ENG==='edge'||E.TTS_ENGINE==='edge');const gemOnly=(ENG==='gemini');
+   {const ENG=String(UQ.get('eng')||'').toLowerCase();const edgeOnly=(ENG==='edge'||E.TTS_ENGINE==='edge');const gemOnly=(ENG==='gemini');const _pd=provDay();if(_pd!==G38D){G38D=_pd;G38C=0}const GEMCAP=parseInt(E.TTS_GEM_CAP||'400',10);const capHit=G38C>=GEMCAP;
     const t0=Date.now();let why='',o=null;
-    if(!edgeOnly){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
+    if(!edgeOnly&&!(capHit&&!gemOnly)){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
     if(!o&&!gemOnly){try{o=await edgeTTS(t)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
     const dms=Date.now()-t0;
-    if(o){res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Ms':String(dms),'X-TTS-Force':(edgeOnly?'edge':(gemOnly?'gemini':'auto')),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});res.end(o.buf);
+    if(o){if(o.eng==='gemini38')G38C++;res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Cap':(capHit?'hit':'ok'),'X-TTS-Ms':String(dms),'X-TTS-Force':(edgeOnly?'edge':(gemOnly?'gemini':'auto')),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});res.end(o.buf);
      await ttsBump(o.eng==='gemini38'?'gemini38':'edge',1,'',dms);return}
     await ttsBump('none',0,why.slice(0,40),dms);
     try{res.setHeader('X-TTS-Err',why.replace(/[^\x20-\x7e]/g,'').slice(0,160))}catch(_){}
@@ -1621,7 +1624,7 @@ module.exports=async(req,res)=>{
    return send(res,404,{error:'not found'})}
   const name=url==='/'?'index.html':url==='/admin'?'admin.html':url.replace(/\.\./g,'');
   const f=path.join(__dirname,name);
-  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found')}res.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':'text/plain'});res.end(d)})
+  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);return res.end('not found')}res.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':'text/plain',...SEC});res.end(d)})
  }catch(e){await sentryCapture(e,req.url);send(res,500,{error:'حصل خطأ'})}
 };
 if(require.main===module)require('http').createServer(module.exports).listen(E.PORT||3000);
