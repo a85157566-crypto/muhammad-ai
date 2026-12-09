@@ -809,11 +809,47 @@ body.light *::-webkit-scrollbar-thumb{background:rgba(20,120,110,.35)}
 .gchip svg{width:14px;height:14px;display:block}
 .ic-svg{vertical-align:-2px}
 </style>
+<style>/* character picker */
+.pk{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--txt);display:none;flex-direction:column;justify-content:space-between;padding:16px 20px calc(16px + env(safe-area-inset-bottom));overflow:hidden}
+.pk.show{display:flex}
+.pk .mesh2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pk .mesh2 i{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5}
+.pk .mesh2 i:nth-child(1){width:340px;height:340px;left:-120px;top:-120px;background:radial-gradient(circle,rgba(45,212,191,.5),transparent 68%)}
+.pk .mesh2 i:nth-child(2){width:320px;height:320px;right:-120px;bottom:-90px;background:radial-gradient(circle,rgba(251,146,60,.42),transparent 68%)}
+.pk .br{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);position:relative;z-index:2}
+.pk .br .dt{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.pk .hd{position:relative;z-index:2;margin-top:16px}
+.pk h2{margin:0;font-size:32px;line-height:1.25;font-weight:800;letter-spacing:-.4px}
+.pk h2 span{background:linear-gradient(90deg,var(--acc),#7de3d4 60%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pk .sb{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.7;max-width:300px}
+.pk .ls{position:relative;z-index:2;margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.pk .ch{position:relative;min-height:172px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(165deg,rgba(24,34,57,.95),rgba(19,27,46,.92));padding:18px 16px;display:flex;align-items:center;gap:16px;overflow:hidden;transition:transform .28s cubic-bezier(.2,.9,.25,1),box-shadow .28s,border-color .28s}
+.pk .ch::after{content:'';position:absolute;inset:0;background:radial-gradient(140px 120px at 88% 12%,rgba(45,212,191,.16),transparent 70%);opacity:0;transition:opacity .3s}
+.pk .ch.b::after{background:radial-gradient(140px 120px at 88% 12%,rgba(251,146,60,.16),transparent 70%)}
+.pk .ch.on{transform:translateY(-5px) scale(1.015);border-color:var(--acc);box-shadow:0 18px 40px rgba(45,212,191,.22),0 0 0 1px var(--acc) inset}
+.pk .ch.on::after{opacity:1}
+.pk .ch.on.b{border-color:var(--acc2);box-shadow:0 18px 40px rgba(251,146,60,.22),0 0 0 1px var(--acc2) inset}
+.pk .av2{width:94px;height:94px;flex:0 0 94px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 32%,rgba(45,212,191,.30),rgba(10,15,28,.95));border:1px solid rgba(45,212,191,.45);color:var(--acc)}
+.pk .ch.b .av2{background:radial-gradient(circle at 50% 32%,rgba(251,146,60,.30),rgba(10,15,28,.95));border-color:rgba(251,146,60,.45);color:var(--acc2)}
+.pk .tx{flex:1;min-width:0}
+.pk .nm2{font-size:23px;font-weight:800;line-height:1.2}
+.pk .rl{font-size:12.5px;color:var(--acc);font-weight:700;margin-top:3px}
+.pk .ch.b .rl{color:var(--acc2)}
+.pk .ln{font-size:13px;color:var(--mut);line-height:1.65;margin-top:7px}
+.pk .tk{position:absolute;top:14px;left:14px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#04110f;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;opacity:0;transform:scale(.6);transition:.25s}
+.pk .ch.on .tk{opacity:1;transform:scale(1)}
+.pk .ch.b .tk{background:var(--acc2);color:#160a02}
+.pk .ct{position:relative;z-index:2;margin-top:12px}
+.pk .bt{width:100%;border:1px solid var(--line);border-radius:20px;padding:17px 20px;font-family:inherit;font-size:17px;font-weight:800;color:#6c7c96;background:linear-gradient(135deg,#16202f,#1a2436);box-shadow:none;transition:.25s}
+.pk .bt.ready{color:#04120f;border-color:transparent;background:linear-gradient(135deg,#2dd4bf,#7de3d4);box-shadow:0 14px 30px rgba(45,212,191,.28)}
+.pk .hn{text-align:center;color:var(--mut);font-size:11.5px;margin-top:12px}
+@media (prefers-reduced-motion: reduce){.pk .ch{transition:none}}
+</style>
 </head>
 <body>
 <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><div class="vign" aria-hidden="true"></div>
 <div id="call" role="dialog" aria-label="مكالمة صوتية مع Muhammad AI" data-p=""><div class="ctop">مكالمة صوتية · <span id="ctime">00:00</span></div><div class="cmid"><div id="cav">M</div><div id="cname">Muhammad AI</div><div id="cstate">جاري الاتصال...</div><canvas id="cwave" width="600" height="112"></canvas><div id="ccap" aria-live="polite"></div></div><div class="cnote">الصوت بيتولّد من جوجل (نسخة مجانية)، فنص الرد بيتبعتلها عشان يتحوّل لصوت</div><div class="cbtns"><button class="cb" id="cmute" aria-label="اكتم المايك" aria-pressed="false">🎙️</button><button class="cb" id="cptt" aria-label="اضغط وتكلم">🎤</button><button class="cb" id="cend" aria-label="اقفل المكالمة">📞</button><button class="cb" id="cstop" aria-label="وقّف الرد">⏹</button></div></div>
-<div id="fr" role="dialog" aria-label="لانا بتشرح"><div id="frg"></div><iframe id="frf" title="لانا" allow="autoplay" scrolling="no"></iframe><div id="frn">لانا بتشرح — أول مرة بتاخد ثانية تجهّز</div><div id="frb"><button id="frm" aria-label="كلّم لانا بالصوت" title="كلّم لانا بالصوت">🎤</button><button id="frp">▶️ اتكلم</button><button id="frs">⏹ وقّف</button><button id="frx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M6 6l12 12M18 6L6 18"/></svg>اقفل</button></div></div>
+<div id="fr" role="dialog" aria-label="لانا بتشرح"><div id="frg"></div><iframe id="frf" title="لانا" allow="autoplay" scrolling="no"></iframe><div id="frn">لانا بتشرح — أول مرة بتاخد ثانية تجهّز</div><div id="frb"><button id="frm" aria-label="كلّم لانا بالصوت" title="كلّم لانا بالصوت">🎤</button><button id="frp">▶️ اتكلم</button><button id="frchg" onclick="window.__pkOpen&&window.__pkOpen()">تغيير الشخصية</button><button id="frs">⏹ وقّف</button><button id="frx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M6 6l12 12M18 6L6 18"/></svg>اقفل</button></div></div>
 <div class="glow" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sl"><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2e2"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><path d="M22 74 L22 30 L50 58 L78 30 L78 74"/></svg></div><div class="sb">Muhammad AI</div></div><script>try{if(sessionStorage.getItem("sp")||localStorage.getItem("theme")==="light")document.getElementById("splash").remove();else sessionStorage.setItem("sp","1")}catch(_){}</script><div id="off" role="status"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:6px"><path d="M2 3l20 20M8.5 8.6A6 6 0 0 0 5 11M2 8.8A11 11 0 0 1 5.6 6M12 19.5h.01M16.5 12.5a6 6 0 0 0-2.2-1.4M22 8.8a11 11 0 0 0-6.3-2.6"/></svg>إنت أوفلاين — الأسئلة محتاجة نت.</div>
 <div id="boot" aria-hidden="true"><div class="blogo">M</div><div class="btxt">بنجهّز حاجتك...</div></div>
 <div class="auth" id="auth"><div class="abox">
@@ -1382,7 +1418,7 @@ function lanaVoice(ss){
 function vQReset(){vq=[];vplay=false;vdone=false;vsent=0;vfirst=false;if(vaud){try{vaud.pause()}catch(_){}}}
 function vClean(x){return (x||'').replace(/[#*_`|>~]/g,' ').replace(/\s+/g,' ').trim()}
 function vQAdd(x){x=vClean(x);while(x.length>550){let c=x.lastIndexOf(' ',550);if(c<200)c=550;vQAdd1(x.slice(0,c));x=x.slice(c).trim()}if(x)vQAdd1(x)}
-function vQAdd1(x){const it={x,u:null,err:false};it.p=fetch(TTSB+'t='+encodeURIComponent(x)).then(r=>{try{console.info('[lana] tts engine='+(r.headers.get('X-TTS-Engine')||'-')+' ms='+(r.headers.get('X-TTS-Ms')||'-')+' why='+(r.headers.get('X-TTS-Why')||'-'))}catch(_){}if(!r.ok)throw 0;return r.blob()}).then(b=>{if(!b.size)throw 0;it.u=URL.createObjectURL(b)}).catch(()=>{it.err=true});vq.push(it);vNext()}
+function vQAdd1(x){const it={x,u:null,err:false};it.p=fetch(TTSB+'t='+encodeURIComponent(x)+'&who='+(function(){try{return localStorage.getItem('who')||'l'}catch(_){return 'l'}})()).then(r=>{try{console.info('[lana] tts engine='+(r.headers.get('X-TTS-Engine')||'-')+' ms='+(r.headers.get('X-TTS-Ms')||'-')+' why='+(r.headers.get('X-TTS-Why')||'-'))}catch(_){}if(!r.ok)throw 0;return r.blob()}).then(b=>{if(!b.size)throw 0;it.u=URL.createObjectURL(b)}).catch(()=>{it.err=true});vq.push(it);vNext()}
 async function vNext(){if(vplay||!vmode)return;const it=vq.shift();if(!it){if(vdone)vResume();return}
  vplay=true;vSet('speak');await it.p;if(!vmode){vplay=false;return}
  const fin=()=>{vplay=false;if(it.u){try{URL.revokeObjectURL(it.u)}catch(_){}}vNext()};
@@ -1905,4 +1941,5 @@ body.light .acts button[data-copy],body.light .acts button[data-re]{background:r
 @keyframes pop2{from{opacity:1;transform:translateY(6px)}to{opacity:1;transform:none}}
 .row{animation:pop2 .22s ease both}
 @media (max-width:380px){.acts{gap:6px 8px}.acts button{min-height:32px;padding:0 9px;font-size:12.5px}}
-</style><style id="pol35">@keyframes s4in{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}</style><style id="pol42">@media (min-width:1000px){#panel{padding-bottom:132px}}</style></style><script>window.addEventListener('load',function(){try{if(window.matchMedia('(min-width:1000px)').matches&&typeof loadList==='function')loadList()}catch(e){}});</script></body></html>
+</style><style id="pol35">@keyframes s4in{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}</style><style id="pol42">@media (min-width:1000px){#panel{padding-bottom:132px}}</style></style><script>window.addEventListener('load',function(){try{if(window.matchMedia('(min-width:1000px)').matches&&typeof loadList==='function')loadList()}catch(e){}});</script><div class="pk" id="pk" role="dialog" aria-label="اختار مين يشرحلك"><div class="mesh2"><i></i><i></i></div><div class="br"><span class="dt"></span> Muhammad AI · مدرّسك الشخصي</div><div class="hd"><h2>مين <span>يشرحلك؟</span></h2><p class="sb">اختار مرة واحدة، والموقع هيفتكر اختيارك. تقدر تغيّرها في أي وقت.</p></div><div class="ls"><div class="ch" id="pk1" data-who="l"><div class="tk">✓</div><div class="av2"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 5.5c-5.6 0-9.4 4-9.4 9.6 0 2.2.3 4.2.3 4.2S9.4 10 20 10s9.1 9.3 9.1 9.3.3-2 .3-4.2c0-5.6-3.8-9.6-9.4-9.6Z" fill="currentColor"/><circle cx="20" cy="17.5" r="6.4" fill="currentColor" opacity=".95"/><path d="M8 34.5c0-6.4 5.4-10.2 12-10.2s12 3.8 12 10.2" fill="currentColor" opacity=".7"/></svg></div><div class="tx"><div class="nm2">لانا</div><div class="rl">صوت بنت</div><div class="ln">بتشرح معاك بهدوء، خطوة بخطوة، وبتسألك قبل ما تكمّل.</div></div></div><div class="ch b" id="pk2" data-who="h"><div class="tk">✓</div><div class="av2"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="16.5" r="6.6" fill="currentColor" opacity=".95"/><path d="M13.4 13.6c1.4-2.6 3.8-3.9 6.6-3.9 3 0 5.4 1.4 6.6 4.2-2.4-1.2-4.4-1.6-6.6-1.6s-4.4.4-6.6 1.3Z" fill="currentColor"/><path d="M7.5 34.5c0-6.8 5.7-10.8 12.5-10.8s12.5 4 12.5 10.8" fill="currentColor" opacity=".7"/></svg></div><div class="tx"><div class="nm2">حسن</div><div class="rl">صوت راجل</div><div class="ln">بيدخل في الموضوع على طول، بمثال سريع وبعدين الشرح.</div></div></div></div><div class="ct"><button class="bt" id="pkgo">يلا نبدأ</button><div class="hn">تقدر تغيّر الشخصية بعدين من زرار الشرح الصوتي</div></div></div><script>(function(){var pk=document.getElementById('pk'),go=document.getElementById('pkgo'),sel='';function paint(){document.getElementById('pk1').classList.toggle('on',sel==='l');document.getElementById('pk2').classList.toggle('on',sel==='h');go.classList.toggle('ready',!!sel)}function open(){sel=localStorage.getItem('who')||'';paint();pk.classList.add('show')}function close(){pk.classList.remove('show')}window.__pkOpen=open;document.getElementById('pk1').onclick=function(){sel='l';paint()};document.getElementById('pk2').onclick=function(){sel='h';paint()};go.onclick=function(){if(!sel)return;try{localStorage.setItem('who',sel)}catch(_){}close()};setTimeout(function(){try{if(!localStorage.getItem('who'))open()}catch(_){}},400);})();</script>
+</body></html>
