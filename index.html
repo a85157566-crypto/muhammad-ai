@@ -12,11 +12,11 @@
 <meta property="og:description" content="مساعد دراسي بالمصري: بيشرح الدروس، بيلخّص المحاضرات، بيعمل امتحانات تدريب، وبيساعدك في الواجبات.">
 <meta property="og:image" content="https://muhammad-ai.vercel.app/api/og-card.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Muhammad AI - مساعد دراسي لطلاب المدارس والجامعات">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Muhammad AI | مساعد دراسي لطلاب المدارس والجامعات"><meta name="twitter:description" content="مساعد دراسي بالمصري: بيشرح الدروس، بيلخّص المحاضرات، بيعمل امتحانات تدريب، وبيساعدك في الواجبات."><meta name="twitter:image" content="https://muhammad-ai.vercel.app/api/og-card.jpg">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/api/favicon-32.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/api/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="icon" type="image/png" href="/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript></noscript>
 <title>Muhammad AI</title><!-- v8 -->
 <style>
 :root{--bg:#0c1220;--bot:#182239;--usr:#7de3d4;--card:#131b2e;--line:#26334f;--txt:#e9edf5;--mut:#8fa0bd;--dark:#0a0f1c;--acc:#2dd4bf;--acc2:#fb923c}
@@ -1657,7 +1657,7 @@ document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>view(b.datase
 ;(function(){var o=document.getElementById('off');if(!o)return;var busy=false;
  function paint(down){var on=!!down;o.classList.toggle('show',on);document.documentElement.style.setProperty('--offh',on?((o.offsetHeight||34)+'px'):'0px')}
  async function check(){if(busy)return;busy=true;var ok=false;try{var c=new AbortController();var id=setTimeout(function(){c.abort()},5000);var r=await fetch('/api/health?ts='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(id);ok=!!r&&(r.ok||r.status<500)}catch(_){ok=false}busy=false;paint(!ok)}
- addEventListener('online',check);addEventListener('offline',check);addEventListener('focus',check);setTimeout(check,600);setInterval(check,30000)})();
+ addEventListener('online',check);addEventListener('offline',check);addEventListener('focus',check);setTimeout(check,2500);setInterval(check,120000)})();
 </script>
 <div id="inst" role="status"><div id="instx"></div><button id="instb"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>ثبّت</button><button id="instd" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="ic-svg" style="margin-inline-end:5px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script>
