@@ -7,6 +7,41 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const E=process.env,FREE=10;
 let AS={};try{AS=require('./assets.js')}catch(_){AS={}}
 const ICON_MASKABLE=AS.MASK||'',ICON_192=AS.I192||'',ICON_512=AS.I512||'',ICON_APPLE=AS.IAPPLE||'';
+const ARI_WL=new Set(['احسب','احسبلي','احسبهالي','اضرب','ضرب','اقسم','في','على','يساوي','يساوى','كام','كم','الناتج','النتيجة','نتيجة','وقولي','قولي','بس','النهائي','الخطوات','خطوات','الحل','مع','من','ايه','إيه','هو','هي','؟','?','قيمة','قيمته','طلع','طلعلي','كام؟','يساوي؟']);
+function ariNorm(s){
+ const ar='٠١٢٣٤٥٦٧٨٩',fa='۰۱۲۳۴۵۶۷۸۹';
+ let t=String(s||'');
+ t=t.replace(/[٠-٩]/g,c=>String(ar.indexOf(c))).replace(/[۰-۹]/g,c=>String(fa.indexOf(c)));
+ t=t.replace(/[٪％]/g,'%').replace(/[×✕xX*]/g,'*').replace(/[÷]/g,'/').replace(/[−–—]/g,'-').replace(/[،,]/g,' ').replace(/=/g,' ');
+ t=t.replace(/(\d+(?:\.\d+)?)\s*%\s*(?:من|of)\s*/gi,'($1/100)*');
+ t=t.replace(/(\d+(?:\.\d+)?)\s*%/g,'($1/100)');
+ t=t.replace(/\s*(?:في)\s*/g,' * ').replace(/\s*(?:على)\s*/g,' / ');
+ return t;
+}
+function ariCalc(q){
+ const raw=ariNorm(q);if(!raw)return null;
+ const toks=raw.split(/\s+/).filter(Boolean);
+ let expr='';
+ for(const tk of toks){
+  if(/^[0-9+\-*/^().]+$/.test(tk)){expr+=tk;continue}
+  if(ARI_WL.has(tk))continue;
+  return null;
+ }
+ if(!expr||!/[+\-*/^]/.test(expr)||!/[0-9]/.test(expr))return null;
+ if(!/^[0-9+\-*/^().]+$/.test(expr))return null;
+ let i=0;
+ const eat=c=>{if(expr[i]===c){i++;return true}return false};
+ function num(){let s='';while(i<expr.length&&/[0-9.]/.test(expr[i]))s+=expr[i++];if(!s||s==='.'||(s.match(/\./g)||[]).length>1)throw 0;return parseFloat(s)}
+ function atom(){if(eat('(')){const v=expr2();if(!eat(')'))throw 0;return v}if(eat('-'))return -atom();if(eat('+'))return atom();return num()}
+ function pw(){const b=atom();if(eat('^')){const e=pw();return Math.pow(b,e)}return b}
+ function tm(){let v=pw();for(;;){if(eat('*'))v*=pw();else if(eat('/')){const d=pw();if(d===0)throw 0;v/=d}else break}return v}
+ function expr2(){let v=tm();for(;;){if(eat('+'))v+=tm();else if(eat('-'))v-=tm();else break}return v}
+ let v;
+ try{v=expr2();if(i!==expr.length)return null}catch(_){return null}
+ if(!isFinite(v))return null;
+ const out=Math.abs(v)>=1e15?Number(v.toPrecision(15)):Math.round(v*1e10)/1e10;
+ return {expr:expr.replace(/\s+/g,''),val:out};
+}
 const MODELS=['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];const TMO={'gemini-4-hydrogen':16000,'gemini-3.6-flash':16000,'gemini-3.5-flash':14000,'gemini-3.5-flash-lite':8000};
 const FAST0=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-3.5-flash'];
 let GM38={ok:false,ms:0,t:0};
@@ -1531,6 +1566,7 @@ module.exports=async(req,res)=>{
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     mem+='\n\n[لو مفيش مصادر مرفقة: ما تدّعيش إنك جبت المعلومة من موقع أو مصادر، وما تخترعيش أسماء مصادر.]';
     const lastTxt=String(lu.parts[0].text||'');
+    if(!game&&!file&&(!mode||mode==='chat')){const _ac=ariCalc(lastTxt);if(_ac){const _c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const _np=await _c.json();return send(res,200,{answer:_ac.expr.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+_ac.val+'\n\n(الناتج محسوب بالآلة الحاسبة بالظبط، مش بالتقدير)',ari:1,...me(u,_np&&_np.id?_np:p)})}}
     let wsrc=null,wquota=false,qpinfo=null,st='';
     /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
     if(!game&&!file&&(!mode||mode==='chat')&&/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt))mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة. ولو السؤال محتاج بحث على النت قوله يفتح صفحة «بحث» من الشريط اللي تحت.]';
