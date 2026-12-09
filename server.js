@@ -97,12 +97,13 @@ chain:'أنت لاعب "سلسلة الكلمات" بالعربية: كل كلم
 
 const STOPW=new Set('ايه إيه هو هي ده دي دا يعني ازاي إزاي ليه امتى إمتى فين مين اشرح اشرحلي عرف عرّف وضح وضحلي لو سمحت ممكن عايز عاوز عايزة قولي قوللي اتكلم عن في من على الى إلى ما ماذا كيف لماذا متى أين هل الفرق بين بين وبين وايه واي أي اي كل حاجة معلومات'.split(' '));
 const WQ=/(ايه|إيه|ما هو|ما هي|ماذا|مين|من هو|من هي|امتى|إمتى|متى|فين|أين|ليه|لماذا|يعني|عرّف|عرف|اشرح|اشرحلي|الفرق بين|تاريخ|نبذة|معلومات عن|حدثني|قولي عن|هو ايه|هي ايه)/;
+const WKC=new Map();
 async function wikiCtx(text,q){
  try{const raw=String(text||'').replace(/[\u064B-\u0652]/g,'').trim();const s=String(q||raw).replace(/[\u064B-\u0652]/g,'').trim();
   if(raw.length<6||raw.length>260||!/[\u0600-\u06FF]/.test(raw)||(!q&&!WQ.test(raw))||s.length<3)return null;
   if(/(عامل ايه|عامل إيه|اخبارك|أخبارك|ازيك|إزيك|عاملة ايه|كود|برنامج|بايثون|python|احسب|معادلة|جدول مذاكرة|امتحنّي|اعملّي|اعملي|اكتبلي)/i.test(raw))return null;
   const toks=s.replace(/[؟?!.,،:؛"'()\[\]]/g,' ').split(/\s+/).map(w=>w.replace(/^(وال|بال|لل|ال|و)(?=.{3,})/,'')).filter(w=>w.length>=3&&!STOPW.has(w)&&!STOPW.has('ال'+w));
-  if(!toks.length)return null;const qs=toks.slice(0,6).join(' ');
+  if(!toks.length)return null;const qs=toks.slice(0,6).join(' ');const _ck=WKC.get(qs);if(_ck&&Date.now()-_ck.t<600000)return _ck.v;
   const url='https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(qs)+'&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&formatversion=2&redirects=1';
   const r=await fetch(url,{headers:{'User-Agent':'MuhammadAI/1.0 (https://muhammad-ai.vercel.app)'},signal:AbortSignal.timeout(1300)});if(!r.ok)return null;
   const j=await r.json();const pg=((j.query||{}).pages||[]).sort((a,b)=>a.index-b.index);
@@ -112,7 +113,9 @@ async function wikiCtx(text,q){
   ok=ok.filter((p,i)=>i===0||hit(p)>=2).slice(0,2);
   if(!ok.length)return null;
   const ctx='\n\n[مصادر من ويكيبيديا العربية، استخدمها لو ليها علاقة مباشرة بالسؤال وبسّطها بالمصري، وماتنقلش جمل حرفية طويلة، ولو مش مفيدة تجاهلها ومتتكلمش عنها، ومتخترعش معلومة مش موجودة فيها أو في معرفتك]\n'+ok.map(p=>'«'+p.title+'»: '+p.extract.replace(/\s+/g,' ').slice(0,650)).join('\n');
-  return{ctx,src:ok.map(p=>({t:p.title,u:'https://ar.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),k:'x'}))};
+  const _out={ctx,src:ok.map(p=>({t:p.title,u:'https://ar.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),k:'x'}))};
+  try{WKC.set(qs,{t:Date.now(),v:_out});if(WKC.size>60)WKC.delete(WKC.keys().next().value)}catch(_){}
+  return _out;
  }catch(_){return null}}
 
 let WEBOFF=0,WEBWHY='';
@@ -1410,7 +1413,8 @@ module.exports=async(req,res)=>{
      if(!r2.ok)return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'});
      const jj=j2||await r2.json();
      const vv=(((jj.data||{}).webPages||{}).value||[]).filter(x=>x&&x.url).slice(0,8).map(x=>({t:String(x.name||x.displayUrl||x.url).slice(0,140),u:String(x.url),s:String(x.snippet||x.text||'').replace(/\s+/g,' ').slice(0,260),d:String(x.displayUrl||x.url).replace(/^https?:\/\//,'').split('/')[0].slice(0,60),dt:x.datePublished?String(x.datePublished).slice(0,10):null}));
-     return send(res,200,{q:q0,r:vv});
+     try{const _wk2=await wikiCtx(q0,q0);if(_wk2&&_wk2.src&&_wk2.src.length){vv.unshift({t:_wk2.src[0].t,u:_wk2.src[0].u,s:'مقالة من ويكيبيديا العربية — مناسبة للاقتباس',d:'ar.wikipedia.org',dt:null})}}catch(_){}
+    return send(res,200,{q:q0,r:vv});
     }catch(e){return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'})}
    }
    if(url==='/api/chat'||url==='/api/stt'){const w=rlim(u.id||u.email,'u',url==='/api/chat'?30:30,60000);if(w){res.setHeader('Retry-After',String(w));return send(res,429,{error:'بتبعت طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}}
@@ -1568,6 +1572,7 @@ module.exports=async(req,res)=>{
     const lastTxt=String(lu.parts[0].text||'');
     if(!game&&!file&&(!mode||mode==='chat')){const _ac=ariCalc(lastTxt);if(_ac){const _c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const _np=await _c.json();return send(res,200,{answer:_ac.expr.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+_ac.val+'\n\n(الناتج محسوب بالآلة الحاسبة بالظبط، مش بالتقدير)',ari:1,...me(u,_np&&_np.id?_np:p)})}}
     let wsrc=null,wquota=false,qpinfo=null,st='';
+    if(!game&&!file&&(!mode||mode==='chat')){try{const _wk=await wikiCtx(lastTxt);if(_wk&&_wk.src&&_wk.src.length){mem+=_wk.ctx;wsrc=_wk.src}}catch(_){}}
     /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
     if(!game&&!file&&(!mode||mode==='chat')&&/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt))mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة. ولو السؤال محتاج بحث على النت قوله يفتح صفحة «بحث» من الشريط اللي تحت.]';
     const plain=!game&&mode!=='voice';
