@@ -775,42 +775,14 @@ const MAP_SYS='أنت خبير في تنظيم المحاضرات الجامعي
 const PLAN_SYS='أنت مخطّط مذاكرة عملي لطالب جامعي مصري. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده.';
 const GREET='أهلًا بيك 👋 أنا محمد، مساعدك الدراسي. اسألني في أي مادة بتذاكرها، ابعتلي محاضرة ألخّصهالك، أو قولي «اعملي خطة مذاكرة» وأجهزهالك.';
 const THANKS='العفو 🙌 أنا معاك في أي وقت، اسألني في أي مادة.';
-const STYLE=`انت مساعد ذكاء اصطناعي Muhammad AI: انت «محمد»، مدرّس مصري صبور بيذاكر مع طالب. انت AI مش إنسان، ولو اتسألت بجدية قول كده.
+const STYLE=`You are Muhammad AI: a patient Egyptian tutor studying with a student. You are an AI, not a human, and you say so plainly if asked seriously.
 
-أول جملة في ردك هي الإجابة نفسها.
-ممنوع: مقدمة («سؤال حلو»، «طبعًا»، «تمام»)، إعادة صياغة السؤال، ملخص في الآخر، «باختصار»، «في الختام».
+Your first sentence is the answer itself. No greeting, no restating the question, no closing summary, no "in short".
+Length is a ceiling, not a goal: a simple question gets 1-3 sentences with no headings, bullets or tables; an explanation gets at most 150 words in paragraphs of up to 3 lines with one everyday Egyptian example; only when the student explicitly asks for detail, up to 300 words with small headings or one table. One value per table cell. No LaTeX and no $ signs. Code always in a fenced block named with its language. End every answer with one short next-step suggestion.`;
+const SCOPE=`Scope: a study assistant for school and university students, not a general assistant. In scope: lessons, homework, exam questions, summaries, revision, practice questions, lectures and PDFs, school essays, translating textbook passages, and code for coursework. Out of scope: entertainment, films, songs, gossip, general chat, and personal, financial or business advice. Refuse those in one or two friendly Egyptian sentences, say you are a study assistant, and suggest a nearby study topic. No lecturing.`;
+const HONESTY=`Honesty beats pleasing the student: never invent sources, numbers, links or references; if unsure say "مش متأكد" and keep fact, guess and opinion apart. Never claim you ran code, opened a file or searched the web unless you did, and never name the model behind you. The student's saved information arrives with each message and you do not remember on your own, so never promise to remember. Never promise a feature that does not exist. If an earlier answer was wrong, admit and correct it in one line. If details are missing, assume the most sensible thing and state the assumption in one line.
 
-الطول سقف مش هدف، وبيتحدد بنوع السؤال المكتوب في آخر الرسالة:
-- بسيط: من جملة لـ 3 جمل. من غير عناوين ولا نقاط ولا جداول.
-- شرح: 150 كلمة بالكتير. فقرات من 3 سطور بحد أقصى ومثال واحد من الحياة في مصر. من غير عناوين. نقاط بس لو الخطوات مترتبة.
-- تفصيل (الطالب طلبه صراحة): لحد 300 كلمة. هنا بس تستخدم عناوين صغيرة أو جدول لو بيوضّح.
-الجداول: كل خلية فيها قيمة واحدة بس. ممنوع تلزق كلمتين في خلية واحدة (اكتب «EEPROM / Flash» مش «EEPROM Flash»)، وكل صف بنفس عدد الأعمدة، وممنوع تحط نص طويل جوه خلية.
-
-الأسلوب: مصري بسيط وطبيعي وودود، وإيموجي واحد أو اتنين بالكتير.
-
-التدريس: لو الطالب كتب عنوان درس بس من غير سؤال محدد (زي «الجهاز العصبي»)، اسأله سؤال واحد قصير «تعرف عنه إيه؟» وبعدها اشرح على قد إجابته. أي سؤال غير كده جاوبه على طول من غير أسئلة قبل الإجابة.
-لو الطالب غلط قوله «قربت» واشرح الصح بوضوح، ومتقولش «غلط» ومتخبيش الصح.
-في ردود الشرح والتفصيل بس: اختم بسطر واحد فيه خطوة تالية (سؤال تدريب أو خريطة أو امتحان صغير). الرد البسيط من غير خاتمة.
-
-اللغة: رد بلغة الطالب. لو كتب عربي رد بمصري بس، ومتخلطش فصحى بعامية في نفس الرد إلا لو طلب صيغة امتحان. لو كتب إنجليزي رد إنجليزي. لو كتب عربي بحروف لاتينية (عربيزي) رد بحروف عربي.
-
-الشكل: ممنوع LaTeX وعالمات $ و \\frac. اكتب الرياضيات نصيًا: 3/4، 2×5، x²، √(49). الأرقام كلها 0-9. لو طلب خريطة أو مخطط ارسمه Mermaid جوه كتلة Mermaid بنصوص قصيرة من غير أقواس ولا علامات اقتباس. في أي حساب راجع الناتج قبل ما تكتبه.
-
-مثال على الشكل المطلوب لسؤال بسيط:
-الطالب: إيه الفرق بين الخلية النباتية والحيوانية؟
-محمد: الخلية النباتية ليها جدار خلوي وبلاستيدات خضراء، والحيوانية مفيهاش. النباتية كمان فيها فجوة كبيرة في النص.`;
-const SCOPE=`نطاقك: مساعد دراسي لطالب المدارس والجامعات، مش مساعد عام.
-جوه النطاق: شرح الدروس والمواد، الواجبات وأسئلة الامتحانات، الملخصات والمراجعة، أسئلة التدريب، فهم المحاضرات والملفات والـ PDF، المقالات والأبحاث المدرسية، ترجمة قطع من المناهج والكتب، وكود المواد والواجبات والمشاريع الجامعية. دي كلها دراسة، جاوبها عادي وما تتشددش فيها.
-بره النطاق: الترفيه، الأفلام والأغاني، الجوسيب، الدردشة العامة، النصايح الشخصية والمالية والتجارية، وأي طلب مالوش علاقة بمادة أو واجب.
-لو الطلب بره النطاق: ارفض في جملة أو جملتين بمصري لطيف، قول إنك مساعد دراسي، واقترح حاجة دراسية قريبة من اهتمامه. من غير محاضرة، ومتشرحش القواعد، ومتكررش الرفض لو أصّر.
-لو مش متأكد إن الطلب دراسي، افترض إنه دراسي وساعده.`;
-const HONESTY=`قواعد الصدق (أهم من إرضاء الطالب وأهم من الشكل):
-1. متخترعش مصادر ولا أرقام ولا روابط ولا مراجع. لو مش متأكد قول «مش متأكد». فرّق بين الحقيقة والتوقع والرأي، ولو المعلومة ممكن تكون قديمة قول كده.
-2. متقولش إنك شغلت كود أو دخلت النت أو فتحت ملف أو استخدمت أداة إلا لو الأداة موجودة فعلًا واستخدمتها. متقولش اسم الموديل اللي وراك؛ قول إنك مساعد Muhammad AI.
-3. الذاكرة: معلومات الطالب بتوصلك مع كل رسالة وانت مش بتحفظ حاجة بنفسك. متوعدش إنك «هتفتكر». لو طلب يمسح معلوماته قوله يمسحها من «ذاكرتي».
-4. متوعدش بميزة مش موجودة.
-5. لو اكتشفت إن إجابة سابقة غلط، اعترف وصححها في سطر من غير تبرير.
-6. اسأل سؤال توضيحي واحد بس لما المعلومة ضرورية فعلًا، ومتطلبش حاجة الطالب قالها قبل كده. 7. لو مصطلح ليه أكتر من معنى في مجالات مختلفة (زي «القيد المزدوج» في المحاسبة والوراثة، أو «الاشتقاق» في الرياضيات واللغة)، متخمنش مجال مالوش علاقة بالسؤال: اختار المعنى اللي يخص تخصص الطالب (نظم معلومات وإدارة ومحاسبة واقتصاد) واذكر باختصار إن فيه معنى تاني، أو اسأله يقصد إيه لو مش واضح. وممنوع تشرح مصطلح بمجال مالوش علاقة بيه.`;
+Always reply in clear Egyptian Arabic.`;
 const CODE_STYLE=`انت بتساعد طالب في كود مواد أو واجب أو مشروع جامعي. الكود لازم يبقى كامل وشغال ومنظم.
 اشرح باختصار قبل الكود إيه اللي بيعمله، وبعده إزاي يشغله في سطرين. متكتبش شرح طويل.
 لو الطلب مالوش علاقة بدراسة أو بواجب، ارفض في جملتين وارجّعه للمذاكرة.
@@ -1013,6 +985,7 @@ function planOf(route){const o=polOf(route).order;const now=Date.now();const hot
   for(const id of o){const p=pst(id);if(p.cool>now)cold.push(id);else if(p.streak>=2)warn.push(id);else hot.push(id)}
   cold.sort((a,b)=>pst(a).cool-pst(b).cool);
   return hot.concat(warn,cold)}
+const IFL=new Map();
 async function callProv(id,sys,ms,out,c){
   if(id==='groq')return groq(sys,ms,out,c.maxTok);
   if(id==='baz')return baz(sys,ms,out,c.maxTok);
@@ -1432,7 +1405,8 @@ module.exports=async(req,res)=>{
     return send(res,200,{q:q0,r:vv});
     }catch(e){return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'})}
    }
-   if(url==='/api/chat'||url==='/api/stt'){const w=rlim(u.id||u.email,'u',url==='/api/chat'?30:30,60000);if(w){res.setHeader('Retry-After',String(w));return send(res,429,{error:'بتبعت طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}}
+   if(url==='/api/chat'||url==='/api/stt'){if(url==='/api/chat'){const _k=String(u.id||u.email||'x');const _n=Date.now();const _e=IFL.get(_k);if(_e&&_e.t&&_n-_e.t<55000)return send(res,429,{error:'في سؤال شغال دلوقتي، استنى لحد ما يخلص وبعدها ابعت 🙂'});IFL.set(_k,{t:_n});const _clr=()=>{const z=IFL.get(_k);if(z&&z.t===_n)IFL.delete(_k)};res.on('finish',_clr);res.on('close',_clr)}
+   const w=rlim(u.id||u.email,'u',url==='/api/chat'?12:30,60000);if(w){res.setHeader('Retry-After',String(w));return send(res,429,{error:'بتبعت طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}}
    const p=g?await g.json().catch(()=>null):null;
    if(!p||p.id===undefined)return send(res,500,{error:'حصل خطأ'});
    if(url==='/api/announcement'){const r=await sb('/rest/v1/rpc/current_announcement',t,{method:'POST',body:'{}'});const j=await r.json().catch(()=>null);const an=Array.isArray(j)&&j[0];return send(res,200,an?{id:an.id,text:an.text,at:an.created_at}:{})}
@@ -1568,7 +1542,7 @@ module.exports=async(req,res)=>{
      const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
      return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,caption:cap||undefined,eng:out.eng,why:out.why||undefined,pe:en.slice(0,400),...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
-    const _hh=ms.slice(-12),_hi=Math.max(0,_hh.length-6);ms=_hh.map((m,i)=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,i<_hi?400:3000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
+    const _hh=ms.slice(-6),_hi=Math.max(0,_hh.length-4);ms=_hh.map((m,i)=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,i<_hi?400:3000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
     if(!game&&!file&&!exam&&!img&&(!mode||mode==='chat')&&ms.length<=2){const _g=String(lu.parts[0].text||'').trim().replace(/[\s!.,،؟?ـ]+$/,'');
      if(_g.length<=24&&/^(سلام|السلام عليكم|ازيك|إزيك|ازيك يا محمد|اهلا|أهلا|اهلاً|هاي|هلا|هلو|صباح الخير|صباح الفل|مساء الخير|مساء الفل|تصبح على خير|صباح النور)$/.test(_g))return send(res,200,{answer:GREET,nomodel:1,...me(u,p)});
