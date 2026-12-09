@@ -832,10 +832,10 @@ const PROV={
   gemini:{kind:'quality'}
 };
 const RORDER={
-  chat:['groq','cf','or','gemini'],
-  stream:['groq','cf','or','gemini'],
-  heavy:['gemini','groq','or','cf'],
-  code:['gemini','groq','or','cf']
+  chat:['groq','cf','gemini','baz','or'],
+  stream:['groq','cf','gemini','baz','or'],
+  heavy:['gemini','groq','cf','baz','or'],
+  code:['gemini','groq','cf','baz','or']
 };
 const COOLMS={conn:15000,timeout:20000,rate:60000,s5:45000,empty:25000,auth:1800000,fail:20000};
 function clsNet(e){const n=String((e&&e.name)||'')+' '+String((e&&e.message)||'');return /abort|timeout|timed out|ETIMEDOUT/i.test(n)?'timeout':'conn'}
@@ -952,7 +952,7 @@ async function gmProbeAll(){
  return GMP.res}
 /* ===== stage 4: active health probes ===== */
 const HCT=10*60*1000;
-const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null}};
+const HCS={groq:{t:0,ok:null,ms:null},cf:{t:0,ok:null,ms:null},or:{t:0,ok:null,ms:null},gemini:{t:0,ok:null,ms:null},baz:{t:0,ok:null,ms:null}};
 let HCK=0;
 async function hcProbe(id){
   const out={t0:Date.now()-49000};const t1=Date.now();let txt=null;
@@ -1015,6 +1015,7 @@ function planOf(route){const o=polOf(route).order;const now=Date.now();const hot
   return hot.concat(warn,cold)}
 async function callProv(id,sys,ms,out,c){
   if(id==='groq')return groq(sys,ms,out,c.maxTok);
+  if(id==='baz')return baz(sys,ms,out,c.maxTok);
   if(id==='cf')return cfChat(sys,ms,out,c.code?6000:0);
   if(id==='or')return orouter(sys,ms,out,out.t0,c.code?ORM_CODE:null);
   if(id==='gemini'){out.gdead=c.gdead||0;try{return await gemini(sys,ms,c.gopt,null,out,c.chain)}finally{out.gdead=0}}
@@ -1043,7 +1044,7 @@ async function runPlan(route,sys,ms,out,c){
 
 const SYS_CODE=`أنت "محمد"، مهندس برمجيات مصري خبير وشغلان جدًا، متخصص في تعليم البرمجة لطلبة جامعية: بتكتب كود نظيف شغال وبتشرح بالعامية المصرية البسيطة. قواعد ثابتة في أي رد برمجة: (1) ابدأ بسطر واحد يلخص اللي هتعمله أو فكرة الحل. (2) الكود كامل وجاهز للتشغيل فورًا: ممنوع الاختصار أو الأماكن الفاضية أو تعليقات زي باقي الكود هنا، وممنوع تقطيع الكود مهما طال. الكود والتعليقات جواه بالإنجليزي، والشرح بره بالمصري. (3) أفضل الممارسات: أسماء متغيرات واضحة، معالجة أخطاء في الأماكن المهمة، وتعليقات قصيرة تشرح الفكرة مش الواضح. لو فيه أكتر من حل اختار الأبسط والأوضح، ولو الحل الأحسن أعقد اذكره باختصار. (4) بعد الكود اشرح بالمصري في نقاط قصيرة: الفكرة العامة، أهم السطور، والأخطاء الشائعة اللي المبتدئين بيقعوا فيها هنا. (5) لو الطلب تصليح كود: حدد المشكلة الأول في سطر، وبعدها الكود المُصلح كامل، وبعدها ليه المشكلة كانت بتحصل. لو الطلب شرح كود: اشرح السطور المهمة بالترتيب من غير ما تعيد كتابة الكود كله. (6) لو الطلب موقع أو صفحة ويب: ملف HTML واحد كامل ومتكامل (CSS جوه وسم style وJS جوه script) يشتغل فور فتحه في المتصفح، من غير مكتبات خارجية ولا روابط CDN ولا صور خارجية، متجاوب مع الموبايل، ولو المحتوى عربي خليه dir=rtl وlang=ar. (7) حط كل كود جوه بلوك ماركداون باسم لغته زي python أو html أو javascript. ممنوع LaTeX وعلامات $. (8) اختم بسطر واحد فيه اقتراح خطوة تالية (تحسين أو إضافة أو تدريب). لو الطلب ناقص تفاصيل افترض أنسب افتراض واذكره في سطر.`;
 const ORM_CODE=['nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'];
-const ORM=['google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-26b-a4b-it:free'];
+const ORM=['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free','nvidia/nemotron-3.5-super-vl:free'];
 async function orouter(sys,contents,out,t0,models){
  if(!E.OPENROUTER_API_KEY)return null;
  const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
@@ -1059,6 +1060,20 @@ async function orouter(sys,contents,out,t0,models){
    if(!r.ok)setErr(out,'or',clsStatus(r.status),raMs(r.headers));
    if(a)return a;if(r.ok)setErr(out,'or','empty')}catch(e){setErr(out,'or',clsNet(e));if(out)(out.attempts=out.attempts||[]).push('or:'+m.split('/')[1]+':net')}}
  return null}
+async function baz(sys,contents,out,maxTok){
+ if(!E.BAZARLINK_API_KEY)return null;
+ try{
+  const msgs=[{role:'system',content:String(sys).slice(0,40000)}];
+  for(const c of contents){const t=(c.parts||[]).filter(p=>p.text).map(p=>p.text).join('\n');if((c.parts||[]).some(p=>p.inlineData))return null;if(t)msgs.push({role:c.role==='model'?'assistant':'user',content:t.slice(0,4000)})}
+  const r=await fetch('https://bazaarlink.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.BAZARLINK_API_KEY},signal:AbortSignal.timeout(10000),body:JSON.stringify({model:'auto:free',messages:msgs.slice(-8),max_tokens:Math.max(maxTok||800,800),reasoning_effort:'minimal',temperature:0.4})});
+  const j=await r.json();const a=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(j&&j.usage)usgPut(out,'baz',j.usage.prompt_tokens,j.usage.completion_tokens,0);
+  if(out){(out.attempts=out.attempts||[]).push('baz:'+(a?'ok':r.status));if(a){out.model='bazaarlink';out.via='baz'}}
+  if(!r.ok){setErr(out,'baz',clsStatus(r.status),raMs(r.headers));return null}
+  if(!a)setErr(out,'baz','empty');
+  return a||null
+ }catch(e){setErr(out,'baz',clsNet(e));if(out)(out.attempts=out.attempts||[]).push('baz:net');return null}
+}
 async function groq(sys,contents,out,maxTok){
  if(!E.GROQ_API_KEY)return null;
  if(out&&out.skip&&out.skip.includes('groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop())))return null;
