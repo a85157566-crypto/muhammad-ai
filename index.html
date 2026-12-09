@@ -1005,26 +1005,26 @@ function md0(src){src=String(src).replace(/\r\n?/g,'\n');const blocks=[];let t=e
   else if(!ln.trim()){i++}
   else{let p=[];while(i<L.length&&L[i].trim()&&!/^(\u0000\d+\u0000|-{3,}\s*$|#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*\|)/.test(L[i])){p.push(inl(L[i]));i++}if(!p.length){p.push(inl(L[i]));i++}o+='<p>'+p.join('<br>')+'</p>'}}
  return o}
-const LTRX=/(?:[A-Za-z0-9\u0660-\u0669][A-Za-z0-9_\u0660-\u0669\u00b2\u00b3]*(?:\s*[=+\-\u00d7\u00f7*\/^]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3\u00b0]+)+)/g;
+const LTRX=/(?:[A-Za-z0-9\u0660-\u0669][A-Za-z0-9_\u0660-\u0669\u00b2\u00b3]*(?:\s*[=+\-\u2212\u00b1\u00d7\u00f7*\/^\u2260]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3\u00b0]+)+)/g;
 function ltrDigits(x){return x.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632))}
 function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>{let t='';while(r.endsWith(')')&&(r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length){r=r.slice(0,-1);t+=')'}return '<bdi dir="ltr">'+ltrDigits(r)+'</bdi>'+t})).join('')}).join('')}catch(e){return h}}
 const mdBase=md;
 function _mxEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function _mathSpan(t,dm){const e=_mxEsc(t);return '<span class="mx" dir="ltr" data-tex="'+e+'"'+(dm?' data-dm="1"':'')+'>'+e+'</span>'}
-const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/;
+const MATHRE=/(\$\const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/g;
 md=function(src){
- let s=String(src);
+ let s=String(src),K=[];
  try{s=s.replace(/([^\n])\s+(\d{1,2})[.)]\s+(?=\S)/g,'$1\n$2. ')}catch(_){}
- try{return s.split(MATHRE).map(function(p,ix){
-  if(ix%2===0)return mdBase(p);
-  let t=p,dm=false;
+ try{s=s.replace(MATHRE,function(m){K.push(m);return '\u0001'+(K.length-1)+'\u0001'})}catch(_){}
+ let h=mdBase(s);
+ try{h=h.replace(/\u0001(\d+)\u0001/g,function(_,i){let t=String(K[+i]||''),dm=false;
   if(t.indexOf('$$')===0&&t.slice(-2)==='$$'){t=t.slice(2,-2);dm=true}
   else if(t.indexOf('\\[')===0&&t.slice(-2)==='\\]'){t=t.slice(2,-2);dm=true}
   else if(t.indexOf('\\(')===0&&t.slice(-2)==='\\)'){t=t.slice(2,-2)}
-  else if(t.charAt(0)==='$'&&t.slice(-1)==='$'){t=t.slice(1,-1);if(!/[\\^_=]/.test(t))return mdBase(p)}
-  t=t.trim();if(!t)return mdBase(p);
-  return _mathSpan(t,dm)}).join('')}catch(e){return mdBase(s)}};
-(function(){var kx=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
+  else if(t.charAt(0)==='$'&&t.slice(-1)==='$'){t=t.slice(1,-1);if(!/[\\^_=]/.test(t))return t}
+  t=t.trim();if(!t)return '';return _mathSpan(t,dm)})}catch(_){}
+ return h};
+=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
  function up(root){try{(root||document).querySelectorAll('.mx[data-tex]:not([data-kx])').forEach(function(el){el.setAttribute('data-kx','1');load().then(function(k){if(!k)return;try{k.render(el.getAttribute('data-tex'),el,{throwOnError:false,displayMode:el.hasAttribute('data-dm')})}catch(_){}})})}catch(_){}}
  window.__mathUp=up;
  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var an=ms[i].addedNodes;for(var j=0;j<an.length;j++){var n=an[j];if(n&&n.nodeType===1){var has=(n.classList&&n.classList.contains('mx'))||(n.querySelector&&n.querySelector('.mx'));if(has)up(n.parentNode||document)}}}}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
