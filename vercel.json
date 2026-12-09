@@ -39,6 +39,15 @@
  ],
  "routes": [
   {
+   "src": "/server\\.js",
+   "dest": "/index.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
+  },
+  {
    "src": "/(apple-touch-icon|apple-touch-icon-precomposed)\\.png",
    "dest": "/server.js"
   },
