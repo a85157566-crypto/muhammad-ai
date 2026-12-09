@@ -42,7 +42,7 @@ function ariCalc(q){
  const out=Math.abs(v)>=1e15?Number(v.toPrecision(15)):Math.round(v*1e10)/1e10;
  return {expr:expr.replace(/\s+/g,''),val:out};
 }
-const MODELS=['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];const TMO={'gemini-4-hydrogen':16000,'gemini-3.6-flash':16000,'gemini-3.5-flash':14000,'gemini-3.5-flash-lite':8000};
+const MODELS=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.5-flash','gemini-4-hydrogen'];const TMO={'gemini-4-hydrogen':16000,'gemini-3.6-flash':16000,'gemini-3.5-flash':14000,'gemini-3.5-flash-lite':8000};
 const FAST0=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-3.5-flash'];
 let GM38={ok:false,ms:0,t:0};
 function fastL(){try{if(GM38.ok&&GM38.ms<6000&&Date.now()-GM38.t<600000)return ['gemini-3.8-flash',...FAST0]}catch(_){}return FAST0}
