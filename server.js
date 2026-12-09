@@ -921,7 +921,7 @@ async function gmProbeAll(){
   {const f38=out.find(x=>x.id==='gemini-3.8-flash(z)');if(f38)GM38={ok:!!(f38.ok&&f38.ms<5000),ms:f38.ms,t:Date.now()}}
   try{
    const t0=Date.now();
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:LANA_VOICE}]}})});
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:(voice||LANA_VOICE)voice:(voice||LANA_VOICE)}]}})});
    const ct=r.headers.get('content-type')||'';let j=null;try{j=await r.json()}catch(_){}
    out.push({id:'tts:gemini-3.8-flash-tts',st:r.status,ms:Date.now()-t0,ok:r.ok,e:r.ok?ct:String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)});
   }catch(e){out.push({id:'tts:gemini-3.8-flash-tts',st:0,ms:0,ok:false,e:String((e&&e.message)||e).slice(0,50)})}
@@ -1286,11 +1286,11 @@ const RLM=new Map();
 function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
 const TTS_STYLE='بنت مصرية ودودة وذكية بتتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
 let TTS38OFF=0,STT38OFF=0;
-const LANA_VOICE='Kore';/* female Arabic-capable prebuilt voice for Lana; falls through to edge ar-EG-SalmaNeural (also female) if this model rejects it */
-async function gem38TTS(text,tmo){
+const LANA_VOICE='Kore',HASSAN_VOICE='Achird';/* Lana female, Hassan male *//* female Arabic-capable prebuilt voice for Lana; falls through to edge ar-EG-SalmaNeural (also female) if this model rejects it */
+async function gem38TTS(text,tmo,voice){
  if(TTS38OFF>Date.now())throw new Error('cool');
  const M=E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts';
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:LANA_VOICE}]}})});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(tmo||parseInt(E.TTS38_TMO||'9000')),body:JSON.stringify({model:M,input:[{type:'user_input',content:[{type:'text',text:text,annotations:[{type:'speech_metadata',style:TTS_STYLE}]}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:(typeof voice!=='undefined'&&voice?voice:LANA_VOICE)}]}})});
  let j=null;try{j=await r.json()}catch(_){}
  if(!r.ok){if(r.status===429)TTS38OFF=Date.now()+60000;else if(r.status>=500)TTS38OFF=Date.now()+10000;else if(r.status===404||r.status===400)TTS38OFF=Date.now()+300000;throw new Error('g38-'+r.status+':'+String((j&&j.error&&(j.error.message||j.error.status))||'').replace(/[^\x20-\x7e]/g,'').slice(0,80))}
  let d=null,mt='';(function w(o){if(d||!o||typeof o!=='object')return;if(typeof o.data==='string'&&o.data.length>2000){d=o.data;mt=String(o.mime_type||o.mimeType||'');return}for(const k in o)w(o[k])})(j);
@@ -1331,12 +1331,13 @@ module.exports=async(req,res)=>{
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
   if(url==='/api/tts'){const UQ=new URL(req.url,'http://x').searchParams;
    const t=(UQ.get('t')||'').replace(/\s+/g,' ').trim().slice(0,600);
+   const WHO=String(UQ.get('who')||'l').toLowerCase();const TV=(WHO==='h'?HASSAN_VOICE:LANA_VOICE);
    if(!t)return send(res,400,{error:'empty'});
    {const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';const w=rlim(ip0,'tts',90,60000);if(w)return send(res,429,{error:'طلبات كتير بسرعة، استنى '+w+' ثانية وجرّب تاني'})}
    {const ENG=String(UQ.get('eng')||'').toLowerCase();const edgeOnly=(ENG==='edge'||E.TTS_ENGINE==='edge');const gemOnly=(ENG==='gemini');const _pd=provDay();if(_pd!==G38D){G38D=_pd;G38C=0}const GEMCAP=parseInt(E.TTS_GEM_CAP||'400',10);const capHit=G38C>=GEMCAP;
     const t0=Date.now();let why='',o=null;
-    if(!edgeOnly&&!(capHit&&!gemOnly)){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
-    if(!o&&!gemOnly){try{o=await edgeTTS(t)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
+    if(!edgeOnly&&!(capHit&&!gemOnly)){const tmo=Math.min(parseInt(E.TTS38_TMO_MAX||'13000'),Math.max(5000,4500+t.length*16));try{o=await gem38TTS(t,tmo,TV)}catch(e){why='g38:'+String((e&&e.message)||e).slice(0,70)}}
+    if(!o&&!gemOnly){try{o=await edgeTTS(t,WHO==='h'?'ar-EG-ShakirNeural':undefined)}catch(e){why=(why?why+' | ':'')+'edge:'+String((e&&e.message)||e).slice(0,70)}}
     const dms=Date.now()-t0;
     if(o){if(o.eng==='gemini38')G38C++;res.writeHead(200,{'Content-Type':o.ct,'Cache-Control':'no-store','X-TTS-Engine':o.eng,'X-TTS-Cap':(capHit?'hit':'ok'),'X-TTS-Ms':String(dms),'X-TTS-Force':(edgeOnly?'edge':(gemOnly?'gemini':'auto')),...(why?{'X-TTS-Why':why.replace(/[^\x20-\x7e]/g,'')}:{})});res.end(o.buf);
      await ttsBump(o.eng==='gemini38'?'gemini38':'edge',1,'',dms);return}
