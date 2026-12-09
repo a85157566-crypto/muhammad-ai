@@ -891,6 +891,12 @@ function cnt(m){$('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+
 async function api(p,o={}){let r=null,j=null;try{r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});try{j=await r.json()}catch(_){j=null}}catch(e){j=null}
  if(j===null){const st=r?r.status:0;j={error:st===429?'بتبعت طلبات كتير بسرعة. استنى لحظات وجرّب تاني.':(st>=500||st===0)?'الخدمة وقعت مؤقتًا. جرّب تاني بعد لحظة.':st===401?'الجلسة انتهت. سجّل دخول تاني.':'حصلت مشكلة في الاتصال. جرّب تاني.',__retry:1}}
  return {s:r?r.status:0,j}}
+async function apiStream(p,body,onQ){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
+ if(!r.ok||!r.body)return null;const ct=r.headers.get('content-type')||'';if(ct.indexOf('ndjson')<0)return null;
+ const rd=r.body.getReader(),dc=new TextDecoder();let bf='',dn=null;
+ try{for(;;){const {value,done}=await rd.read();if(done)break;bf+=dc.decode(value,{stream:true});let i;while((i=bf.indexOf('\n'))>=0){const ln=bf.slice(0,i);bf=bf.slice(i+1);if(!ln.trim())continue;let o=null;try{o=JSON.parse(ln)}catch(_){continue}if(o.q&&onQ)try{onQ(o)}catch(_){}if(o.done)dn=o}}
+  if(bf.trim()){try{const o=JSON.parse(bf);if(o.done)dn=o}catch(_){}}}catch(_){}
+ return dn}
 async function sbAuth(path,b){const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.anon,'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
 let tktok='',tkwid=null;
 function tkLoad(){return new Promise((ok,no)=>{if(window.turnstile)return ok();const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=()=>ok();sc.onerror=()=>no();document.head.append(sc)})}
@@ -1396,15 +1402,20 @@ function exSetup(){side(false);exd.innerHTML='<b>📝 وضع الامتحان</b
  exd.showModal();$('exx').onclick=()=>exd.close();
  $('exgo').onclick=async()=>{const subject=$('exs').value.trim();if(!subject){$('exe').textContent='اكتب المادة';return}
   $('exgo').disabled=true;const _xs=['بقرأ المادة 📖','بحدد أهم النقط 🎯','بألّف الأسئلة ✍️','بظبط الإجابات ✅'];let _xi=0;$('exgo').textContent=_xs[0];const _xt=setInterval(()=>{_xi=Math.min(_xs.length-1,_xi+1);const _xb=$('exgo');if(_xb&&_xb.isConnected)_xb.textContent=_xs[_xi]},3600);
-  try{const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify({exam:{subject,n:+$('exn').value,level:$('exl').value}})});clearInterval(_xt);
+  try{const _bd={exam:{subject,n:+$('exn').value,level:$('exl').value}};let _got=0,_dn=null;
+   try{_dn=await apiStream('/api/chat',{..._bd,stream:1},o=>{_got++;if(_got===1){clearInterval(_xt);ex={subject,qs:[o.q],i:0,ans:[],left:0,tot:o.total||n,live:1};exRender()}})}catch(_){_dn=null}
+   if(_got&&_dn&&_dn.exam){clearInterval(_xt);cnt(_dn);const _pi=ex&&ex.live?Math.min(ex.i,_dn.exam.length-1):0,_pa=(ex&&ex.ans)||[];ex={subject,qs:_dn.exam,i:_pi,ans:_pa,left:(+$('ext').value)*60};exRender();if(ex.left){tmr=setInterval(()=>{ex.left--;const t2=$('ext2');if(t2)t2.textContent=fmt(ex.left);if(ex.left<=0)exFinish()},1000)}return}
+   if(_dn&&_dn.wall){clearInterval(_xt);exd.close();wall();return}
+   if(_dn&&_dn.error&&!_got){clearInterval(_xt);$('exe').textContent=_dn.error;$('exgo').disabled=false;$('exgo').textContent='جرّب تاني 🔄';return}
+   const {s,j}=await api('/api/chat',{method:'POST',body:JSON.stringify(_bd)});clearInterval(_xt);
    if(j.wall){exd.close();wall();return}if(!j.exam){$('exe').textContent=j.error||'حصل خطأ';$('exgo').disabled=false;$('exgo').textContent=j.__retry?'جرّب تاني 🔄':'يلا نبدأ الامتحان';return}
    cnt(j);ex={subject,qs:j.exam,i:0,ans:[],left:(+$('ext').value)*60};exRender();if(ex.left){tmr=setInterval(()=>{ex.left--;const t=$('ext2');if(t)t.textContent=fmt(ex.left);if(ex.left<=0)exFinish()},1000)}}
   catch(_){clearInterval(_xt);$('exe').textContent='الخدمة وقعت مؤقتًا. جرّب تاني بعد لحظة.';$('exgo').disabled=false;$('exgo').textContent='جرّب تاني 🔄'}}}
 const fmt=s=>ar(String(Math.floor(s/60)).padStart(2,'0'))+':'+ar(String(s%60).padStart(2,'0'));
-function exRender(){const q0=ex.qs[ex.i];const last=ex.i===ex.qs.length-1;
- exd.innerHTML='<div class="exh"><span>سؤال '+ar(ex.i+1)+' من '+ar(ex.qs.length)+'</span><span id="ext2">'+(ex.left?fmt(ex.left):'')+'</span></div><p style="font-size:17px;margin:10px 0">'+EH(q0.q)+'</p>'+q0.o.map((o,k)=>'<button class="opt'+(ex.ans[ex.i]===k?' sel':'')+'" data-k="'+k+'">'+EH(o)+'</button>').join('')+'<button class="btn" id="exnx">'+(last?'خلّصت، صحّحلي':'التالي')+'</button>';
+function exRender(){const q0=ex.qs[ex.i];const last=ex.i===ex.qs.length-1;const live=!!ex.live;
+ exd.innerHTML='<div class="exh"><span>سؤال '+ar(ex.i+1)+' من '+(live?'~'+ar(ex.tot||ex.qs.length):ar(ex.qs.length))+'</span><span id="ext2">'+(ex.left?fmt(ex.left):'')+'</span></div><p style="font-size:17px;margin:10px 0">'+EH(q0.q)+'</p>'+q0.o.map((o,k)=>'<button class="opt'+(ex.ans[ex.i]===k?' sel':'')+'" data-k="'+k+'">'+EH(o)+'</button>').join('')+'<button class="btn" id="exnx">'+(live&&last?'بجهّز باقي الأسئلة…':last?'خلّصت، صحّحلي':'التالي')+'</button>';
  exd.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ex.ans[ex.i]=+b.dataset.k;exd.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')});
- $('exnx').onclick=()=>{if(last)exFinish();else{ex.i++;exRender()}}}
+ $('exnx').onclick=()=>{if(live&&last)return;if(last)exFinish();else{ex.i++;exRender()}}}
 async function exFinish(){clearInterval(tmr);if(!ex||ex.done)return;ex.done=true;let sc=0;const wrong=[];
  ex.qs.forEach((x,k)=>{if(ex.ans[k]===x.a)sc++;else wrong.push({subject:ex.subject,q:x.q,correct:x.o[x.a],picked:ex.ans[k]!=null?x.o[ex.ans[k]]:'(بدون إجابة)',explain:x.e||''})});
  if(wrong.length)sbr('exam_mistakes',{method:'POST',body:JSON.stringify(wrong)});
@@ -1841,7 +1852,7 @@ body.light .es .esi{background:rgba(20,108,92,.09)}
 </style><style id="pol28">
 /* pol28: 5 columns on wide screens + load the conversation rail on desktop */
 @media (min-width:1400px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.games{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
-</style><style id="pol31">
+</style><style id="pol32">
 /* pol29: honest failure lines + tap-to-retry */
 .errm{display:block;color:#e08a8a;font-size:14.5px;line-height:1.9}
 body.light .errm{color:#b4544c}
