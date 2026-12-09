@@ -1076,7 +1076,7 @@ async function run(file,mode,skipSave){
   const fol=document.createElement('div');fol.className='fol';suggests(store).forEach(tx=>{const cb=document.createElement('button');cb.className='chip';cb.textContent=tx;cb.onclick=()=>{fol.remove();send(tx)};fol.append(cb)});w.append(fol);
   msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;if(frVoice){frSay(store);vFinish()}else{vQAdd(rest);vCap(store,'ai');vFinish()}}else vTalk(store)}
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
- catch(e){w.textContent=e.name==='AbortError'?'وقّفت الرد.':(navigator.onLine?'السيرفر اتأخر في الرد. جرّب تبعته تاني.':'النت عندك فصل. رجّع النت وجرّب تاني.');if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
+ catch(e){const _em=e.name==='AbortError'?'وقّفت الرد.':(navigator.onLine?'السيرفر اتأخر في الرد. جرّب تبعته تاني.':'النت عندك فصل. رجّع النت وجرّب تاني.');const _lu=(msgs.length&&msgs[msgs.length-1].r==='u')?msgs[msgs.length-1].t:null;w.innerHTML='<span class="errm">'+esc(_em)+'</span>';if(_lu&&e.name!=='AbortError'){const _rb=document.createElement('button');_rb.className='retry';_rb.textContent='جرّب تاني 🔄';const _rw=w.parentElement;_rb.onclick=()=>{try{_rw.remove()}catch(_){};send(_lu)};w.append(_rb)}if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
  finally{busy=null;setBusy(false)}}
 let _lt='',_la=0;
 async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
@@ -1841,7 +1841,7 @@ body.light .es .esi{background:rgba(20,108,92,.09)}
 </style><style id="pol28">
 /* pol28: 5 columns on wide screens + load the conversation rail on desktop */
 @media (min-width:1400px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.games{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
-</style><style id="pol29">
+</style><style id="pol30">
 /* pol29: honest failure lines + tap-to-retry */
 .errm{color:#e08a8a;font-size:14.5px;line-height:1.9}
 body.light .errm{color:#b4544c}
