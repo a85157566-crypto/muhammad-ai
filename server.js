@@ -1428,6 +1428,22 @@ module.exports=async(req,res)=>{
      const o3={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const tx=await gemini(GRD_SYS,[{role:'user',parts:[{text:gp}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2500,300*its.length+500),temperature:0.2},null,o3);let gj=null;try{gj=JSON.parse(tx)}catch(_){try{gj=JSON.parse((tx||'').replace(/^```json|```$/g,''))}catch(_2){}}
      if(!gj||!Array.isArray(gj.g))return send(res,200,{g:[],weak:''});
      return send(res,200,{...(dbg?{dbg:{usg:o3.usg||null}}:{}),g:gj.g.filter(x=>x&&Number.isInteger(x.i)&&typeof x.s==='number').map(x=>({i:x.i,s:x.s>=0.75?1:x.s>=0.25?0.5:0,f:String(x.f||'').slice(0,300)})),weak:String(gj.weak||'').slice(0,700)})}
+    if(exam&&stream&&!exam.v2){
+     if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));
+     const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
+     res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
+     const o5={t0:Date.now(),tmo:new Proxy({},{get:()=>32000})};const qs=[];
+     const push=(x,emit)=>{if(!x||typeof x!=='object')return;const qq=String(x.q||'').trim();const oo=x.o;const aa=parseInt(x.a);if(!qq||!Array.isArray(oo)||oo.length!==4||!(aa>=0&&aa<4))return;qs.push({q:qq,o:oo.map(String),a:aa,e:String(x.e||'')});if(emit!==false){try{res.write(JSON.stringify({q:qs[qs.length-1],n:qs.length,total:n})+String.fromCharCode(10))}catch(_){}}};
+     let acc='',pos=0;const scan=()=>{const s=String(acc).replace(/```json/gi,'').replace(/```/g,'');let d=0,st=-1;for(let i=pos;i<s.length;i++){const c=s[i];if(c==='{'){if(d===0)st=i;d++}else if(c==='}'){d--;if(d===0&&st>=0){try{push(JSON.parse(s.slice(st,i+1)))}catch(_){}st=-1;pos=i+1}}}};
+     let op=null;try{op=await openStream('gemini',QGEN_SYS,[{role:'user',parts:[{text:pr}]}],'gemini-3.8-flash',9000,1600,o5)}catch(_){}
+     if(op){acc=op.first||'';try{scan()}catch(_){};try{let x;while(qs.length<n){x=await op.next();if(x===null)break;acc+=x;scan()}}catch(_){}try{op.abort()}catch(_){}}
+     if(qs.length<3){let q2=[];try{const tx2=await gemini(QGEN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:1600});try{q2=JSON.parse(tx2)}catch(_){try{q2=JSON.parse((tx2||'').replace(/^```json|```$/g,''))}catch(_2){}}}catch(_){}
+      q2=Array.isArray(q2)?q2.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
+      if(q2.length>qs.length){qs.length=0;q2.forEach(x=>push(x,false))}}
+     if(!qs.length){try{res.write(JSON.stringify({done:1,error:'مقدرتش أجهّز الامتحان، حاول تاني'})+String.fromCharCode(10))}catch(_){}return res.end()}
+     const c1=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np1=await c1.json();
+     try{res.write(JSON.stringify({done:1,exam:qs.slice(0,n),...(dbg?{dbg:{usg:o5.usg||null}}:{}),...me(u,np1&&np1.id?np1:p)})+String.fromCharCode(10))}catch(_){}return res.end()}
     if(exam&&exam.v2){if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const src=String(exam.text||'').slice(0,20000);const hasF=exam.file&&exam.file.mime==='application/pdf'&&typeof exam.file.data==='string'&&exam.file.data.length<4.3e6;
      let n=parseInt(exam.n)||0;if(!n){const L=src.length;n=hasF?10:(L<2500?6:L<8000?8:L<20000?10:12)}n=Math.min(15,Math.max(4,n));const nsa=Math.max(1,Math.round(n*0.3));
