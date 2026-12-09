@@ -52,19 +52,39 @@
   },
   {
    "src": "/admin",
-   "dest": "/admin.html"
+   "dest": "/admin.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
   },
   {
    "src": "/privacy",
-   "dest": "/privacy.html"
+   "dest": "/privacy.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
   },
   {
    "src": "/terms",
-   "dest": "/terms.html"
+   "dest": "/terms.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
   },
   {
    "src": "/",
-   "dest": "/index.html"
+   "dest": "/index.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
   }
  ]
 }
