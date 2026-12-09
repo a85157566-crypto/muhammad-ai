@@ -1459,6 +1459,9 @@ module.exports=async(req,res)=>{
      const oP={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const txt=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2200,220*dn+400),temperature:0.4},null,oP);
      let pl=null;try{pl=JSON.parse(txt)}catch(_){try{pl=JSON.parse(String(txt||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
      let dl=null;if(Array.isArray(pl))dl=pl;else if(pl&&typeof pl==='object'){if(Array.isArray(pl.days))dl=pl.days;else{const k=Object.keys(pl).find(k=>Array.isArray(pl[k]));if(k)dl=pl[k]}}
+     if(!dl){try{const t2=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد JSON صحيح ومكتمل ومختصر: بحد أقصى ٣ بنود في اليوم وكل بند أقل من ١٢ كلمة.'}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(1600,150*dn+300),temperature:0.2},null,oP);
+      let p2=null;try{p2=JSON.parse(t2)}catch(_){try{p2=JSON.parse(String(t2||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
+      if(Array.isArray(p2))dl=p2;else if(p2&&typeof p2==='object'){if(Array.isArray(p2.days))dl=p2.days;else{const k2=Object.keys(p2).find(k=>Array.isArray(p2[k]));if(k2)dl=p2[k]}}}catch(_){}}
      if(!dl)return send(res,502,{error:'مقدرتش أجهّز الخطة، جرّب تاني',...(dbg?{raw:String(txt||'').slice(0,400)}:{})});
      const _it=i=>{if(typeof i==='string')return {sub:'',t:i.slice(0,140),min:30};if(!i||!(i.t||i.task))return null;return {sub:String(i.sub||i.subject||'').slice(0,30),t:String(i.t||i.task).slice(0,140),min:Math.max(5,Math.min(240,parseInt(i.min||i.mins)||30))}};
      const days=(dl||[]).filter(d=>d&&(Array.isArray(d.items)||Array.isArray(d.tasks))).map(d=>({d:String(d.d||d.day||d.date||'').slice(0,40),items:(d.items||d.tasks).map(_it).filter(Boolean).slice(0,8)})).filter(d=>d.items.length).slice(0,dn);
