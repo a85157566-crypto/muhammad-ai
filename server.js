@@ -1456,10 +1456,10 @@ module.exports=async(req,res)=>{
      const src=String(q||'').slice(0,1200);if(src.length<4)return send(res,400,{error:'اكتب موادك الأول'});
      const dn=Math.min(21,Math.max(2,parseInt(planDays)||7)),hr=Math.min(8,Math.max(1,parseInt(planHrs)||2));
      const pr='المواد ومواعيد الامتحانات: '+src+'\nعدد الأيام: '+dn+'، ساعات المذاكرة في اليوم: '+hr+'.\nاعمل خطة عملية يوم بيوم: بلوكات من ٣٠ لـ٩٠ دقيقة، كل بند محدد (الفصل أو الموضوع اللي يذاكره) ومكتوب بالمصري، غطّي كل المواد بالترتيب، وخلّي آخر يوم أو اتنين مراجعة وأسئلة على اللي فات.\nأعد JSON فقط بالشكل ده: {"days":[{"d":"السبت ١٣/١٢","items":[{"sub":"محاسبة","t":"مراجعة القيد المزدوج وأمثلة","min":45}]}]}';
-     const oP={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const txt=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2200,220*dn+400),temperature:0.4},null,oP);
+     const oP={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const txt=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(3000,300*dn+600),temperature:0.4,thinkingConfig:{thinkingBudget:0}},null,oP);
      let pl=null;try{pl=JSON.parse(txt)}catch(_){try{pl=JSON.parse(String(txt||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
      let dl=null;if(Array.isArray(pl))dl=pl;else if(pl&&typeof pl==='object'){if(Array.isArray(pl.days))dl=pl.days;else{const k=Object.keys(pl).find(k=>Array.isArray(pl[k]));if(k)dl=pl[k]}}
-     if(!dl){try{const t2=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد JSON صحيح ومكتمل ومختصر: بحد أقصى ٣ بنود في اليوم وكل بند أقل من ١٢ كلمة.'}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(1600,150*dn+300),temperature:0.2},null,oP);
+     if(!dl){try{const t2=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد JSON صحيح ومكتمل ومختصر: بحد أقصى ٣ بنود في اليوم وكل بند أقل من ١٢ كلمة.'}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2400,220*dn+400),temperature:0.2,thinkingConfig:{thinkingBudget:0}},null,oP);
       let p2=null;try{p2=JSON.parse(t2)}catch(_){try{p2=JSON.parse(String(t2||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
       if(Array.isArray(p2))dl=p2;else if(p2&&typeof p2==='object'){if(Array.isArray(p2.days))dl=p2.days;else{const k2=Object.keys(p2).find(k=>Array.isArray(p2[k]));if(k2)dl=p2[k]}}}catch(_){}}
      if(!dl)return send(res,502,{error:'مقدرتش أجهّز الخطة، جرّب تاني',...(dbg?{raw:String(txt||'').slice(0,400)}:{})});
