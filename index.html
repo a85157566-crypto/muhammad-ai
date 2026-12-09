@@ -540,7 +540,8 @@ body.light .dcore{background:radial-gradient(circle at 50% 38%,rgba(190,255,246,
 #fr.useRig #frg{display:block}
 #frg>div[dir=rtl]{bottom:0!important;left:0!important;right:0!important;font-size:15px!important;line-height:1.75!important;padding:26px 14px 16px!important;background:linear-gradient(180deg,rgba(2,6,17,0),rgba(2,6,17,.94) 46%)!important;text-shadow:none!important}
 #frb{display:flex;gap:10px}
-#frb button{font:inherit;font-size:14px;padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt)}
+#frb button{font:inherit;font-size:14px;padding:9px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:#1b1b22;color:#fff}
+#frb button:hover{background:#2a2a35}#frb button:active{background:#34343f}
 .bub.md a{color:var(--acc);text-decoration:underline;text-underline-offset:2px;word-break:break-word}
 #frn{font-size:12.5px;color:var(--mut);text-align:center;max-width:320px;line-height:1.7}
 </style>
@@ -971,6 +972,27 @@ function md0(src){src=String(src).replace(/\r\n?/g,'\n');const blocks=[];let t=e
 const LTRX=/[A-Za-z][A-Za-z0-9_\u00b2\u00b3]*(?:\s*[=+\-\u00d7\u00f7*\/^]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3\u00b0]+)*/g;
 function ltrDigits(x){return x.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632))}
 function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>{let t='';while(r.endsWith(')')&&(r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length){r=r.slice(0,-1);t+=')'}return '<bdi dir="ltr">'+ltrDigits(r)+'</bdi>'+t})).join('')}).join('')}catch(e){return h}}
+const mdBase=md;
+function _mxEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function _mathSpan(t,dm){const e=_mxEsc(t);return '<span class="mx" dir="ltr" data-tex="'+e+'"'+(dm?' data-dm="1"':'')+'>'+e+'</span>'}
+const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/;
+md=function(src){
+ let s=String(src);
+ try{s=s.replace(/([^\n])\s+(\d{1,2})[.)]\s+(?=\S)/g,'$1\n$2. ')}catch(_){}
+ let h=mdBase(s);
+ try{return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<')return seg;
+  return seg.split(MATHRE).map((p,ix)=>{if(ix%2!==1)return p;let t=p,dm=false;
+   if(t.startsWith('$$')&&t.endsWith('$$')){t=t.slice(2,-2);dm=true}
+   else if(t.startsWith('\\[')&&t.endsWith('\\]')){t=t.slice(2,-2);dm=true}
+   else if(t.startsWith('\\(')&&t.endsWith('\\)')){t=t.slice(2,-2)}
+   else if(t.startsWith('$')&&t.endsWith('$')){t=t.slice(1,-1);if(!/[\\^_=]/.test(t))return p}
+   t=t.trim();if(!t)return p;return _mathSpan(t,dm)}).join('')}).join('')}catch(e){return h}};
+(function(){var kx=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
+ function up(root){try{(root||document).querySelectorAll('.mx[data-tex]:not([data-kx])').forEach(function(el){el.setAttribute('data-kx','1');load().then(function(k){if(!k)return;try{k.render(el.getAttribute('data-tex'),el,{throwOnError:false,displayMode:el.hasAttribute('data-dm')})}catch(_){}})})}catch(_){}}
+ window.__mathUp=up;
+ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var an=ms[i].addedNodes;for(var j=0;j<an.length;j++){var n=an[j];if(n&&n.nodeType===1){var has=(n.classList&&n.classList.contains('mx'))||(n.querySelector&&n.querySelector('.mx'));if(has)up(n.parentNode||document)}}}}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
+ setTimeout(function(){up(document)},1500);
+})();
 let memo='',cur=null,msgs=[],game=null,pend=null,busy=null,lastFile=null,imgMode=false,oneShot=null,proOn=false;
 async function sbr(path,o={},retry=true){const r=await fetch(cfg.url+'/rest/v1/'+path,{...o,headers:{apikey:cfg.anon,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
  if(r.status===401&&retry){const s=JSON.parse(localStorage.getItem('sess')||'null');if(s&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);return sbr(path,o,false)}}}
@@ -1548,6 +1570,7 @@ async function boot(){
  $('auth').classList.remove('show');loadMemo().catch(()=>{}).then(()=>{if(!msgs.length&&!cur)home();onboard()});setTimeout(()=>{try{if(!list.children.length&&!msgs.length){cur=null;home()}}catch(_){}},1200);sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
  annLoad();bootDone()}
  function bootDone(){const b=$('boot');if(b&&b.parentNode){b.classList.add('gone');setTimeout(()=>b.remove(),220)}}
+ setTimeout(function(){try{bootDone()}catch(_){}},7000);
 // ---- referrals
 (function(){try{const u=new URL(location.href);const r=u.searchParams.get('r');if(r){localStorage.setItem('refCode',r);u.searchParams.delete('r');history.replaceState(null,'',u.pathname+u.search)}}catch(_){}})();
 async function refClaim(){const c=localStorage.getItem('refCode');if(!c||!tok)return;try{const r=await api('/api/ref/claim',{method:'POST',body:JSON.stringify({code:c})});if(r.j&&(r.j.ok||r.j.err))localStorage.removeItem('refCode')}catch(_){}}
