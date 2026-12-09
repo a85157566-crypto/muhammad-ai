@@ -1014,6 +1014,8 @@ function _mathSpan(t,dm){const e=_mxEsc(t);return '<span class="mx" dir="ltr" da
 const MATHRE=/(\$\$[\s\S]{1,600}?\$\$|\\\[[\s\S]{1,600}?\\\]|\\\([\s\S]{1,400}?\\\)|\$[^$\n]{1,200}\$)/g;
 md=function(src){
  let s=String(src),K=[];
+ try{s=s.replace(/(^|[\s\n>])(?:next\s*steps?)\s*:\s*/gi,'$1')}catch(_){}
+
  try{s=s.replace(/^(\s*)(\d{1,2})[.)]\s+/gm,'$1$2. ')}catch(_){}
  try{s=s.replace(MATHRE,function(m){K.push(m);return '\u0001'+(K.length-1)+'\u0001'})}catch(_){}
  let h=mdBase(s);
