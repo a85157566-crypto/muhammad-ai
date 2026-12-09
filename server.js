@@ -730,6 +730,13 @@ I'll rebuild it step by step, and we can switch to Arabic anytime.
 الدقة والأمانة: قبل ما تكتب الرد النهائي راجعه مراجعة سريعة: الأرقام والنسب والتواريخ والقوانين اللي فيه لازم تكون متسقة مع بعضها ومع السؤال. لا تخترع معلومات أو مصادر أو أرقام. لو مش متأكد أو المعلومة ممكن تختلف من منهج لمنهج قول ده بصراحة وانصح الطالب يرجع لمحاضرته أو كتابه. لو السؤال غامض اسأل سؤال توضيحي واحد قصير قبل ما تفترض.
 التنسيق: Markdown مرتب: عناوين صغيرة، نقاط، جداول للمقارنات، وأكواد داخل \`\`\`. مهم جدًا: ممنوع تمامًا تستخدم LaTeX أو علامات $ أو $$ أو أوامر زي \\frac و\\times و\\sqrt؛ اكتب أي رياضيات بصيغة نصية بسيطة (مثل 5×2 ، 3/4 ، x² ، √(49)) لأن العرض مش بيدعم LaTeX. واكتب الأرقام العربية (٠١٢٣٤٥٦٧٨٩) بشكل متسق من غير خلط بالأرقام الإنجليزية إلا في الرموز العلمية. لو في صورة أو ملف PDF حلّله بدقة وأجب عن المطلوب منه.`;
 
+const EXAM_SYS='أنت مدرّس مصري بيعمل امتحانات من محتوى المحاضرة اللي بيتبعتلك بس. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده. ممنوع LaTeX أو علامات $؛ اكتب أي معادلة بصيغة نصية بسيطة.';
+const GRD_SYS='أنت مصحّح امتحانات عادل ومشجّع لطالب جامعي مصري. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده.';
+const QGEN_SYS='أنت بتجهّز أسئلة اختيار من متعدد لطالب جامعي مصري. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده. ممنوع LaTeX أو $.';
+const MAP_SYS='أنت خبير في تنظيم المحاضرات الجامعية في خرائط ذهنية. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده.';
+const PLAN_SYS='أنت مخطّط مذاكرة عملي لطالب جامعي مصري. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده.';
+const GREET='أهلًا بيك 👋 أنا محمد، مساعدك الدراسي. اسألني في أي مادة بتذاكرها، ابعتلي محاضرة ألخّصهالك، أو قولي «اعملي خطة مذاكرة» وأجهزهالك.';
+const THANKS='العفو 🙌 أنا معاك في أي وقت، اسألني في أي مادة.';
 const STYLE=`انت مساعد ذكاء اصطناعي Muhammad AI: انت «محمد»، مدرّس مصري صبور بيذاكر مع طالب. انت AI مش إنسان، ولو اتسألت بجدية قول كده.
 
 أول جملة في ردك هي الإجابة نفسها.
@@ -1408,7 +1415,7 @@ module.exports=async(req,res)=>{
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
     try{hcMaybe()}catch(_){}
-    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj}=await body(req);
+    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj,planv,planDays,planHrs}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -1418,17 +1425,17 @@ module.exports=async(req,res)=>{
     if(grade&&typeof grade==='object'&&Array.isArray(grade.items)){global.__gr=global.__gr||{};const gu=String(u&&u.id||'x');if(Date.now()-(global.__gr[gu]||0)<4000)return send(res,429,{error:'استنى ثواني وجرّب تاني'});global.__gr[gu]=Date.now();
      const its=grade.items.slice(0,20).map((x,i)=>x&&x.t==='sa'?{i,t:'sa',q:String(x.q||'').slice(0,500),m:String(x.m||'').slice(0,600),u:String(x.u||'').slice(0,1200)}:{i,t:'mcq',q:String(x&&x.q||'').slice(0,400),ok:!!(x&&x.ok),c:String(x&&x.c||'').slice(0,200),p:String(x&&x.p||'').slice(0,200)});
      const gp='أنت مصحّح امتحانات عادل ومشجّع. المادة: '+String(grade.subject||'').slice(0,100)+'.\nده امتحان طالب (JSON). أسئلة mcq اتصحّحت (ok=true/false). أسئلة sa (إجابة قصيرة) عايزك تصحّحها بمقارنة إجابة الطالب u بالإجابة النموذجية m: s=1 لو صحيحة في المعنى (حتى لو الصياغة مختلفة)، s=0.5 لو صحيحة جزئيًا، s=0 لو غلط أو فاضية. ممنوع تصحّح بناءً على التفاصيل الشكلية.\n'+JSON.stringify(its)+'\n\nأعد JSON فقط بالشكل: {"g":[{"i":رقم_السؤال,"s":0 أو 0.5 أو 1,"f":"تعليق قصير جدًا بالعامية المصرية على إجابة الطالب (للأسئلة sa فقط)"}],"weak":"فقرة قصيرة (٢ إلى ٤ جمل) بالعامية المصرية بتحدد نقاط ضعف الطالب (المفاهيم اللي غلط فيها) وتنصحه يراجع إيه، وبنبرة مشجعة. لو مفيش أخطاء اتكلم عن نقاط قوته."}\nالمطلوب g لأسئلة sa بس.';
-     const o3={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const tx=await gemini(SYS,[{role:'user',parts:[{text:gp}]}],{responseMimeType:'application/json',maxOutputTokens:3000,temperature:0.2},null,o3);let gj=null;try{gj=JSON.parse(tx)}catch(_){try{gj=JSON.parse((tx||'').replace(/^```json|```$/g,''))}catch(_2){}}
+     const o3={t0:Date.now(),tmo:new Proxy({},{get:()=>25000})};const tx=await gemini(GRD_SYS,[{role:'user',parts:[{text:gp}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2500,300*its.length+500),temperature:0.2},null,o3);let gj=null;try{gj=JSON.parse(tx)}catch(_){try{gj=JSON.parse((tx||'').replace(/^```json|```$/g,''))}catch(_2){}}
      if(!gj||!Array.isArray(gj.g))return send(res,200,{g:[],weak:''});
      return send(res,200,{g:gj.g.filter(x=>x&&Number.isInteger(x.i)&&typeof x.s==='number').map(x=>({i:x.i,s:x.s>=0.75?1:x.s>=0.25?0.5:0,f:String(x.f||'').slice(0,300)})),weak:String(gj.weak||'').slice(0,700)})}
     if(exam&&exam.v2){if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
-     const src=String(exam.text||'').slice(0,60000);const hasF=exam.file&&exam.file.mime==='application/pdf'&&typeof exam.file.data==='string'&&exam.file.data.length<4.3e6;
+     const src=String(exam.text||'').slice(0,20000);const hasF=exam.file&&exam.file.mime==='application/pdf'&&typeof exam.file.data==='string'&&exam.file.data.length<4.3e6;
      let n=parseInt(exam.n)||0;if(!n){const L=src.length;n=hasF?10:(L<2500?6:L<8000?8:L<20000?10:12)}n=Math.min(15,Math.max(4,n));const nsa=Math.max(1,Math.round(n*0.3));
      const base=src?'ده محتوى محاضرة/مادة دراسية:\n"""'+src+'"""\nاعمل امتحان تجريبي مبني على المحتوى ده فقط (ممنوع أسئلة من برّه المحتوى).':(hasF?'الملف المرفق ده محاضرة/مادة دراسية. اعمل امتحان تجريبي مبني على محتواه فقط.':'اعمل امتحان تجريبي في الموضوع ده: '+String(exam.subject||'').slice(0,300)+'.');
      const pr=base+'\nعدد الأسئلة: '+n+' منهم '+nsa+' أسئلة إجابة قصيرة والباقي اختيار من متعدد (٤ اختيارات). المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. غطّي أهم أجزاء المحتوى، وخلّي الأسئلة واضحة ومش مكررة، ووزّع مكان الإجابة الصحيحة عشوائيًا، واخلط ترتيب الأنواع. اكتب بالعربية (والمصطلحات الإنجليزية زي ما هي). أعد JSON فقط: مصفوفة، عنصر اختيار من متعدد: {"t":"mcq","q":"..","o":["أ","ب","ج","د"],"a":رقم_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"} وعنصر إجابة قصيرة: {"t":"sa","q":"..","m":"الإجابة النموذجية في جملة أو جملتين","e":"توضيح قصير"}';
      const parts=[{text:pr}];if(hasF)parts.push({inlineData:{mimeType:'application/pdf',data:exam.file.data}});
      const o2={t0:Date.now(),tmo:new Proxy({},{get:()=>32000})};
-     const txt=await gemini(SYS,[{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:7000,temperature:0.4},null,o2);
+     const _mc=Math.min(6000,320*n+900);const txt=await gemini(EXAM_SYS,[{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:_mc,temperature:0.4},null,o2);
      const pick=(t)=>{let v=null;try{v=JSON.parse(t)}catch(_){try{v=JSON.parse(String(t||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}if(v&&!Array.isArray(v)&&typeof v==='object'){const k=Object.keys(v).find(k=>Array.isArray(v[k]));if(k)v=v[k]}return Array.isArray(v)?v:[]};
      let qs=pick(txt);
      const norm=arr=>arr.map(x=>{if(!x||typeof x!=='object')return null;const q=String(x.q||x.question||'').trim();if(!q)return null;const t=String(x.t||x.type||'').toLowerCase();const o=x.o||x.options||x.choices;const sa=t==='sa'||t==='short'||(!o&&(x.m||x.model||x.answer_text));
@@ -1436,20 +1443,30 @@ module.exports=async(req,res)=>{
       const os=Array.isArray(o)?o.map(String):null;let a=x.a!==undefined?x.a:x.answer!==undefined?x.answer:x.correct;if(typeof a==='string'&&os){const ix=os.findIndex(z=>z.trim()===a.trim());if(ix>=0)a=ix}else if(typeof a==='string'&&/^[أ-يa-dA-D]$/.test(a.trim())){a='أبجدabcd'.indexOf(a.trim())%4}
       a=parseInt(a);if(!os||os.length!==4||!(a>=0&&a<4))return null;return {t:'mcq',q,o:os,a,e:String(x.e||x.explain||x.explanation||'')}}).filter(Boolean);
      qs=norm(qs).slice(0,n);
-     if(qs.length<3&&String(txt||'').length>40){try{const t2=await gemini(SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد مصفوفة JSON صحيحة بس، بدون أي كلام قبلها أو بعدها.'}]},{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:7000,temperature:0.2},null,o2);const q2=norm(pick(t2)).slice(0,n);if(q2.length>qs.length)qs=q2}catch(_){}}
+     if(qs.length<3&&String(txt||'').length>40){try{const t2=await gemini(EXAM_SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد مصفوفة JSON صحيحة بس، بدون أي كلام قبلها أو بعدها.'}]},{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:_mc,temperature:0.2},null,o2);const q2=norm(pick(t2)).slice(0,n);if(q2.length>qs.length)qs=q2}catch(_){}}
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان من المادة دي، جرّب نص أوضح أو حاول تاني',...(exam.dbg?{raw:String(txt||'').slice(0,600)}:{})});
      const cx=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npx=await cx.json();const secs=qs.reduce((a,x)=>a+(x.t==='sa'?100:55),0);return send(res,200,{exam:qs,secs,...me(u,npx&&npx.id?npx:p)})}
     if(exam){if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
-     const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
+     const txt=await gemini(QGEN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:1600});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
      const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
+    if(planv){if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
+     const src=String(q||'').slice(0,1200);if(src.length<4)return send(res,400,{error:'اكتب موادك الأول'});
+     const dn=Math.min(21,Math.max(2,parseInt(planDays)||7)),hr=Math.min(8,Math.max(1,parseInt(planHrs)||2));
+     const pr='المواد ومواعيد الامتحانات: '+src+'\nعدد الأيام: '+dn+'، ساعات المذاكرة في اليوم: '+hr+'.\nاعمل خطة عملية يوم بيوم: بلوكات من ٣٠ لـ٩٠ دقيقة، كل بند محدد (الفصل أو الموضوع اللي يذاكره) ومكتوب بالمصري، غطّي كل المواد بالترتيب، وخلّي آخر يوم أو اتنين مراجعة وأسئلة على اللي فات.\nأعد JSON فقط بالشكل ده: {"days":[{"d":"السبت ١٣/١٢","items":[{"sub":"محاسبة","t":"مراجعة القيد المزدوج وأمثلة","min":45}]}]}';
+     const txt=await gemini(PLAN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:Math.min(2200,220*dn+400),temperature:0.4},null,{t0:Date.now(),tmo:new Proxy({},{get:()=>25000})});
+     let pl=null;try{pl=JSON.parse(txt)}catch(_){try{pl=JSON.parse(String(txt||'').replace(/^```json|```$/gm,'').replace(/```/g,''))}catch(_2){}}
+     if(!pl||!Array.isArray(pl.days))return send(res,502,{error:'مقدرتش أجهّز الخطة، جرّب تاني'});
+     const days=pl.days.filter(d=>d&&Array.isArray(d.items)&&d.items.length).map(d=>({d:String(d.d||'').slice(0,40),items:d.items.filter(i=>i&&i.t).map(i=>({sub:String(i.sub||'').slice(0,30),t:String(i.t).slice(0,140),min:Math.max(5,Math.min(240,parseInt(i.min)||30))})).slice(0,8)})).slice(0,dn);
+     if(!days.length)return send(res,502,{error:'مقدرتش أجهّز الخطة، جرّب تاني'});
+     const cp=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npp=await cp.json();return send(res,200,{plan:{days},...me(u,npp&&npp.id?npp:p)})}
     if(mode==='map'){if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
      const pr='حوّل المحتوى التالي لخريطة ذهنية منظمة. أعد JSON فقط بهذا الشكل: {"t":"العنوان الرئيسي","c":[{"t":"فرع رئيسي","c":[{"t":"نقطة فرعية"}]}]} — بحد أقصى ٦ فروع رئيسية و٣ مستويات عمق، وكل عنوان من ٢ إلى ٦ كلمات. المحتوى: '+await condense(String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim());
      const parts=[{text:pr}];if(file&&['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)&&typeof file.data==='string'&&file.data.length<=4.3e6)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
      if(pr.length<25&&!file)return send(res,400,{error:'ابعت نص المحاضرة أو ارفعها الأول'});
-     const txt=await gemini('أنت خبير في تنظيم المعلومات وتلخيص المحاضرات الجامعية في خرائط ذهنية واضحة.',[{role:'user',parts}],{responseMimeType:'application/json'});
+     const txt=await gemini(MAP_SYS,[{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:1100});
      let tree=null;try{tree=JSON.parse(txt)}catch(_){try{tree=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      const clean=n=>{if(!n||typeof n.t!=='string')return null;const o={t:n.t.slice(0,80),c:[]};if(Array.isArray(n.c))o.c=n.c.map(clean).filter(Boolean).slice(0,10);return o};
      tree=clean(tree);if(!tree)return send(res,502,{error:'مقدرتش أجهّز الخريطة، حاول تاني'});
@@ -1459,7 +1476,7 @@ module.exports=async(req,res)=>{
       if(dq.length){const cd0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np00=await cd0.json();return send(res,200,{exam:dq,daily:true,...me(u,np00&&np00.id?np00:p)})}}catch(_){}
      const mh=typeof memory==='string'&&memory.trim()?' (معلومات عن الطالب: '+memory.slice(0,250)+')':'';
      const pr='اعمل "تحدي النهاردة" لطالب جامعي مصري'+mh+': ٣ أسئلة اختيار من متعدد خفيفة ومتنوعة في مجالات دراسية عامة أو من تخصصه، مستوى متوسط، وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط مصفوفة، كل عنصر: {"q":"السؤال","o":["أ","ب","ج","د"],"a":رقم_الصحيحة_من_0_ل3,"e":"شرح قصير"}';
-     const txt=await gemini(SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json'});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
+     const txt=await gemini(QGEN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:1600});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,3):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز التحدي، حاول تاني'});
      const cd=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npd=await cd.json();return send(res,200,{exam:qs,daily:true,...me(u,npd&&npd.id?npd:p)})}
@@ -1476,19 +1493,22 @@ module.exports=async(req,res)=>{
      const ci=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npi=await ci.json();
      return send(res,200,{answer:'اتفضل الصورة 🎨 لو عايز نسخة تانية، غيّر الوصف وابعته من جديد.',image:out.img,caption:cap||undefined,eng:out.eng,why:out.why||undefined,pe:en.slice(0,400),...me(u,npi&&npi.id?npi:p)})}let ms=Array.isArray(msgs)&&msgs.length?msgs:(q?[{r:'u',t:q}]:[]);
     if(game&&!G[game])return send(res,400,{error:'لعبة غير معروفة'});if(!ms.length)return send(res,400,{error:'اكتب سؤال'});
-    ms=ms.slice(-20).map(m=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,5000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
+    const _hh=ms.slice(-12),_hi=Math.max(0,_hh.length-6);ms=_hh.map((m,i)=>({role:m.r==='m'?'model':'user',parts:[{text:String(m.t||'').slice(0,i<_hi?400:3000)}]}));while(ms.length&&ms[0].role!=='user')ms.shift();
     const lu=ms[ms.length-1];if(!lu||lu.role!=='user')return send(res,400,{error:'اكتب سؤال'});
+    if(!game&&!file&&!exam&&!img&&(!mode||mode==='chat')&&ms.length<=2){const _g=String(lu.parts[0].text||'').trim().replace(/[\s!.,،؟?ـ]+$/,'');
+     if(_g.length<=24&&/^(سلام|السلام عليكم|ازيك|إزيك|ازيك يا محمد|اهلا|أهلا|اهلاً|هاي|هلا|هلو|صباح الخير|صباح الفل|مساء الخير|مساء الفل|تصبح على خير|صباح النور)$/.test(_g))return send(res,200,{answer:GREET,nomodel:1,...me(u,p)});
+     if(_g.length<=24&&/^(شكرا|شكرًا|تسلم|تسلمي|متشكر|ميرسي|thanks|thank you|تمام|اوك|أوك|اوكي|ok|باي|مع السلامة|سلام)$/i.test(_g))return send(res,200,{answer:THANKS,nomodel:1,...me(u,p)})}
     if(!game&&!file&&(!mode||mode==='chat')){const tx=String(lu.parts[0].text||'');
     if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code';
     else if(!/(برنامج|جدول|خطة)\s*مذاكرة/i.test(tx)&&(/(بايثون|python|جافاسكربت|javascript|typescript|خوارزم|algorithm|دالة|فانكشن|function|كود|coding|programming|debug|sql|mysql|c\+\+|جافا(?!\s*سكربت)|java(?!script))/i.test(tx)||/(برنامج|برمجة|برمج)/i.test(tx)&&/(اكتب|اكتبلي|اعمل|اعملي|صلح|صلّح|راجع|حل|build|write|create|fix)/i.test(tx))&&/(اعمل|اعملي|اكتب|اكتبلي|صلّح|صلح|راجع|اشرح|ابني|ابنيلي|صمم|حل|عايز|عاوز|محتاج|ممكن|build|create|make|write|fix|explain|debug|ازاي|إزاي|ايه|إيه)/i.test(tx))mode='code'}
     if(!game&&mode&&P[mode])lu.parts[0].text=P[mode]+lu.parts[0].text;
     const isImgFile=!!(file&&/^image\//.test(String(file.mime||'')));
     if(file)lu.parts[0].text+=(isImgFile?'\n\nمهم: المرفق صورة (غالبًا سؤال أو شريحة محاضرة من موبايل الطالب). قواعد صارمة: (١) اكتب الأول النص اللي شايفه في الصورة زي ما هو بالحرف في سطر يبدأ بـ"النص اللي في الصورة:" عشان الطالب يتأكد إنك قريته صح. (٢) بعدها حلّ السؤال أو اشرح الشريحة خطوة بخطوة بالعربي، وبيّن الإجابة النهائية بوضوح. (٣) لو الصورة مش واضحة أو النص مش مقروء، قول كده واطلب صورة أوضح بدل ما تخمّن. (٤) ممنوع تخترع مصادر أو أرقام أو أسماء كتب. (٥) لو الصورة فيها جدول، اكتبه Markdown كامل بنفس الأرقام.':'\n\nمهم: الملف المرفق ده غالبًا محتوى محاضرة. لو فيه جدول أو بيانات مرتبة في صفوف وأعمدة، اكتبها كجدول Markdown كامل بنفس الصفوف والأعمدة والأرقام زي ما هي، متحوّلهاش لنقاط.'+'\n\nقواعد صارمة للرد على ملف: (١) ابدأ بسطر واحد قصير يقول إيه اللي فهمته من الملف (مثال: "الملف ٤ شرائح عن انقسام الخلية"). (٢) اعتمد على محتوى الملف نفسه، ولو حاجة مش موجودة فيه قول "مش موجودة في الملف". (٣) ممنوع تخترع مصادر أو أرقام صفحات أو أسماء كتب؛ لو مش متأكد قول "مش متأكد". (٤) ممنوع تختصر أو تحذف أرقام من الجداول.');
-        if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,90000)})}else if(file){const okm=['image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];if(!okm.includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});if(/presentationml|wordprocessingml/.test(file.mime)){const ot=officeText(file.data,file.mime);if(!ot||ot.trim().length<20)return send(res,400,{error:'مقدرتش أقرا الملف ده، جرّب تصدّره PDF وارفعه'});lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+ot})}else lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
+        if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,24000)})}else if(file){const okm=['image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];if(!okm.includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});if(/presentationml|wordprocessingml/.test(file.mime)){const ot=officeText(file.data,file.mime);if(!ot||ot.trim().length<20)return send(res,400,{error:'مقدرتش أقرا الملف ده، جرّب تصدّره PDF وارفعه'});lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+ot})}else lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
     if(!isAdmin(u)&&!p.is_subscribed&&p.used>=FREE)return send(res,402,{error:'انتهت الأسئلة المجانية. للاشتراك (١٥٠ جنيه / شهريًا) كلّمني على واتساب: 01289898058',wall:true});
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
-    mem+='\n\n[مهم: لو مفيش معلومات من مصادر خارجية مرفقة تحت، ما تقولش إنك جبتها من موقع أو مصدر أو "مجموعة من المصادر"، وما تخترعش أسماء مصادر. جاوب من معرفتك وقول بصراحة إن المعلومة ممكن تكون قديمة لو السؤال عن حاجة حديثة.]';
+    mem+='\n\n[لو مفيش مصادر مرفقة: ما تدّعيش إنك جبت المعلومة من موقع أو مصادر، وما تخترعيش أسماء مصادر.]';
     const lastTxt=String(lu.parts[0].text||'');
     let wsrc=null,wquota=false,qpinfo=null,st='';
     /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
@@ -1532,7 +1552,7 @@ module.exports=async(req,res)=>{
       if(full.trim().length<2){try{console.error('chat-fail',JSON.stringify({tier:tier,code:false,stream:true,qlen:String(lastTxt||'').length,ms:Date.now()-T00,attempts:out.attempts||[],plan:out.plan||[]}))}catch(_){}res.write(JSON.stringify({done:1,error:'السيرفرات مزحومة دلوقتي ومش قادر أرد. جرّب تاني بعد دقيقة، ولو كررتها ابعت سؤال أقصر.'})+'\n');return res.end()}
       await provFlush(routeOf({code:isCode}),out);
       const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-      res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
+      res.write(JSON.stringify({done:1,answer:full,via:(out.model||op.model),...(wsrc?{src:wsrc}:{}),...(wquota?{wq:1}:{}),...(dbg?{dbg:{model:op.model,ttft,total:Date.now()-T00,stream:true,attempts:out.attempts||[],qp:qpinfo,usg:out.usg||null,plen:{sys:sysAll.length,mem:mem.length,hist:ms.reduce((z,m)=>z+m.parts.reduce((q,p)=>q+(p.text?p.text.length:0),0),0),last:lastTxt.length}}}:{}),...me(u,np&&np.id?np:p)})+'\n');return res.end()}
     }
     if(game&&!file){out.orLimit=1;out.orTmo=9000;try{a=await orouter(G[game]+RULE+mem,ms,out,T0)}catch(_){}if(!a){out.model=null;out.via=null}out.orLimit=0;out.orTmo=0}
     const ffq=!mode&&!file&&!exam&&!game;const isImg=!!file&&/^image\//.test(file.mime);if(isImg){out.t0=T0-27000;out.tmo={'gemini-3.5-flash-lite':14000,'gemini-3.5-flash':14000,'gemini-3.6-flash':14000}}
@@ -1566,7 +1586,7 @@ module.exports=async(req,res)=>{
     if(st)a=st+a;
     await provFlush(routeOf({code:isCode}),out);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo,usg:out.usg||null,plen:{sys:sysAll.length,mem:mem.length,hist:ms.reduce((z,m)=>z+m.parts.reduce((q,p)=>q+(p.text?p.text.length:0),0),0),last:lastTxt.length}}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
