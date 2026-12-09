@@ -1003,7 +1003,7 @@ async function duoSpeak(t,long){
  const b=t.closest('.bub');const txt=((b&&(b.dataset.raw||b.innerText))||'').slice(0,long?6000:2600);
  const old=t.textContent;t.disabled=true;let sec=0,tm=null;const lab=long?'⏳ بجهّز الحوار الطويل':'⏳ بجهّز الحوار';t.textContent=lab;if(long)tm=setInterval(()=>{sec++;t.textContent=lab+' '+sec+'ث'},1000);
  try{
-  const r=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,long:!!long})});
+  const r=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({text:txt,long:!!long})});
   if(tm){clearInterval(tm);tm=null}
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('http'+r.status))}
   const blob=await r.blob();
