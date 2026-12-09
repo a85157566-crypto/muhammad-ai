@@ -832,7 +832,7 @@ const PROV={
   gemini:{kind:'quality'}
 };
 const RORDER={
-  chat:['groq','cf','gemini','baz','or'],
+  chat:['baz','groq','cf','gemini','or'],
   stream:['groq','cf','gemini','baz','or'],
   heavy:['gemini','groq','cf','baz','or'],
   code:['gemini','groq','cf','baz','or']
