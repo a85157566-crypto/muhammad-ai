@@ -921,7 +921,7 @@ async function gmProbeAll(){
   {const f38=out.find(x=>x.id==='gemini-3.8-flash(z)');if(f38)GM38={ok:!!(f38.ok&&f38.ms<5000),ms:f38.ms,t:Date.now()}}
   try{
    const t0=Date.now();
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:E.GEMINI_TTS_VOICE||'Achird'}]}})});
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':E.GEMINI_API_KEY},signal:AbortSignal.timeout(15000),body:JSON.stringify({model:E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts',input:[{type:'user_input',content:[{type:'text',text:'أهلاً بيك'}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:LANA_VOICE}]}})});
    const ct=r.headers.get('content-type')||'';let j=null;try{j=await r.json()}catch(_){}
    out.push({id:'tts:gemini-3.8-flash-tts',st:r.status,ms:Date.now()-t0,ok:r.ok,e:r.ok?ct:String((j&&j.error&&(j.error.status||j.error.message))||'').replace(/[^\x20-\x7e]/g,'').slice(0,70)});
   }catch(e){out.push({id:'tts:gemini-3.8-flash-tts',st:0,ms:0,ok:false,e:String((e&&e.message)||e).slice(0,50)})}
@@ -1284,8 +1284,9 @@ async function edgeTTS(text,voice){
 }
 const RLM=new Map();
 function rlim(id,key,max,win){const now=Date.now();const k=key+':'+id;let a=RLM.get(k);if(!a||now>a.r){a={n:0,r:now+win};RLM.set(k,a)}a.n++;if(RLM.size>4000){for(const [x,v] of RLM)if(now>v.r)RLM.delete(x)}return a.n>max?Math.max(1,Math.ceil((a.r-now)/1000)):0}
-const TTS_STYLE='شاب مصري ودود وذكي بيتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
+const TTS_STYLE='بنت مصرية ودودة وذكية بتتكلم بالعامية المصرية الطبيعية في مكالمة، بحماس خفيف ودفء وإيقاع طبيعي مش بطيء، مش مذيع نشرة';
 let TTS38OFF=0,STT38OFF=0;
+const LANA_VOICE='Kore';/* female Arabic-capable prebuilt voice for Lana; falls through to edge ar-EG-SalmaNeural (also female) if this model rejects it */
 async function gem38TTS(text,tmo){
  if(TTS38OFF>Date.now())throw new Error('cool');
  const M=E.GEMINI_TTS_MODEL38||'gemini-3.8-flash-tts';
