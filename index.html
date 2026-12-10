@@ -1825,9 +1825,9 @@ function renderPanel(v){const p=$('panel');if(v==='path'){pRender();return}
 var PSUBJ=[['en1','🇬🇧','English 1'],['acc','🧾','مبادئ المحاسبة المالية'],['cs','💻','أساسات حاسب'],['fin','📊','قوائم مالية'],['bus','🏢','إدارة أعمال'],['law','⚖️','مبادئ قانون']];
 var PSEED={
  en1:{file:'المراجعه النهائيه انجلش.pdf',pages:14,days:4,sessions:[
-  {t:'True or False ١-١١',p:'٢-٥',n:'١١ عبارة',m:10},
-  {t:'Choose the correct answer ١-٥',p:'٦-٧',n:'٥ أسئلة',m:8},
-  {t:'Choose the correct answer ٦-١٤',p:'٨-١١',n:'٩ أسئلة',m:10},
+  {t:'True or False',p:'٢-٥',n:'أسئلة ١-١١',m:10},
+  {t:'Choose the correct answer',p:'٦-٧',n:'أسئلة ١-٥',m:8},
+  {t:'Choose the correct answer',p:'٨-١١',n:'أسئلة ٦-١٤',m:10},
   {t:'الأسئلة المقالية: CFO/CEO · CV · B2B/B2C · عملية الإدارة',p:'١٢',n:'٤ مواضيع',m:12}]},
  acc:{file:'مراجعة نهائية - د. شيرين شوقي.pdf',pages:13,days:5,sessions:[
   {t:'صح وخطأ ١-٩',p:'١',n:'٩ عبارات',m:8},
@@ -1858,7 +1858,7 @@ function pRender(){
  var o=pOverall();
  var h='<div class="ptitle">مسار المذاكرة</div>';
  h+='<div class="pcard"><div class="prow"><b>المنهج كله</b><span>'+ar(o.dn)+' من '+ar(o.tot)+' سيشن · '+ar(o.pc)+'٪</span></div>'+pBar(o.pc)
-  +'<div class="psub">'+(o.dn?'فاضل '+ar(o.tot-o.dn)+' سيشن · حوالي '+ar(PMIN())+' دقيقة':'كل سيشن بتعلّم عليه بيتحفظ لوحده')+'</div></div>';
+  +'<div class="psub">'+(o.dn?'فاضل '+ar(o.tot-o.dn)+' سيشن · حوالي '+ar(PMIN())+' دقيقة':'أي سيشن تعلّم عليه بيتحفظ لوحده على تليفونك')+'</div></div>';
  PSUBJ.forEach(function(s){var p=pGet(s[0]);
   if(p){var n=p.sessions.length,d=pDone(p),pc=Math.round(d*100/n);
    h+='<button class="pcard psubj" data-p="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
@@ -1914,8 +1914,8 @@ function pOpen(k){
   if(d===td&&left){var mm=0;g.forEach(function(y){if(!y[0].done)mm+=y[0].m||10});
    h+='<div class="ptoday">هدف النهاردة: '+ar(left)+' سيشن · حوالي '+ar(mm)+' دقيقة</div>'}
   g.forEach(function(y){var s=y[0],i=y[1];
-   h+='<button class="psess'+(s.done?' done':'')+'" data-s="'+i+'"><span class="ptick">✓</span><span><b>'+s.t+'</b>'
-    +'<small>ص '+s.p+(s.n?' · '+s.n:'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></button>'});
+   h+='<button class="psess'+(s.done?' done':'')+'" data-s="'+i+'"><span class="ptick">✓</span><span><b dir="auto">'+s.t+'</b>'
+    +'<small>ص '+pAr2(s.p)+(s.n?' · '+s.n:'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></button>'});
  }
  h+='<button class="pback" id="pnew" style="margin-top:14px">↻ ارفع ملف تاني للمادة دي</button>';
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
@@ -1934,6 +1934,7 @@ function pOpen(k){
 }
 /* --- PDF pages -> sessions --- */
 function pAr2(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function pFixAr(s){return String(s||'').replace(/اأ/g,'الأ').replace(/اإ/g,'الإ').replace(/اآ/g,'آ').replace(/\s+/g,' ').trim()}
 function pNorm(s){return String(s||'').replace(/[\u202a-\u202e\u200e\u200f]/g,'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim()}
 var PSEC=/^(السؤال\s+\S+|true\s+or\s+false|choose\s+the\s+correct|please\s+study\s+well|final\s+revision|midterm\s+revision|المطلوب|الجزء\s+\S+)/i;
 var PITEM=/^(?:[\u0660-\u0669]{1,3}|\d{1,3})\s*[\.\)\-]|^[-–]\s*\d{1,3}\b|^\(\s*[\u0660-\u0669\d]{1,3}\s*\)|^\)\s*[\u0660-\u0669\d]{1,3}|^\(\s*\)\s*[\u0660-\u0669\d]{1,3}|^[\u0660-\u0669\d]{1,3}\s*[-–]\s/;
@@ -1971,17 +1972,17 @@ function pBuild(pages){
  closeSec();
  var sess=[];
  secs.forEach(function(s){
-  if(s.img){sess.push({t:s.name+': جدول أو صورة',p:String(s.page),n:'ذاكرها من الملف',m:12});return}
+  if(s.img){sess.push({t:pFixAr(s.name)+': جدول أو صورة',p:String(s.page),n:'ذاكرها من الملف',m:12});return}
   var items=s.items.filter(function(x){return x.text&&x.text.length>8});
   if(!items.length){
-   if(s.head&&s.head.length>40){var pg=String(s.page);sess.push({t:s.name.replace(/:$/,''),p:pg,n:'مواضيع',m:12})}
+   if(s.head&&s.head.length>40){var pg=String(s.page);sess.push({t:pFixAr(s.name).replace(/:$/,''),p:pg,n:'مواضيع',m:12})}
    return}
   var size=Math.ceil(items.length/Math.max(1,Math.ceil(items.length/12)));
   for(var j=0;j<items.length;j+=size){
    var ch=items.slice(j,j+size),a=ch[0].n,b=ch[ch.length-1].n;
    var p=ch[0].page===ch[ch.length-1].page?String(ch[0].page):ch[0].page+'-'+ch[ch.length-1].page;
-   var rng=(a!=null&&b!=null&&b>=a)?(pAr2(a)+'-'+pAr2(b)):(pAr2(ch.length)+' بند');
-   sess.push({t:s.name,p:p,n:rng,m:Math.max(6,Math.round(ch.length*0.9+2))});
+   var seq=(a!=null&&b!=null&&b>=a&&(b-a)===ch.length-1);var rng=seq?(pAr2(a)+'-'+pAr2(b)):(pAr2(ch.length)+' بند');
+   sess.push({t:pFixAr(s.name),p:p,n:rng,m:Math.max(6,Math.round(ch.length*0.9+2))});
   }
  });
  if(sess.length<2){
