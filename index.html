@@ -1873,7 +1873,9 @@ function pQnext(){
  var s=window.PQS;if(!s)return;pQclean();
  if(s.n>=s.b.length)return pQdone();
  var it=s.b[s.n];
- bubble('b','**سؤال '+ar(s.n+1)+' من '+ar(s.b.length)+'**\n\n'+it.q);
+ bubble('b','**سؤال '+ar(s.n+1)+' من '+ar(s.b.length)+'**');
+ var qb=bubble('b',it.q);
+ try{if(((it.q.match(/[A-Za-z]/g)||[]).length>(it.q.match(/[\u0621-\u064A]/g)||[]).length)){qb.dir='ltr';qb.style.textAlign='left'}}catch(_){}
  var w=document.createElement('div');w.className='row b';w.id='pqopt';var box=document.createElement('div');box.className='pqbox';
  it.o.forEach(function(t,j){var b=document.createElement('button');b.className='pqo';b.type='button';b.dir='auto';b.textContent=t;b.onclick=function(){pQpick(j)};box.append(b)});
  w.append(box);list.append(w);sc.scrollTop=1e9;
