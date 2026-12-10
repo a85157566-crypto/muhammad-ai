@@ -41,7 +41,7 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <h2>التحديات اليومية</h2>
 <div style="color:var(--mut);font-size:13px">لو فيه تحدي مفعّل لتاريخ النهاردة بيظهر للمستخدمين، ولو مفيش بيختار تحدي عشوائي من اللي من غير تاريخ، ولو مفيش خالص بيتولّد بالذكاء الاصطناعي زي الأول.</div>
 <div id="chl"></div><button id="chnew" style="margin-top:8px">+ تحدي جديد</button>
-<div style="color:var(--mut);font-size:12.5px;margin-top:14px">تنبيه: هذه الصفحة تعرض نص محادثات المستخدمين الكاملة. للأدمن فقط.</div>
+<div style="color:var(--mut);font-size:12.5px;margin-top:14px">تنبيه: نص محادثات المستخدمين مش معروض هنا ولا متاح للقراءة. الجودة بتتفحص آليًا. للأدمن فقط.</div>
 <dialog id="dg"><div style="display:flex;justify-content:space-between;align-items:center"><b id="dgt"></b><button class="o" id="dgx">إغلاق</button></div><div id="dgb"></div></dialog></div>
 <script>
 const tok=(JSON.parse(localStorage.getItem('sess')||'null')||{}).access_token;
@@ -53,7 +53,7 @@ const DD=s=>new Date(s).toLocaleDateString('ar-EG',{day:'numeric',month:'short',
 const ago=s=>{if(!s)return 'لم يستخدم';const m=Math.round((Date.now()-new Date(s))/6e4);return m<1?'الآن':m<60?'من '+ar(m)+' دقيقة':m<1440?'من '+ar(Math.round(m/60))+' ساعة':'من '+ar(Math.round(m/1440))+' يوم'};
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)alert('حصل خطأ');load()}
 async function load(){const [r,r2]=await Promise.all([fetch('/api/admin/users',{headers:H}),fetch('/api/admin/stats',{headers:H})]);
- if(!r.ok){if(r.status===401||r.status===403){location.replace('/');return}document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
+ if(!r.ok){if(r.status===401||r.status===403){document.getElementById('m').innerHTML='<div style="max-width:520px;margin:26px auto;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center">'+'<div style="font-size:18px;font-weight:700;margin-bottom:8px">الصفحة دي للأدمن بس</div>'+'<div style="color:var(--mut);font-size:14px;line-height:1.9;margin-bottom:14px">سجّل دخول بإيميل الأدمن من الموقع، وبعدها ارجع للصفحة دي.</div>'+'<a href="/" style="display:inline-block;padding:11px 20px;border-radius:12px;background:var(--acc);color:#052925;font-weight:700;text-decoration:none">سجّل الدخول من الموقع</a>'+'<div style="margin-top:12px"><a href="/" style="color:var(--mut);font-size:13px">رجوع للموقع</a></div></div>';return}document.getElementById('m').textContent='غير مسموح. سجّل دخول بحساب الأدمن.';return}
  U=await r.json();const s=await r2.json();
  const cd=[['users','إجمالي الحسابات'],['subscribers','مشتركين حاليًا'],['total_asked','إجمالي الأسئلة'],['active_24h','نشطين آخر ٢٤ ساعة'],['new_7d','جدد آخر ٧ أيام'],['expiring_7d','اشتراكات تنتهي قريبًا']];
  document.getElementById('cards').innerHTML=cd.map(([k,l])=>'<div class="c"><b>'+ar(s[k]||0)+'</b><span>'+l+'</span></div>').join('')+'<div class="c"><b>'+ar((s.subscribers||0)*150)+'</b><span>دخل شهري تقديري (ج.م)</span></div>';
