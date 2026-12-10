@@ -1593,7 +1593,7 @@ module.exports=async(req,res)=>{
     let a=null;
     if(stream===true&&!file&&!isCode&&!isMath&&!pro){
      const _P=polOf('chat');const _DL=_P.dead;const _BAD=_P.bad||[];
-     const sysS=sysAll;const sysG=game?G[game]+RULE:(mem+coreP+tline);const maxT=mode==='voice'?260:(game?1200:mtok);let op=null;
+     const sysS=sysAll;const sysG=game?G[game]+RULE:(friend?FRIEND:(mem+coreP+tline));const maxT=mode==='voice'?260:(game?1200:mtok);let op=null;
      const GM=[E.GROQ_MODEL||'openai/gpt-oss-120b','openai/gpt-oss-20b'];
      for(const gm of GM){if(_BAD.indexOf('groq')>=0)break;if(COOL['g:'+gm]>Date.now())continue;if(Date.now()-T00>Math.min(14000,_DL))break;op=await openStream('groq',sysG,ms,gm,4500,maxT,out);if(op)break;COOL['g:'+gm]=Date.now()+30000}
      if(!op&&_BAD.indexOf('cf')<0&&pst('cf').cool<=Date.now()&&Date.now()-T00<Math.min(15000,_DL)){const c1=Date.now();let t=null;try{t=await cfChat(sysG,ms,out,maxT)}catch(_){}
