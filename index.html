@@ -1858,7 +1858,7 @@ function pRender(){
  var o=pOverall();
  var h='<div class="ptitle">مسار المذاكرة</div>';
  h+='<div class="pcard"><div class="prow"><b>المنهج كله</b><span>'+ar(o.dn)+' من '+ar(o.tot)+' سيشن · '+ar(o.pc)+'٪</span></div>'+pBar(o.pc)
-  +'<div class="psub">'+(o.dn?'فاضل '+ar(o.tot-o.dn)+' سيشن · حوالي '+ar(PMIN())+' دقيقة':'أي سيشن تعلّم عليه بيتحفظ لوحده على تليفونك')+'</div></div>';
+  +'<div class="psub">'+(o.dn?'فاضل '+ar(o.tot-o.dn)+' سيشن · حوالي '+ar(PMIN())+' دقيقة':'التقدّم بيتحسب بالسيشنات اللي تعدّي أسئلتها بس — والأسئلة لسه بتتبني')+'</div></div>';
  PSUBJ.forEach(function(s){var p=pGet(s[0]);
   if(p){var n=p.sessions.length,d=pDone(p),pc=Math.round(d*100/n);
    h+='<button class="pcard psubj" data-p="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
@@ -1909,7 +1909,8 @@ function pOpen(k){
  var n=p.sessions.length,dn=pDone(p),pc=Math.round(dn*100/n),td=pToday(p);
  var h='<button class="pback" id="pbk">‹ كل المواد</button><div class="ptitle">'+pIco(k)+' '+pName(k)+'</div>';
  h+='<div class="pcard"><div class="prow"><b>'+ar(dn)+' من '+ar(n)+'</b><span>'+ar(pc)+'٪</span></div>'+pBar(pc)
-  +'<div class="psub">مبني على ملفك: '+(p.file||'PDF')+(p.pages?' · '+ar(p.pages)+' صفحة':'')+'</div></div>';
+  +'<div class="psub">مبني على ملفك: '+(p.file||'PDF')+(p.pages?' · '+ar(p.pages)+' صفحة':'')+'</div>'
+  +'<div class="pnote">السيشن مش بتتحسب خلاص لما تعلّم عليها. بتتحسب لما تعدّي أسئلتها. الأسئلة لسه بتتبني، فالتقدّم هيفضل ٠ لحد ما تنزل.</div></div>';
  var days=p.days||4,groups=[];
  for(var d=0;d<days;d++)groups.push([]);
  p.sessions.forEach(function(s,i){groups[pDayOf(p,i)].push([s,i])});
@@ -1919,8 +1920,8 @@ function pOpen(k){
   if(d===td&&left){var mm=0;g.forEach(function(y){if(!y[0].done)mm+=y[0].m||10});
    h+='<div class="ptoday">هدف النهاردة: '+ar(left)+' سيشن · حوالي '+ar(mm)+' دقيقة</div>'}
   g.forEach(function(y){var s=y[0],i=y[1];
-   h+='<button class="psess'+(s.done?' done':'')+'" data-s="'+i+'"><span class="ptick">✓</span><span><b dir="auto">'+s.t+'</b>'
-    +'<small>ص '+pAr2(s.p)+(s.n?' · '+s.n:'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></button>'});
+   h+='<div class="psess"><span class="ptick">·</span><span><b dir="auto">'+s.t+'</b>'
+    +'<small>ص '+pAr2(s.p)+(s.n?' · '+s.n:'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></div>'});
  }
  if(PADM)h+='<button class="pback" id="pnew" style="margin-top:14px">↻ ارفع ملف تاني للمادة دي</button>';
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
@@ -1930,12 +1931,7 @@ function pOpen(k){
  $('pbk').onclick=function(){pRender()};
  var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(k,fl)};
  var pn=$('pnew');if(pn)pn.onclick=function(){pAsk(k)};
- $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){
-  var i=+b.getAttribute('data-s'),pl=pGet(k);
-  pl.sessions[i].done=pl.sessions[i].done?0:1;pl.at=pl.at||Date.now();
-  pLoad()[k]=pl;pSaveDB();
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-  pOpen(k)}});
+ /* pNoTick: a session is not markable by hand; it closes only when its questions are passed (being built). */
 }
 /* --- PDF pages -> sessions --- */
 function pAr2(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
