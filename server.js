@@ -1461,7 +1461,7 @@ module.exports=async(req,res)=>{
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
     try{hcMaybe()}catch(_){}
-    let {q,mode,game,friend,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj,planv,planDays,planHrs}=await body(req);
+    let {q,mode,game,friend,web,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj,planv,planDays,planHrs}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -1580,9 +1580,11 @@ module.exports=async(req,res)=>{
     if(!game&&!file&&(!mode||mode==='chat')){const _ac=ariCalc(lastTxt);if(_ac){const _c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const _np=await _c.json();return send(res,200,{answer:_ac.expr.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+_ac.val+'\n\n(الناتج محسوب بالآلة الحاسبة بالظبط، مش بالتقدير)',ari:1,...me(u,_np&&_np.id?_np:p)})}}
     let wsrc=null,wquota=false,qpinfo=null,st='';
     if(!game&&!file&&(!mode||mode==='chat')){try{const _wk=await wikiCtx(lastTxt);if(_wk&&_wk.src&&_wk.src.length){mem+=_wk.ctx;wsrc=_wk.src}}catch(_){}}
-    /* البحث بقى له صفحة لوحده: الشات مابيروحش للنت ولا لويكيبيديا قبل ما يرد، عشان أول كلمة تيجي بسرعة */
-    if(!game&&!file&&(!mode||mode==='chat')&&/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt))mem+='\n\n[مفيش مصادر حديثة متاحة دلوقتي: قول للطالب بصراحة إنك مش لاقي مصادر حديثة وإن المعلومة من معرفتك وممكن تكون قديمة، وما تجزمش بأخبار أو أرقام حديثة. ولو السؤال محتاج بحث على النت قوله يفتح صفحة «بحث» من الشريط اللي تحت.]';
-    const plain=!game&&mode!=='voice';
+    /* البحث: الشات بيدوّر بنفسه لما السؤال عن سعر/خبر حديث أو لما المستخدم يفتح بحث */
+    const _wg=!game&&!file&&(!mode||mode==='chat')&&(web===1||web===true||web==='1'||/النهاردة|النهارده|دلوقتي|دلوقت|امبارح|إمبارح|أخبار|اخبار|آخر الأخبار|اخر الاخبار|أسعار|اسعار|سعر|الدولار|دولار|الذهب|ذهب|اليورو|الريال|الدرهم|نتيجة|مباراة|ماتش|الطقس/.test(lastTxt));
+    if(_wg){let _w=null;try{_w=await webCtx(lastTxt,lastTxt)}catch(_){}
+     if(_w&&_w.src&&_w.src.length){mem+='\n\n'+_w.ctx;wsrc=_w.src}
+     else{mem+='\n\n[مفيش مصادر نت متاحة دلوقتي: ممنوع تجزم بسعر أو رقم أو خبر حديث من معرفتك. قول بصراحة إنك مش عارف القيمة الحالية ومحتاج تدوّر عليها، وما تخترعش رقم.]'}}    const plain=!game&&mode!=='voice';
     const isMath=plain&&mode!=='code'&&/[\d٠-٩]\s*[+\-×x*\/÷=^√%٪]|[+\-×x*\/÷=^√%٪]\s*[\d٠-٩]|احسب|مسألة|معادلة|نسبة|خصم|فاض|جذر|تفاضل|تكامل|مشتقة|احتمال|المعادلة/.test(lastTxt);
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
@@ -1655,7 +1657,7 @@ module.exports=async(req,res)=>{
     if(st)a=st+a;
     await provFlush(routeOf({code:isCode}),out);
     const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np=await c.json();
-    return send(res,200,{answer:a,via:out.model||null,...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo,usg:out.usg||null,plen:{sys:sysAll.length,mem:mem.length,hist:ms.reduce((z,m)=>z+m.parts.reduce((q,p)=>q+(p.text?p.text.length:0),0),0),last:lastTxt.length}}}:{}) ,...me(u,np&&np.id?np:p)})}
+    return send(res,200,{answer:a,via:out.model||null,...(wsrc?{src:wsrc}:{}),...(proInfo?{pro:proInfo}:{}),...(dbg?{dbg:{model:out.model||null,grounded:!!out.grounded,cex:!!out.cex,math:isMath,recent:isRecent,hard:isHard,attempts:out.attempts||[],qp:qpinfo,usg:out.usg||null,plen:{sys:sysAll.length,mem:mem.length,hist:ms.reduce((z,m)=>z+m.parts.reduce((q,p)=>q+(p.text?p.text.length:0),0),0),last:lastTxt.length}}}:{}) ,...me(u,np&&np.id?np:p)})}
    if(url.startsWith('/api/admin/')){
     if(!isAdmin(u))return send(res,403,{error:'غير مسموح'});
     const rpc=async(n,b)=>{const r=await sb('/rest/v1/rpc/'+n,t,{method:'POST',body:JSON.stringify(b||{})});const j=await r.json().catch(()=>null);return r.ok?{ok:true,j}:{ok:false,j}};
