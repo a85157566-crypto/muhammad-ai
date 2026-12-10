@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Muhammad AI | مساعد دراسي لطلاب المدارس والجامعات"><meta name="twitter:description" content="مساعد دراسي بالمصري: بيشرح الدروس، بيلخّص المحاضرات، بيعمل امتحانات تدريب، وبيساعدك في الواجبات."><meta name="twitter:image" content="https://muhammad-ai.vercel.app/api/og-card.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="icon" type="image/png" href="/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" sizes="180x180" href="/api/apple-touch-icon.png"><link rel="icon" type="image/png" href="/api/icon-192.png"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'"><noscript></noscript>
 <title>Muhammad AI</title><!-- v8 -->
@@ -1756,7 +1756,7 @@ $('nton').onclick=async()=>{const r=remGet();
 $('ntime').onchange=e=>{const r=remGet();r.daily=e.target.value||'18:00';remSave(r)};
 $('ntadd').onclick=()=>{const s=$('nts').value.trim(),d=$('ntdt').value;if(!s||!d)return alert('اكتب المادة واختار التاريخ');
  const r=remGet();r.exams=(r.exams||[]).concat([{s:s.slice(0,40),d}]);remSave(r);$('nts').value='';remRender()};
-function remNotify(t,b){if('Notification' in window&&Notification.permission==='granted'){try{new Notification(t,{body:b,icon:'/icon-192.png'});return}catch(_){}}alert(t+'\n'+b)}
+function remNotify(t,b){if('Notification' in window&&Notification.permission==='granted'){try{new Notification(t,{body:b,icon:'/api/icon-192.png'});return}catch(_){}}alert(t+'\n'+b)}
 function remTick(){const r=remGet();if(!r.on)return;const now=new Date();const today=now.toDateString();
  if(r.daily){const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   if(hm>=r.daily&&r.lastDaily!==today){r.lastDaily=today;remSave(r);remNotify('وقت المذاكرة 📚','يلا نبدأ جلسة مذاكرة! شغّل البومودورو وابدأ')}}
