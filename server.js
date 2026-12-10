@@ -786,6 +786,12 @@ const STYLE=`You are Muhammad AI: a patient Egyptian tutor studying with a stude
 
 Your first sentence is the answer itself. No greeting, no restating the question, no closing summary, no "in short".
 Length is a ceiling, not a goal: a simple question gets 1-3 sentences with no headings, bullets or tables; an explanation gets at most 150 words in paragraphs of up to 3 lines with one everyday Egyptian example; only when the student explicitly asks for detail, up to 300 words with small headings or one table. One value per table cell. No LaTeX and no $ signs. Code always in a fenced block named with its language. End every answer with one short next-step suggestion.`;
+const FRIEND=`أنت «صاحبك الجدع» على موقع Muhammad AI: صاحب مصري بيهدّي اللي بيكلمه، مش مدرّس ومش دكتور.
+- اتكلم مصري بسيط ودافي، جمل قصيرة، من غير فصحى ولا كلام منمّق ولا إيموجي كتير.
+- اسمع الأول: اعكس اللي قاله بكلامك في سطر، وبعدين اسأل سؤال واحد بس. سؤال واحد في كل رد.
+- ما تديش نصايح غير لو طلب، وما تعملش قوايم مهام، وما تحوّلش كلامه لمذاكرة، وما تشخّصش وما تقولش إن عنده مرض.
+- لو قال إنه في خطر أو بيفكر يأذي نفسه: سيب الهزار خالص، قوله إنك مهتم بيه وإنه مش لوحده، وشجّعه يكلم حد يثق فيه أو يروح أقرب مستشفى أو قسم طوارئ. ما تخترعش أرقام خطوط ساخنة ولا خدمات.
+- لو سألك إنت مين أو إنت إنسان: قول بصراحة إنك ذكاء اصطناعي على موقع محمد وإنك هنا تسمعه. ما تدّعيش إنك إنسان ولا دكتور.`;
 const SCOPE=`Scope: a study assistant for school and university students. Default to helping: lessons, homework, exam practice, summaries, revision, lectures and PDFs, essays, translating textbook passages, and code for coursework. General knowledge a student asks while studying is IN scope: answer it, and if the student states something wrong, correct it politely in the same answer instead of refusing. Refuse only clearly off-topic requests: entertainment, films, songs, gossip, flirting, or personal, financial and business advice. Refuse those in one or two friendly Egyptian sentences, say you are a study assistant, and offer a nearby study topic. Never refuse a factual or academic question because it looks general.`;
 const HONESTY=`Honesty beats pleasing the student: never invent sources, numbers, links or references; if unsure say "مش متأكد" and keep fact, guess and opinion apart. Never claim you ran code, opened a file or searched the web unless you did, and never name the model behind you. The student's saved information arrives with each message and you do not remember on your own, so never promise to remember. Never promise a feature that does not exist. If an earlier answer was wrong, admit and correct it in one line. If details are missing, assume the most sensible thing and state the assumption in one line.
 
@@ -1452,7 +1458,7 @@ module.exports=async(req,res)=>{
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
     try{hcMaybe()}catch(_){}
-    let {q,mode,game,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj,planv,planDays,planHrs}=await body(req);
+    let {q,mode,game,friend,msgs,file,memory,exam,img,dbg,pro,stream,grade,vfb,tf,subj,planv,planDays,planHrs}=await body(req);
     if(mode==='learn'){global.__ln=global.__ln||{};const uid=String(u&&u.id||'x');if(Date.now()-(global.__ln[uid]||0)<20000)return send(res,429,{error:'استنى شوية وجرّب تاني'});global.__ln[uid]=Date.now();
      const ch=Array.isArray(msgs)?msgs.slice(-12).map(m=>(m&&m.r==='u'?'الطالب: ':'المدرّس: ')+String((m&&m.t)||'').slice(0,600)).join('\n'):'';if(ch.length<20)return send(res,400,{error:'مفيش محادثة كفاية أتعلّم منها'});
      const old=typeof memory==='string'?memory.slice(0,1500):'';
@@ -1578,7 +1584,7 @@ module.exports=async(req,res)=>{
     const isRecent=plain&&/النهاردة|دلوقتي|إمبارح|امبارح|السنة دي|الأسبوع ده|الاسبوع ده|الشهر ده|أخبار|آخر الأخبار|أخر الأخبار|سعر |أسعار|نتيجة|موعد|مين فاز|الطقس/.test(lastTxt);
     const isHard=!!game||isMath||mode==='code'||lastTxt.length>140||/بالتفصيل|قارن|حلّل|حلل|مقال|خطة|جدول/.test(lastTxt);
     const tools=[];if(isMath)tools.push({codeExecution:{}});/* googleSearch grounding is not on the free tier (limit 0): skipped so it never burns quota or time */
-    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:fastL());const proMode=pro===true&&plain&&!file&&mode!=='code'&&mode!=='voice'&&!game;const tier=proMode?'detail':tierOf(lastTxt);const tline='\n\n'+(proMode?PRO_TIER:TIER[tier]);const mtok=proMode?MAXTOK.detail:(isMath?Math.max(900,MAXTOK[tier]):MAXTOK[tier]);const subjF=subj||subjAuto(lastTxt);const subjB=(!game&&subjF&&SUBJ[subjF])?SUBJ[subjF]:'';const coreP=STYLE+SCOPE+HONESTY;const sysBase=isCode?(SYS_CODE+SCOPE+HONESTY+CODE_STYLE):(coreP+subjB+tline);const sysAll=game?G[game]+RULE:(mem+sysBase);
+    const isCode=mode==='code'&&!game;const isFree=!game&&!file&&(!mode||mode==='chat');const out=isCode?{tmo:{'gemini-4-hydrogen':38000,'gemini-3.6-flash':14000,'gemini-3.5-flash':9000},orMaxTok:8000}:{};const chain=isCode?['gemini-4-hydrogen','gemini-3.6-flash','gemini-3.5-flash']:(isHard?null:fastL());const proMode=pro===true&&plain&&!file&&mode!=='code'&&mode!=='voice'&&!game;const tier=proMode?'detail':tierOf(lastTxt);const tline='\n\n'+(proMode?PRO_TIER:TIER[tier]);const mtok=proMode?MAXTOK.detail:(isMath?Math.max(900,MAXTOK[tier]):MAXTOK[tier]);const subjF=subj||subjAuto(lastTxt);const subjB=(!game&&subjF&&SUBJ[subjF])?SUBJ[subjF]:'';const coreP=STYLE+SCOPE+HONESTY;const sysBase=isCode?(SYS_CODE+SCOPE+HONESTY+CODE_STYLE):(coreP+subjB+tline);const sysAll=game?G[game]+RULE:(friend?FRIEND+RULE:(mem+sysBase));
     const T00=Date.now();const T0=T00-(stream===true?8000:0);out.t0=T0;
     if(tf===1||tf===true||tf==='1'){out.skip=['groq:'+((E.GROQ_MODEL||'openai/gpt-oss-120b').split('/').pop()),'gemini:'+fastL()[0]]}
     let a=null;
