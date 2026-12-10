@@ -126,7 +126,7 @@ async function wikiCtx(text,q){
   return _out;
  }catch(_){return null}}
 
-let WEBOFF=0,WEBWHY='';
+let WEBOFF=0,WEBWHY='';const EGQ=/(دولار|جنيه|سعر|أسعار|اسعار|ذهب|عملة|عملات|تحويل|دولار|يورو|ريال|درهم|price|dollar|euro|egp|usd)/i;const EGON=/(مصر|مصري|القاهرة|الجيزة|egypt|cairo|egp)/i;const EGBAD=/(hamariweb|urdupoint|forex\.pk|propakistani|goodreturns|timesofindia|economictimes|moneycontrol|business-standard|pakistan|urdu)\b/i;function egQ(q){try{const t=String(q||'').trim();if(!t)return t;if(EGON.test(t))return t;if(EGQ.test(t)||/[\u0600-\u06FF]/.test(t))return t+' مصر';return t}catch(_){return q}}
 const WEBQ=/(النهاردة|النهارده|دلوقتي|دلوقت|حاليا|حالياً|الان|الآن|امبارح|إمبارح|الأسبوع|الاسبوع ده|السنة دي|الشهر ده|أخبار|اخبار|آخر|اخر|جديد|سعر|أسعار|اسعار|نتيجة|نتايج|مباراة|ماتش|الطقس|طقس|دور على|ابحث|ابحثلي|دورلي|على النت|من النت|سيرش|search|latest|news|today|price|2025|2026|الدوري|الدولار|الذهب|مين فاز|موعد|امتى|إمتى)/i;
 async function webCtx(text,q){
  try{const k=process.env.LANGSEARCH_API_KEY;if(!k)return null;
@@ -135,7 +135,7 @@ async function webCtx(text,q){
   if(/(كود|برنامج|بايثون|python|احسب|معادلة|جدول مذاكرة|امتحنّي)/i.test(raw))return null;
   if(WEBOFF>Date.now())return WEBWHY==='quota'?{quota:true}:null;
   const fr=/(أخبار|اخبار|النهاردة|النهارده|امبارح|إمبارح|الأسبوع|الاسبوع|نتيجة|مباراة|ماتش|مين فاز|سعر|أسعار|اسعار|الدولار|الذهب|الطقس|today|news|latest|price)/i.test(s)?'oneWeek':'noLimit';
-  const call=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({query:s.slice(0,200),count:5,freshness:f}),signal:AbortSignal.timeout(2800)});
+  const call=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({query:egQ(s).slice(0,200),count:5,freshness:f}),signal:AbortSignal.timeout(2800)});
   let r=await call(fr);
   let j0=null;if(r.ok){try{j0=await r.json()}catch(_){}if(fr!=='noLimit'&&!(((j0||{}).data||{}).webPages||{}).value?.length){r=await call('noLimit');j0=null}}
   if(r.status===429){const n=new Date();const mid=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1);let w=r.headers.get('retry-after');const burst=w&&+w<120;WEBOFF=burst?Date.now()+(+w*1000):Math.min(mid,Date.now()+3600e3);WEBWHY=burst?'rate':'quota';return burst?null:{quota:true}}
@@ -1411,14 +1411,14 @@ module.exports=async(req,res)=>{
     if(WEBOFF>Date.now()&&WEBWHY==='quota')return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'});
     try{
      const fr2=/(أخبار|اخبار|النهاردة|النهارده|امبارح|إمبارح|الأسبوع|الاسبوع|نتيجة|مباراة|ماتش|مين فاز|سعر|أسعار|اسعار|الدولار|الذهب|الطقس|today|news|latest|price)/i.test(q0)?'oneWeek':'noLimit';
-     const call2=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lk},body:JSON.stringify({query:q0,count:8,freshness:f}),signal:AbortSignal.timeout(5000)});
+     const call2=f=>fetch('https://api.langsearch.com/v1/web-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+lk},body:JSON.stringify({query:egQ(q0),count:8,freshness:f}),signal:AbortSignal.timeout(5000)});
      let r2=await call2(fr2);let j2=null;
      if(r2.ok){try{j2=await r2.json()}catch(_){}if(fr2!=='noLimit'&&!(((j2||{}).data||{}).webPages||{}).value?.length){r2=await call2('noLimit');j2=null}}
      if(r2.status===429){const n2=new Date();const mid2=Date.UTC(n2.getUTCFullYear(),n2.getUTCMonth(),n2.getUTCDate()+1);const ww=r2.headers.get('retry-after');const burst2=ww&&+ww<120;WEBOFF=burst2?Date.now()+(+ww*1000):Math.min(mid2,Date.now()+3600e3);WEBWHY=burst2?'rate':'quota';if(!burst2)return send(res,429,{error:'البحث المجاني خلّص حصته النهاردة، هيرجع بكرة'})}
      if(r2.status===401||r2.status===403){WEBOFF=Date.now()+1800e3;WEBWHY='auth';return send(res,503,{error:'البحث مش متاح دلوقتي'})}
      if(!r2.ok)return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'});
      const jj=j2||await r2.json();
-     const vv=(((jj.data||{}).webPages||{}).value||[]).filter(x=>x&&x.url).slice(0,8).map(x=>({t:String(x.name||x.displayUrl||x.url).slice(0,140),u:String(x.url),s:String(x.snippet||x.text||'').replace(/\s+/g,' ').slice(0,260),d:String(x.displayUrl||x.url).replace(/^https?:\/\//,'').split('/')[0].slice(0,60),dt:x.datePublished?String(x.datePublished).slice(0,10):null}));
+     const vv=(((jj.data||{}).webPages||{}).value||[]).filter(x=>x&&x.url&&!((EGQ.test(q0)||/[\u0600-\u06FF]/.test(q0))&&EGBAD.test(String(x.url)))).slice(0,8).map(x=>({t:String(x.name||x.displayUrl||x.url).slice(0,140),u:String(x.url),s:String(x.snippet||x.text||'').replace(/\s+/g,' ').slice(0,260),d:String(x.displayUrl||x.url).replace(/^https?:\/\//,'').split('/')[0].slice(0,60),dt:x.datePublished?String(x.datePublished).slice(0,10):null}));
      try{const _wk2=await wikiCtx(q0,q0);if(_wk2&&_wk2.src&&_wk2.src.length){vv.unshift({t:_wk2.src[0].t,u:_wk2.src[0].u,s:'مقالة من ويكيبيديا العربية — مناسبة للاقتباس',d:'ar.wikipedia.org',dt:null})}}catch(_){}
     return send(res,200,{q:q0,r:vv});
     }catch(e){return send(res,502,{error:'البحث مش راضي يرد دلوقتي، جرّب تاني'})}
