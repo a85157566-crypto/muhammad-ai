@@ -46,7 +46,7 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 <script>
 const tok=(JSON.parse(localStorage.getItem('sess')||'null')||{}).access_token;
 const H={'Content-Type':'application/json',Authorization:'Bearer '+tok};let U=[];
-if(!tok)location.replace('/');
+if(!tok){const _m=document.getElementById('m');if(_m)_m.innerHTML='<div style="max-width:520px;margin:26px auto;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center">'+'<div style="font-size:18px;font-weight:700;margin-bottom:8px">الصفحة دي للأدمن بس</div>'+'<div style="color:var(--mut);font-size:14px;line-height:1.9;margin-bottom:14px">سجّل دخول بإيميل الأدمن من الموقع، وبعدها ارجع للصفحة دي.</div>'+'<a href="/" style="display:inline-block;padding:11px 20px;border-radius:12px;background:var(--acc);color:#052925;font-weight:700;text-decoration:none">سجّل الدخول من الموقع</a>'+'<div style="margin-top:12px"><a href="/" style="color:var(--mut);font-size:13px">رجوع للموقع</a></div></div>';throw new Error('admin-auth-required')}
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const D=s=>s?new Date(s).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
 const DD=s=>new Date(s).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
