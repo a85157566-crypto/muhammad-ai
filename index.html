@@ -1841,7 +1841,7 @@ var PSEED={
   {t:'السؤال الرابع: قيود اليومية',p:'٩-١٠',n:'مسألة',m:15},
   {t:'السؤال الخامس: قائمة الدخل',p:'١١-١٣',n:'مسألة',m:15}]}
 };
-var PDB=null,pPend=null,pPK=null;
+var PDB=null,pPend=null,pPK=null,PADM=0,pAdmTried=0;
 function pLoad(){if(PDB)return PDB;try{PDB=JSON.parse(localStorage.getItem('mph_path')||'{}')||{}}catch(_){PDB={}}return PDB}
 function pSaveDB(){try{localStorage.setItem('mph_path',JSON.stringify(pLoad()))}catch(_){}}
 function pGet(k){var db=pLoad();if(db[k]&&db[k].sessions&&db[k].sessions.length)return db[k];var d=PSEED[k];if(!d)return null;
@@ -1863,9 +1863,11 @@ function pRender(){
   if(p){var n=p.sessions.length,d=pDone(p),pc=Math.round(d*100/n);
    h+='<button class="pcard psubj" data-p="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
     +'<small class="psub">'+ar(n)+' سيشن · '+(p.pages?ar(p.pages)+' صفحة · ':'')+ar(pc)+'٪</small>'+pBar(pc)+'</span></button>';
-  }else{
+  }else if(PADM){
    h+='<button class="pcard psubj pwait" data-u="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
     +'<small class="psub">مستني ملف الـPDF بتاعك</small><span class="pup">ارفع الملف وأنا أقسّمه سيشنز</span></span></button>';
+  }else{
+   h+='<div class="pcard psubj pwait"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b><small class="psub">المادة دي لسه مش مضافة</small></span></div>';
   }});
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
  h+='<div class="pnote" id="pmsg">المسار بيتحفظ على تليفونك، وتقدر ترجع تكمّل من نفس المكان.</div>';
@@ -1874,12 +1876,15 @@ function pRender(){
  $('panel').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){pOpen(b.getAttribute('data-p'))}});
  $('panel').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pAsk(b.getAttribute('data-u'))}});
  var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(pPK,fl)};
+ if(!PADM)pAdmin();
 }
+function pAdmin(){if(pAdmTried||!window.tok)return;pAdmTried=1;fetch('/api/me',{headers:{Authorization:'Bearer '+tok}}).then(function(r){return r.json()}).then(function(j){if(j&&j.admin){PADM=1;try{pRender()}catch(_){}}}).catch(function(){})}
 function PMIN(){var m=0;PSUBJ.forEach(function(s){var p=pGet(s[0]);if(p)m+=pLeft(p)});return m}
-function pAsk(k){pPK=k;var f=$('pfile');if(!f)return;if(/iPhone|iPad|iPod/.test(navigator.userAgent)){$('pmsg').innerHTML='من الآيفون: اختار الملف من تطبيق «الملفات» مش من الصور.'}f.click()}
+function pAsk(k){if(!PADM)return;pPK=k;var f=$('pfile');if(!f)return;if(/iPhone|iPad|iPod/.test(navigator.userAgent)){$('pmsg').innerHTML='من الآيفون: اختار الملف من تطبيق «الملفات» مش من الصور.'}f.click()}
 function pMsg(t){var m=$('pmsg');if(m)m.innerHTML=t}
 async function pMake(k,file){
  if(!k)return;
+ if(!PADM){pMsg('الرفع مفتوح للأدمن بس.');return}
  pMsg('⏳ بقرأ الملف...');
  var res;
  try{res=await pPages(file,function(i,n){pMsg('⏳ بقرأ صفحة '+ar(i)+' من '+ar(n)+'...')})}
@@ -1917,14 +1922,14 @@ function pOpen(k){
    h+='<button class="psess'+(s.done?' done':'')+'" data-s="'+i+'"><span class="ptick">✓</span><span><b dir="auto">'+s.t+'</b>'
     +'<small>ص '+pAr2(s.p)+(s.n?' · '+s.n:'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></button>'});
  }
- h+='<button class="pback" id="pnew" style="margin-top:14px">↻ ارفع ملف تاني للمادة دي</button>';
+ if(PADM)h+='<button class="pback" id="pnew" style="margin-top:14px">↻ ارفع ملف تاني للمادة دي</button>';
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
  h+='<div class="pnote" id="pmsg"></div>';
  $('panel').innerHTML=h;
  document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='tools')});
  $('pbk').onclick=function(){pRender()};
  var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(k,fl)};
- $('pnew').onclick=function(){pAsk(k)};
+ var pn=$('pnew');if(pn)pn.onclick=function(){pAsk(k)};
  $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){
   var i=+b.getAttribute('data-s'),pl=pGet(k);
   pl.sessions[i].done=pl.sessions[i].done?0:1;pl.at=pl.at||Date.now();
