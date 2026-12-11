@@ -1932,7 +1932,7 @@ var PQ={"en1":[[{"q":"Marketing is the activity, and processes for creating, com
 
 function pQB(k,i){var a=(PQ[k]||[])[i];return (a&&a.length)?a:null}
 function pQrow(label,fn){var w=document.createElement('div');w.className='row b';var b=document.createElement('button');b.className='pbtn';b.type='button';b.textContent=label;b.onclick=function(){w.remove();fn()};w.append(b);list.append(w);sc.scrollTop=1e9;return w}
-function pQbtn(k,i){var b=pQB(k,i);if(!b||window.PQS)return;pQrow('امتحنّي على السيشن ده · ‏'+ar(b.length)+' أسئلة',function(){pQstart(k,i)})}
+function pQbtn(k,i){var b=pQB(k,i);if(!b||window.PQS)return;pQrow('امتحنّي على السيشن ده (‏'+ar(b.length)+' أسئلة)',function(){pQstart(k,i)})}
 window.PTUTN=3;
 function pTclean(){var e=document.getElementById('ptut');if(e)e.remove()}
 function pTleft(){
