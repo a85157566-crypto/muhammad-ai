@@ -747,7 +747,7 @@ body #abar{background:var(--card)!important;border-color:var(--line)!important}
 body #inst{background:var(--card)!important;border-color:var(--line)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}#aura4{display:none}}
 body .row.b:has(.dhome){justify-content:center!important}body .row.b .bub:has(.dhome){max-width:100%!important;width:100%!important;margin:0 auto}body .dhome{width:100%;justify-content:center}
-body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{unicode-bidi:isolate;direction:ltr}
+body .bub p,body .bub li{unicode-bidi:plaintext}body .bub code,body .bub .katex{unicode-bidi:isolate;direction:ltr}\n.mx{unicode-bidi:isolate;direction:ltr;display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}\n.mx[data-dm]{display:block;text-align:center;margin:8px 0}\n.mx[data-kxerr]{font-family:ui-monospace,monospace;font-size:13px}
 .csw{position:relative;margin:6px 0 2px}
 #cs{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 34px;color:var(--txt);font:inherit;font-size:13.5px;outline:none}
 #cs::placeholder{color:var(--mut)}
@@ -952,7 +952,7 @@ body.light *::-webkit-scrollbar-thumb{background:rgba(20,120,110,.35)}
 const $=id=>document.getElementById(id),list=$('list'),sc=$('scroll'),q=$('q');let mode='explain',cfg,tok=null,signup=false;
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const sv=s=>{localStorage.setItem('sess',JSON.stringify(s));tok=s.access_token};
-function cnt(m){try{const _hs=document.querySelector('header .hsub');if(_hs){if(m.subscribed){_hs.textContent='PRO ✓';_hs.onclick=null;_hs.style.cursor='default'}else{_hs.textContent='اشترك';_hs.onclick=()=>document.getElementById('dlg').showModal();_hs.style.cursor=''}}}catch(_){}
+function cnt(m){if(m&&m.tut)window.TUTQ={u:+m.tut.used||0,l:+m.tut.limit||15};try{const _hs=document.querySelector('header .hsub');if(_hs){if(m.subscribed){_hs.textContent='PRO ✓';_hs.onclick=null;_hs.style.cursor='default'}else{_hs.textContent='اشترك';_hs.onclick=()=>document.getElementById('dlg').showModal();_hs.style.cursor=''}}}catch(_){}
 $('cnt').textContent=m.subscribed?'اشتراك فعّال ✓'+(m.until?' حتى '+new Date(m.until).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):''):(m.limit-m.used<=0?'خلصت أسئلتك النهاردة':'باقي لك '+ar(Math.max(0,m.limit-m.used))+' من '+ar(m.limit)+' سؤال النهاردة'+(m.limit-m.used<=2?' ✨':''))}
 async function api(p,o={}){let r=null,j=null;try{r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}});try{j=await r.json()}catch(_){j=null}}catch(e){j=null}
  if(j===null){const st=r?r.status:0;j={error:st===429?'بتبعت طلبات كتير بسرعة. استنى لحظات وجرّب تاني.':(st>=500||st===0)?'الخدمة وقعت مؤقتًا. جرّب تاني بعد لحظة.':st===401?'الجلسة انتهت. سجّل دخول تاني.':'حصلت مشكلة في الاتصال. جرّب تاني.',__retry:1}}
@@ -1035,7 +1035,12 @@ function md0(src){src=String(src).replace(/\r\n?/g,'\n');const blocks=[];let t=e
  return o}
 const LTRX=/(?:[A-Za-z0-9\u0660-\u0669][A-Za-z0-9_\u0660-\u0669\u00b2\u00b3]*(?:\s*[=+\-\u2212\u00b1\u00d7\u00f7*\/^\u2260]\s*[A-Za-z0-9\u0660-\u0669_.()\u00b2\u00b3\u00b0]+)+)/g;
 function ltrDigits(x){return x.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-1632))}
-function md(src){const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>{let t='';while(r.endsWith(')')&&(r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length){r=r.slice(0,-1);t+=')'}return '<bdi dir="ltr">'+ltrDigits(r)+'</bdi>'+t})).join('')}).join('')}catch(e){return h}}
+function noStep(t){
+ var s=String(t==null?'':t);
+ s=s.replace(/(^|\n)[ \t]*(?:\*\*|__)?[ \t]*next[ \t]*step[ \t]*:?[ \t]*(?:\*\*|__)?[ \t]*:?[ \t]*/gi,function(m,p1){return p1||''});
+ return s.replace(/\n{3,}/g,'\n\n').replace(/[ \t]+$/gm,'').trim();
+}
+function md(src){src=noStep(String(src==null?'':src));const h=md0(src);try{let skip=0;return h.split(/(<[^>]*>)/).map(seg=>{if(seg[0]==='<'){const m=seg.match(/^<(\/?)(pre|code|table)\b/i);if(m){skip+=m[1]?-1:1;if(skip<0)skip=0}return seg}return skip?seg:seg.split(/(&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+)/).map((q,k)=>k%2?q:q.replace(LTRX,r=>{let t='';while(r.endsWith(')')&&(r.match(/\)/g)||[]).length>(r.match(/\(/g)||[]).length){r=r.slice(0,-1);t+=')'}return '<bdi dir="ltr">'+ltrDigits(r)+'</bdi>'+t})).join('')}).join('')}catch(e){return h}}
 const mdBase=md;
 function _mxEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function _mathSpan(t,dm){const e=_mxEsc(t);return '<span class="mx" dir="ltr" data-tex="'+e+'"'+(dm?' data-dm="1"':'')+'>'+e+'</span>'}
@@ -1045,7 +1050,7 @@ md=function(src){
  try{s=s.replace(/(^|[\s\n>])(?:next\s*steps?)\s*:\s*/gi,'$1')}catch(_){}
 
  try{s=s.replace(/^(\s*)(\d{1,2})[.)]\s+/gm,'$1$2. ')}catch(_){}
- try{s=s.replace(MATHRE,function(m){K.push(m);return '\u0001'+(K.length-1)+'\u0001'})}catch(_){}
+ try{s=s.split(/(```[\s\S]*?```|`[^`\n]*`)/).map(function(seg,si){if(si%2)return seg;seg=seg.replace(/\\\(([\s\S]*?)\\\)/g,'$$$1$$').replace(/\\\[([\s\S]*?)\\\]/g,'$$$$$1$$$$');return seg.replace(MATHRE,function(m){K.push(m);return '\u0001'+(K.length-1)+'\u0001'})}).join('')}catch(_){}
  let h=mdBase(s);
  try{h=h.replace(/\u0001(\d+)\u0001/g,function(_,i){let t=String(K[+i]||''),dm=false;
   if(t.indexOf('$$')===0&&t.slice(-2)==='$$'){t=t.slice(2,-2);dm=true}
@@ -1055,7 +1060,7 @@ md=function(src){
   t=t.trim();if(!t)return '';return _mathSpan(t,dm)})}catch(_){}
  return h};
 (function(){var kx=null;function load(){if(kx)return kx;kx=new Promise(function(res){try{var c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(c);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){res(window.katex||null)};s.onerror=function(){res(null)};document.head.appendChild(s)}catch(_){res(null)}});return kx}
- function up(root){try{(root||document).querySelectorAll('.mx[data-tex]:not([data-kx])').forEach(function(el){el.setAttribute('data-kx','1');load().then(function(k){if(!k)return;try{k.render(el.getAttribute('data-tex'),el,{throwOnError:false,displayMode:el.hasAttribute('data-dm')})}catch(_){}})})}catch(_){}}
+ function up(root){try{(root||document).querySelectorAll('.mx[data-tex]:not([data-kx])').forEach(function(el){el.setAttribute('data-kx','1');load().then(function(k){if(!k)return;var ft=el.textContent;try{k.render(el.getAttribute('data-tex'),el,{throwOnError:true,displayMode:el.hasAttribute('data-dm')})}catch(_){try{el.textContent=ft;el.setAttribute('data-kxerr','1')}catch(__){}}})})}catch(_){}}
  window.__mathUp=up;
  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var an=ms[i].addedNodes;for(var j=0;j<an.length;j++){var n=an[j];if(n&&n.nodeType===1){var has=(n.classList&&n.classList.contains('mx'))||(n.querySelector&&n.querySelector('.mx'));if(has)up(n.parentNode||document)}}}}).observe(document.documentElement,{childList:true,subtree:true})}catch(_){}
  setTimeout(function(){try{load()}catch(_){}},900);setTimeout(function(){up(document)},1500);
@@ -1159,7 +1164,7 @@ function suggests(cur){if(friend||window.__fr)return ['كمّل كلامك','م�
 function reveal(w){const kids=[...w.children];kids.forEach(k=>{k.style.opacity='0';k.style.transform='translateY(6px)'});let ri=0;const rt=setInterval(()=>{if(!w.isConnected||ri>=kids.length)return clearInterval(rt);const k=kids[ri++];k.style.transition='opacity .3s ease,transform .3s ease';k.style.opacity='1';k.style.transform='none';sc.scrollTop=1e9},110)}
 async function run(file,mode,skipSave){
  const ac=new AbortController();busy=ac;setBusy(true);if(vmode&&mode==='voice')vQReset();const w=bubble('m','');const TH=['بيفكّر 🤔','بيراجع المعلومات 📚','بيظبط الشرح ✍️','بيدوّر على أحسن مثال 💡','بيلخّص الفكرة 🧠'];let thi=0;w.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="thk">'+TH[0]+'</span>';const _pin=()=>{try{if(sc.scrollHeight-sc.scrollTop-sc.clientHeight<220)sc.scrollTop=sc.scrollHeight}catch(_){}};try{sc.scrollTop=sc.scrollHeight}catch(_){};const thk=setInterval(()=>{const e=w.querySelector('.thk');if(!e||!w.isConnected)return clearInterval(thk);thi=(thi+1)%TH.length;e.textContent=TH[thi];_pin()},1900);
- try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(friend||window.__fr)body.friend=1;if(window.__web)body.web=1;;if(subj&&!game)body.subj=subj;if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
+ try{const body={msgs:msgs.slice(-20).map(m=>({r:m.r,t:m.t})),mode:mode||undefined,game:game||undefined,memory:memo||undefined};if(window.TUTON){body.tutor=1;window.TUTON=0}if(friend||window.__fr)body.friend=1;if(window.__web)body.web=1;;if(subj&&!game)body.subj=subj;if(imgMode)body.img=true;if(proOn&&!imgMode&&!game&&!file&&!mode){body.pro=true}if(proOn){proOn=false;$('pro').classList.remove('on');$('pro').setAttribute('aria-pressed','false');if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}if(file)body.file=file;
   if(localStorage.getItem('dbg'))body.dbg=true;const t0=performance.now();let r,j=null;
   for(let at=0;at<2&&j===null;at++){if(at===1&&performance.now()-t0>15000)break;
    try{body.stream=at===0;
@@ -1172,8 +1177,10 @@ async function run(file,mode,skipSave){
     else j=await r.json()}
    catch(e){if(e.name==='AbortError'||at===1)throw e}}
   if(j===null)j={error:'السيرفر ماردّش. جرّب تبعت السؤال تاني بعد لحظة.'};
+  if(j&&typeof j.answer==='string'&&j.answer)j.answer=noStep(j.answer);
   if(r.status===401){w.parentElement.remove();showAuth();if(vmode)vOn(false);return}
   if(j.wall){w.parentElement.remove();wall();if(vmode)vOn(false);return}
+  if(j.tutwall){window.TUTQ={u:(window.TUTQ?window.TUTQ.l:15),l:(window.TUTQ?window.TUTQ.l:15)}}
   if(!j.answer&&!j.image){const _em=j.error||'حصل خطأ';const _lu=msgs.length?msgs[msgs.length-1]:null;w.innerHTML='<span class="errm">'+esc(_em)+'</span>';const _rb=document.createElement('button');_rb.className='retry';_rb.textContent='جرّب تاني 🔄';_rb.onclick=()=>{if(_lu)msgs.push(_lu);w.innerHTML='';run(file,mode)};w.append(_rb);msgs.pop();if(vmode){vdone=true;vCap(_em,'ai');setTimeout(vResume,1200)}return}
   if(j.image){try{j.image=await capImg(j.image,j.caption||'')}catch(e){console.error('Muhammad AI: watermark failed',e)}}
   const store=(j.image?'[🎨 صورة مولّدة] ':'')+(j.answer||'');
@@ -1182,16 +1189,16 @@ async function run(file,mode,skipSave){
   msgs.push({r:'m',t:store});cnt(j);reveal(w);if(vmode){if(mode==='voice'){const rest=vfirst?store.slice(vsent):store;if(frVoice){frSay(store);vFinish()}else{vQAdd(rest);vCap(store,'ai');vFinish()}}else vTalk(store)}
   const id=await saveMsg('model',store);w.querySelector('.acts').dataset.id=id||''}
  catch(e){const _em=e.name==='AbortError'?'وقّفت الرد.':(navigator.onLine?'السيرفر اتأخر في الرد. جرّب تبعته تاني.':'النت عندك فصل. رجّع النت وجرّب تاني.');const _lu=(msgs.length&&msgs[msgs.length-1].r==='u')?msgs[msgs.length-1].t:null;w.innerHTML='<span class="errm">'+esc(_em)+'</span>';if(_lu&&e.name!=='AbortError'){const _rb=document.createElement('button');_rb.className='retry';_rb.textContent='جرّب تاني 🔄';const _rw=w.parentElement;_rb.onclick=()=>{try{_rw.remove()}catch(_){};send(_lu)};w.append(_rb)}if(msgs.length&&msgs[msgs.length-1].r==='u')msgs.pop();if(vmode){vdone=true;setTimeout(vResume,900)}}
- finally{busy=null;setBusy(false)}}
+ finally{window.TUTON=0;busy=null;setBusy(false)}}
 let _lt='',_la=0;
-async function send(text,o={}){text=(text||'').trim();if(busy){busy.abort();return}
+async function send(text,o={}){text=(text||'').trim();if(o.tutor)window.TUTON=1;if(busy){busy.abort();return}
  if(!o.mode&&!o.hidden&&text&&text===_lt&&Date.now()-_la<1200)return;_lt=text;_la=Date.now();
  const fresh=pend;const file=pend||(!game&&!imgMode&&lastFile?lastFile:null);if(!text&&!fresh)return;if(!text)text=(fresh&&/^image\//.test(fresh.mime||''))?'حلّ السؤال اللي في الصورة واشرحه.':'حلّل الملف المرفق ولخّصه.';
  const shown=(fresh?'📎 '+fresh.name+'\n':'')+text;
  pend=null;$('att').style.display='none';q.value='';q.style.height='42px';
  if(!o.hidden)bubble('u',shown);msgs.push({r:'u',t:text+(fresh?'\n[مرفق: '+fresh.name+']':'')});lastFile=file;
  await ensureConv(game?'🎮 '+GN[game]:text);
- saveMsg('user',o.hidden?text:shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
+ saveMsg('user',o.hidden?(o.label?String(o.label):('\u2063'+text)):shown);const m0=o.mode||oneShot;if(oneShot){oneShot=null;if(!imgMode)q.placeholder='اسأل محمد أي حاجة...'}await run(file?{mime:file.mime,data:file.data,more:file.more}:null,m0)}
 async function regen(){const last=msgs[msgs.length-1];if(!last||last.r!=='m')return;
  const rows=list.querySelectorAll('.row.b');const el=rows[rows.length-1];const id=el.querySelector('.acts')?.dataset.id;if(id)sbr('messages?id=eq.'+id,{method:'DELETE'});
  el.remove();msgs.pop();await run(lastFile?{mime:lastFile.mime,data:lastFile.data,more:lastFile.more}:null)}
@@ -1316,9 +1323,14 @@ function newConv(){if(busy)busy.abort();if(vmode)vOn(false);cur=null;msgs=[];las
 function webStart(){try{newConv()}catch(_){}window.__web=1;try{view('chat')}catch(_){}var g='اكتب سؤالك وأنا أدوّرلك على النت وأجيبلك المصادر تحت الإجابة.';try{bubble('b',g);msgs.push({r:'m',t:g})}catch(_){}try{document.querySelector('textarea').placeholder='اكتب اللي عايز تدوّر عليه...'}catch(_){}setTimeout(function(){try{document.querySelector('textarea').focus()}catch(_){}},250)}
 function friendStart(){try{newConv()}catch(_){}friend=1;window.__fr=1;try{view('chat')}catch(_){}var g='أهلاً يا صاحبي. أنا معاك، قوللي إيه اللي شاغلك وخلّيها على الله.';try{bubble('b',g);msgs.push({r:'m',t:g})}catch(_){}try{document.querySelector('textarea').placeholder='اكتب اللي في نفسك...'}catch(_){}setTimeout(function(){try{document.querySelector('textarea').focus()}catch(_){}},250)}
 $('newc').onclick=newConv;
+function hidMsg(t){t=String(t==null?'':t);
+ if(t.charAt(0)==='\u2063')return 1;
+ if(/^\s*\[(المدرّس|مناظرة|مصحح الأخطاء)\]/.test(t))return 1;
+ if(t.indexOf('المصدر الوحيد المسموح هو نص الصفحات دي')>=0)return 1;
+ return 0}
 async function openConv(x){if(busy)busy.abort();side(false);cur=x.id;msgs=[];lastFile=null;resetUI();setGame(x.game&&GN[x.game]?x.game:null);
  const r=await sbr('messages?conv_id=eq.'+x.id+'&select=id,role,content&order=id.asc&limit=400')||[];
- r.forEach((m,k)=>{if(m.role==='user'){msgs.push({r:'u',t:m.content});if(!(game&&k===0))bubble('u',m.content)}else{msgs.push({r:'m',t:m.content});const b=bubble('m',m.content,m.id);b.dataset.raw=m.content}});
+ r.forEach((m,k)=>{if(m.role==='user'){var hd=hidMsg(m.content);msgs.push({r:'u',t:hd?String(m.content).replace(/^\u2063/,''):m.content});if(!hd&&!(game&&k===0))bubble('u',m.content)}else{msgs.push({r:'m',t:m.content});const b=bubble('m',m.content,m.id);b.dataset.raw=m.content}});
  loadList()}
 const SUBJ={math:'رياضيات',physics:'فيزياء',chem:'كيمياء',bio:'أحياء',accounting:'محاسبة',econ:'اقتصاد',cs:'برمجة',lang:'لغات',law:'قانون',business:'إدارة أعمال'};
 let subj=localStorage.getItem('subj')||'';if(subj&&!SUBJ[subj])subj='';
@@ -1654,8 +1666,10 @@ async function boot(){
  let s=JSON.parse(localStorage.getItem('sess')||'null');if(!s)return showAuth();tok=s.access_token;
  if(window.__rec){window.__rec=0;showAuth();$('rsnd').showModal();return}
  let r=await api('/api/me');
+ if(r.s!==200&&r.s!==401){await new Promise(z=>setTimeout(z,900));r=await api('/api/me')}
  if(r.s===401&&s.refresh_token){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(j.access_token){sv(j);r=await api('/api/me')}}
- if(r.s!==200){localStorage.removeItem('sess');return showAuth()}
+ if(r.s===401||r.s===403){localStorage.removeItem('sess');return showAuth()}
+ if(r.s!==200){return showAuth()}
  $('auth').classList.remove('show');loadMemo().catch(()=>{}).then(()=>{if(!msgs.length&&!cur)home();onboard()});setTimeout(()=>{try{if(!list.children.length&&!msgs.length){cur=null;home()}}catch(_){}},1200);sjPaint();$('out').style.display='block';cnt(r.j);refClaim();
  annLoad();bootDone()}
  function bootDone(){const b=$('boot');if(b&&b.parentNode){b.classList.add('gone');setTimeout(()=>b.remove(),220)}}
@@ -1734,12 +1748,37 @@ $('pmgo').onclick=()=>{if(pm.run){pmStop();pmDraw();return}
   pmDraw()},1000)};
 const SRK='srv',SRIV=[0,1,3,7,14,30];
 const srGet=()=>{try{return JSON.parse(localStorage.getItem(SRK))||{}}catch(_){return {}}};
-function srStart(all){const st=srGet();const now=Date.now();
+function pSaveMistake(k,it,j){
+ var w={subject:pName(k),q:it.q,correct:it.o[it.a],picked:it.o[j],explain:it.e};
+ try{sbr('exam_mistakes',{method:'POST',body:JSON.stringify(w)})}catch(_){}
+}
+async function srRephrase(due){
+ var items=due.slice(0,6).map(function(w,i){return {i:i+1,q:w.q,correct:w.correct}});
+ var pr='[مراجعة] دي أسئلة محمد غلط فيها قبل كده. أعد صياغة كل سؤال بشكل مختلف عشان الاختبار يبقى فهم مش حفظ لشكل السؤال: حوّل صح/غلط لسؤال «إيه الغلط في العبارة دي؟» أو لسؤال اختيار من متعدد بصياغة جديدة، وحوّل سؤال الاختيار لسؤال مباشر أو موقف تطبيقي أو «ليه». المهم: الإجابة الصح تفضل هي نفسها اللي في correct، ومتضيفش معلومات جديدة ومتكتبش الإجابات جوه السؤال.\nأعد JSON فقط بالشكل: [{"i":رقم,"q":"السؤال الجديد","a":"إجابة قصيرة صح للسؤال الجديد"}]\n'+JSON.stringify(items);
+ var r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({msgs:[{r:'u',t:pr}],mode:'chat',stream:false})});
+ var j=await r.json();
+ if(!j||j.wall)return {};
+ var tx=String(j.answer||'').replace(/```json/gi,'').replace(/```/g,'').trim();
+ var arr=null;try{arr=JSON.parse(tx)}catch(_){var a=tx.indexOf('['),b=tx.lastIndexOf(']');if(a>=0&&b>a){try{arr=JSON.parse(tx.slice(a,b+1))}catch(_2){}}}
+ var out={};
+ if(Array.isArray(arr))arr.forEach(function(x){var i=+((x&&x.i)||0);if(i>=1&&i<=due.length&&x&&x.q)out[due[i-1].id]={q:String(x.q).slice(0,600),a:String(x.a||'').slice(0,300)}});
+ return out;
+}
+async function srStart(all){
+ var st=srGet(),now=Date.now();
+ var due=all.filter(function(w){var x=st[w.id];return !x||!x.n||x.n<=now});
+ if(!due.length)return srStartRaw(all);
+ try{exd.innerHTML='<b>🔁 مراجعة ذكية</b><p style="text-align:center;color:var(--mut);margin:18px 0">بصيغ الأسئلة بطريقة تانية... لحظة</p>';exd.showModal()}catch(_){}
+ var rp={};try{rp=await srRephrase(due)}catch(_){}
+ var mapped=due.map(function(w){var k=rp[w.id];if(!k||!k.q)return w;var o={};for(var p in w)o[p]=w[p];o.q=k.q;if(k.a)o.qa=k.a;return o});
+ srStartRaw(mapped);
+}
+function srStartRaw(all){const st=srGet();const now=Date.now();
  const due=all.filter(w=>{const x=st[w.id];return !x||!x.n||x.n<=now});
  if(!due.length){const nx=Math.min(...all.map(w=>(st[w.id]&&st[w.id].n)||Infinity));exd.innerHTML='<b>🔁 مراجعة ذكية</b><p style="text-align:center;color:var(--mut);margin:16px 0">مفيش حاجة تتراجع دلوقتي، برافو 👏<br>المراجعة الجاية: '+(isFinite(nx)?new Date(nx).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'short'}):'—')+'</p><button class="x" id="exx">إغلاق</button>';$('exx').onclick=()=>exd.close();return}
  let i=0;const tot=due.length;
  const step=()=>{const w=due[i];
-  exd.innerHTML='<div class="exh"><span>🔁 بطاقة '+ar(i+1)+' من '+ar(tot)+'</span><span>'+EH(w.subject||'')+'</span></div><p style="font-size:16px;margin:12px 0">'+EH(w.q)+'</p><div id="sra" style="display:none"><div class="mk"><small style="color:#8fbf9a">الصح: '+EH(w.correct)+'</small><small>إجابتك كانت: '+EH(w.picked)+'</small><small>'+EH(w.explain||'')+'</small></div><div style="display:flex;gap:8px"><button class="btn" id="srk" style="flex:1">عرفتها ✅</button><button class="btn" id="srm" style="flex:1;background:#8a5a5a">لّسه ❌</button></div></div><button class="btn" id="srw">أظهر الإجابة</button>';
+  exd.innerHTML='<div class="exh"><span>🔁 بطاقة '+ar(i+1)+' من '+ar(tot)+'</span><span>'+EH(w.subject||'')+'</span></div><p style="font-size:16px;margin:12px 0">'+EH(w.q)+'</p><div id="sra" style="display:none"><div class="mk"><small style="color:#8fbf9a">الصح: '+EH(w.qa||w.correct)+'</small><small>إجابتك كانت: '+EH(w.picked)+'</small><small>'+EH(w.explain||'')+'</small></div><div style="display:flex;gap:8px"><button class="btn" id="srk" style="flex:1">عرفتها ✅</button><button class="btn" id="srm" style="flex:1;background:#8a5a5a">لّسه ❌</button></div></div><button class="btn" id="srw">أظهر الإجابة</button>';
   $('srw').onclick=()=>{const b=$('srw');if(b)b.remove();$('sra').style.display='block'};
   const grade=g=>{const x=st[w.id]||{l:0};x.l=g?Math.min(x.l+1,5):0;x.n=Date.now()+SRIV[x.l]*864e5;st[w.id]=x;localStorage.setItem(SRK,JSON.stringify(st));
    i++;if(i<tot)step();else{exd.innerHTML='<p style="text-align:center;margin:18px 0">خلصت مراجعة النهاردة 💪<br><small style="color:var(--mut)">اللي لّسه صعب هيرجعلك في موعده لوحده</small></p><button class="x" id="exx">إغلاق</button>';$('exx').onclick=()=>exd.close()}};
@@ -1809,7 +1848,38 @@ $('cvgo').onclick=async()=>{const n=$('cvn').value.trim();if(!n)return alert('ا
 // ---- bottom nav views
 const GICONS={quiz:'❓',tf:'✅',riddle:'🧩',math:'🔢',cards:'🃏',term:'💭',hang:'🔤',q20:'🎯',story:'🕵️',chain:'🔗'};
 const GDESC={quiz:'اختيار من متعدد',tf:'عبارات سريعة',riddle:'ذكاء ومنطق',math:'مستويات تزيد',cards:'من ملاحظاتك',term:'تلميحات متدرجة',hang:'كلمات من مادتك',q20:'أنا أخمّن فكرتك',story:'قصة باختيارات',chain:'حرف النهاية'};
-const TOOLS=[['🗺️','مسار المذاكرة','المنهج كله مقسوم سيشنز وتعلّم عليه',()=>{pPK=null;view('path')}],['🫂','صاحبك الجدع','يفضّي ودانك ويهدّيك من غير محاضرات',()=>friendStart()],['📝','امتحان تجريبي','اختيار من متعدد بتصحيح فوري وتايمر',()=>$('sx').click()],['❌','أخطائي ومراجعة','غلطات امتحاناتك بالتكرار المتباعد',()=>$('sm').click()],['📅','جدول مذاكرة','خطة على قد مواعيد امتحاناتك',()=>$('spl').click()],
+const function pTutCnt(){
+  var w=window.TUTQ;var n=w?Math.max(0,(+w.l||15)-(+w.u||0)):null;
+  var cs=document.querySelectorAll('#panel .tc');
+  for(var i=0;i<cs.length;i++){
+    var b=cs[i];var bt=b.querySelector('b');
+    if(!bt||String(bt.textContent||'').indexOf('المدرّس')<0)continue;
+    var o=b.querySelector('.tcnt');if(o)o.remove();
+    var e=document.createElement('span');e.className='tcnt';
+    e.style.cssText='display:block;font-size:11px;margin-top:5px;opacity:.85';
+    e.textContent=(n===null)?'باقي لك ١٥ رد النهاردة':(n>0?('باقي لك '+ar(n)+' رد النهاردة'):'خلصت ردوده النهاردة · بيرجع بعد نص الليل');
+    b.append(e);
+  }
+  if(n===null){try{fetch('/api/me',{headers:{Authorization:'Bearer '+tok}}).then(function(r){return r.json()}).then(function(j){if(j&&j.tut){window.TUTQ={u:+j.tut.used||0,l:+j.tut.limit||15};pTutCnt()}}).catch(function(){})}catch(_){}}
+}
+function pTutCard(){
+  var old=document.getElementById('ptcard');if(old)old.remove();
+  var d=document.createElement('dialog');d.id='ptcard';d.style.maxWidth='420px';d.style.width='92%';
+  var os=PSUBJ.map(function(x){return '<option value="'+x[0]+'">'+x[1]+' '+x[2]+'</option>'}).join('');
+  d.innerHTML='<b>🧑‍🏫 المدرّس</b>'+
+   '<div style="color:var(--mut);font-size:13px;margin:6px 0 10px">اختار المادة والسيشن، والمدرّس هيشرح من صفحاته بالعامية ويسألك سؤال بعد كل جزء.</div>'+
+   '<select id="ptk" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;margin-bottom:8px">'+os+'</select>'+
+   '<select id="pti" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit"></select>'+
+   '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ptgo" style="flex:1">يلا نبدأ</button><button class="x" id="ptx">إغلاق</button></div>';
+  document.body.append(d);
+  function fill(){var k=d.querySelector('#ptk').value;var pl=pGet(k);var s=d.querySelector('#pti');s.innerHTML=pl?pl.sessions.map(function(x,i){return '<option value="'+i+'">'+(i+1)+'. '+x.t+' · ص '+x.p+'</option>'}).join(''):''}
+  d.querySelector('#ptk').onchange=fill;fill();
+  d.querySelector('#ptx').onclick=function(){d.close();d.remove()};
+  d.querySelector('#ptgo').onclick=function(){var k=d.querySelector('#ptk').value;var i=+d.querySelector('#pti').value||0;d.close();d.remove();pTutor(k,i)};
+  d.showModal();
+}
+
+TOOLS=[['🧑‍🏫','المدرّس','يشرحلك من صفحات السيشن ويسألك سؤال بعد كل جزء',()=>pTutCard()],['📸','مصحح الأخطاء','صوّر ورقة حلك وأقولك الغلط في أني خطوة',()=>pAnalyzer()],['🗣️','مناظرة','اختار موضوع ودافع عن الرأي التاني',()=>pDebate()],['🗺️','مسار المذاكرة','المنهج كله مقسوم سيشنز وتعلّم عليه',()=>{pPK=null;view('path')}],['🫂','صاحبك الجدع','يفضّي ودانك ويهدّيك من غير محاضرات',()=>friendStart()],['📝','امتحان تجريبي','اختيار من متعدد بتصحيح فوري وتايمر',()=>$('sx').click()],['❌','أخطائي ومراجعة','غلطات امتحاناتك بالتكرار المتباعد',()=>$('sm').click()],['📅','جدول مذاكرة','خطة على قد مواعيد امتحاناتك',()=>$('spl').click()],
 ['📊','نتائجي','درجاتك وامتحاناتك',()=>resOpen()],['🗺','خريطة ذهنية','حوّل أي محاضرة لشجرة مفاهيم',()=>$('smp').click()],['🌐','ترجمة وتصحيح','ترجم أو صحّح أي نص',()=>{$('str').click();view('chat')}],['🧮','حل مسائل','خطوة بخطوة لحد الناتج',()=>{$('ssv').click();view('chat')}],['🏆','تحدي اليوم','٣ أسئلة ونقاط وستريك يومي',()=>$('sdl').click()],['⏲️','بومودورو','مؤقت تركيز وراحة',()=>$('spm').click()],['📸','لخّص نوتة أو سبورة','صوّرها وهو يلخّصها ويسألك فيها',()=>{$('sph').click();view('chat')}],['🎨','توليد صور','اوصف الصورة وأنا أرسمها',()=>{setImg(true);view('chat')}]];
 const ME=[['📊','إحصائياتي','أسئلتك ونقاطك وتقدّمك',()=>$('sst').click()],['🧠','ذاكرتي','معلومات عنك بتخصّص الشرح',()=>$('sb').click()],['🔔','تذكيرات','مذاكرة يومية ومواعيد امتحانات',()=>$('snt').click()],['💻','مساعد البرمجة','اكتب أو صلّح أو اشرح أي كود',()=>{oneMode('code','اكتب طلبك أو الصق الكود - أكواد بايثون تقدر تشغّلها هنا بزرار ▶');view('chat')}],['📄','اعمل CV','سيرة ذاتية احترافية PDF',()=>$('scv').click()],['✉️','كاتب رسايل','رسايل وإيميلات جاهزة',()=>{$('swr').click();view('chat')}],['💳','الاشتراك','١٠٠ جنيه في الشهر، لفترة محدودة',()=>$('dlg').showModal()],['🎨','المظهر','تبديل فاتح أو غامق',()=>$('thm').click()],['🎁','ادعي صحابك','لينك دعوة واشتراك مجاني هدية',()=>refOpen()],['🚪','تسجيل خروج','',()=>$('out').click()]];
 function cards(arr){return arr.map((t,i)=>'<button class="tc" data-i="'+i+'"><span class="icn">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>').join('')}
@@ -1818,7 +1888,7 @@ function renderPanel(v){const p=$('panel');if(v==='path'){pRender();return}
  else if(v==='search'){p.innerHTML='<div class="ptitle">بحث في النت</div><div class="sbox"><input id="sq" type="search" enterkeyhint="search" placeholder="اكتب اللي عايز تدوّر عليه..." aria-label="بحث"><button class="btn" id="sgo2">بحث</button></div><div id="sres"></div>';const inp=$('sq'),out=$('sres');const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));const go2=async()=>{const qq=inp.value.trim();if(qq.length<2){out.innerHTML='<div class="snote">اكتب كلمة تدوّر عليها.</div>';return}out.innerHTML='<div class="snote">بيدوّر على النت...</div>';try{const r=await api('/api/search',{method:'POST',body:JSON.stringify({q:qq})});const j=r.j||{};if(r.s!==200||!Array.isArray(j.r)){out.innerHTML='<div class="snote">'+esc(j.error||'البحث مش راضي يرد دلوقتي، جرّب تاني.')+'</div>';return}if(!j.r.length){out.innerHTML='<div class="snote">مفيش نتايج للبحث ده. جرّب كلمات تانية.</div>';return}out.innerHTML=j.r.map(x=>'<a class="sr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d||'')+(x.dt?' · '+esc(x.dt):'')+'</small><span>'+esc(x.s||'')+'</span></a>').join('');}catch(_){out.innerHTML='<div class="snote">النت فصل. اتأكد من الشبكة وجرّب تاني.</div>'}};$('sgo2').onclick=go2;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go2()}})}
  else if(v==='games')p.innerHTML='<div class="ptitle">ألعاب ذكية — كل رد في اللعبة بيتحسب سؤال من أسئلتك</div><div class="tgrid">'+Object.keys(GN).map(g=>'<button class="tc" data-g="'+g+'"><span class="icn">'+GICONS[g]+'</span><b>'+GN[g]+'</b><small>'+GDESC[g]+'</small></button>').join('')+'</div>';
  else if(v==='me')p.innerHTML='<div class="ptitle">حسابي</div><div class="tgrid">'+cards(ME)+'</div>';
- if(v==='tools')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>TOOLS[+b.dataset.i][3]());
+ if(v==='tools'){p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>TOOLS[+b.dataset.i][3]());try{pTutCnt()}catch(_){}}
  else if(v==='me')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>ME[+b.dataset.i][3]());
  else if(v==='games')p.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{if(busy)return;const g=b.dataset.g;cur=null;msgs=[];lastFile=null;setImg(false);resetUI();setGame(g);view('chat');gask(GS[g]||'ابدأ اللعبة.',true)})}
 /* ============ مسار المذاكرة ============ */
@@ -1854,15 +1924,166 @@ function pChat(k,i){
  try{bubble('b','سيشن: '+s.t+' \u00b7 \u0635 '+s.p)}catch(_){}
  if(t.length<200){var m='الصفحات دي ('+s.p+') مش فيها نص كفاية أشرح منه. افتح الملف على الصفحة دي وذاكرها منه، واسألني في أي حاجة واضحة.';try{bubble('b',m);msgs.push({r:'m',t:m})}catch(_){}return}
  var en=(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0621-\u064A]/g)||[]).length;
- var pr=en?'اشرح لي الجزء ده من مادة '+pName(k)+' بالعامية المصرية، وبنفس ترتيب النص. لكل نقطة: اكتب الجملة أو المصطلح بالإنجليزي زي ما هو في النص بالظبط، وبعدها اشرح النقطة دي بالإنجليزي شرح كامل (كلام إنجليزي حقيقي يفهمه، مش ترجمة سطر)، وبعدها نفس الشرح بالعامية المصرية، وبعدها مثال مصري بسيط. كل نقطة لازم تبقى إنجليزي الأول وبعدها عربي، عشان الامتحان بالإنجليزي ومحمد يقرأ ويحل بالإنجليزي. اعتمد على النص اللي جاي ده بس، متجيبش معلومات من بره، ولو الصفحات دي ناقصة في حاجة قول إنها مش فيها كفاية. في الآخر اديني 3 نقط أختبر بيها نفسي.\n\n[صفحات السيشن: '+s.p+']\n<<<\n'+t.slice(0,6000)+'\n>>>':'اشرح لي الجزء ده من مادة '+pName(k)+' خطوة خطوة بالعامية المصرية، وبنفس الترتيب اللي في النص. لكل قاعدة فقرة صغيرة لوحدها بعنوان قصير، اشرح فيها ليه ورا الحاجة وحط مثال مصري بسيط. متلزقش كل حاجة في كلام واحد. اعتمد على النص اللي جاي ده بس، متجيبش معلومات من بره، ولو الصفحات دي ناقصة في حاجة قول إنها مش فيها كفاية. في الآخر اديني 3 نقط أختبر بيها نفسي.\n\n[صفحات السيشن: '+s.p+']\n<<<\n'+t.slice(0,6000)+'\n>>>';
- try{Promise.resolve(send(pr)).then(function(){pQbtn(k,i)}).catch(function(){})}catch(_){}
+ var pr=en?'السيشن ده بيتكلم عن إيه: ابدأ بجملتين بس، الأول بالإنجليزي وبعده بالعربي، تقول الموضوع ببساطة قبل أي تفصيل. وبعدين اشرح لي الجزء ده من مادة '+pName(k)+' وبنفس ترتيب النص. لكل نقطة: اكتب الجملة أو المصطلح بالإنجليزي زي ما هو في النص بالظبط، وبعدها اشرح النقطة دي بالإنجليزي شرح كامل (كلام إنجليزي حقيقي يفهمه، مش ترجمة سطر)، وبعدها نفس الشرح بالعامية المصرية، وبعدها مثال مصري بسيط. كل نقطة لازم تبقى إنجليزي الأول وبعدها عربي، عشان الامتحان بالإنجليزي ومحمد يقرأ ويحل بالإنجليزي. اعتمد على النص اللي جاي ده بس، متجيبش معلومات من بره، ولو الصفحات دي ناقصة في حاجة قول إنها مش فيها كفاية. في الآخر اديني 3 نقط أختبر بيها نفسي.\n\n[صفحات السيشن: '+s.p+']\n<<<\n'+t.slice(0,6000)+'\n>>>':'السيشن ده بيتكلم عن إيه: ابدأ بجملتين بالعامية المصرية تقول الموضوع ببساطة قبل أي تفصيل. وبعدين اشرح لي الجزء ده من مادة '+pName(k)+' خطوة خطوة بالعامية المصرية، وبنفس الترتيب اللي في النص. لكل قاعدة فقرة صغيرة لوحدها بعنوان قصير، اشرح فيها ليه ورا الحاجة وحط مثال مصري بسيط. متلزقش كل حاجة في كلام واحد. اعتمد على النص اللي جاي ده بس، متجيبش معلومات من بره، ولو الصفحات دي ناقصة في حاجة قول إنها مش فيها كفاية. في الآخر اديني 3 نقط أختبر بيها نفسي.\n\n[صفحات السيشن: '+s.p+']\n<<<\n'+t.slice(0,6000)+'\n>>>';
+ try{Promise.resolve(send(pr)).then(function(){pQbtn(k,i);pTutorBtn(k,i)}).catch(function(){})}catch(_){}
 }
 
 var PQ={"en1":[[{"q":"Marketing is the activity, and processes for creating, communicating, delivering, and exchanging offers that have value for customers.","o":["True","False"],"a":0,"e":"العبارة دي في الصفحة ومعلمة (T) — ده تعريف التسويق نفسه."},{"q":"Place refers to how much the company will sell the product.","o":["True","False"],"a":1,"e":"معلمة (F). Place هي التوزيع، والسعر هو Price."},{"q":"Guerrilla marketing is a type of marketing that uses creative and unusual ideas to grab people's attention.","o":["True","False"],"a":0,"e":"معلمة (T) — العبارة 5 في الصفحة."},{"q":"Mechanistic structure is more creative.","o":["True","False"],"a":1,"e":"معلمة (F) — العبارة 11."}],[{"q":"Healthcare and education follow:","o":["Organic structure","Mechanistic structure","Flat structure"],"a":1,"e":"سؤال 1: Healthcare and education follow mechanistic structure."},{"q":"Organic structure is called:","o":["Flat structure","Managerial structure","Chart"],"a":0,"e":"سؤال 2: Organic structure is called flat structure."},{"q":"_____ refers to the distribution of the product.","o":["Product","Place","Price"],"a":1,"e":"سؤال 4: Place = التوزيع. Product = المنتج، Price = السعر."},{"q":"When a company sells its products directly to customers, this is:","o":["Direct Marketing","Guerrilla marketing","Physical Marketing"],"a":0,"e":"سؤال 5: البيع المباشر للعميل = Direct Marketing."}],[{"q":"_____ establishes the prices for goods and services.","o":["Product","Place","Market"],"a":2,"e":"سؤال 6: Market establishes the prices for goods and services."},{"q":"_____ refers to the transaction of goods and services between organizations and customers.","o":["B2C","B2B","C2C"],"a":0,"e":"سؤال 8: organization to customer = B2C، وB2B بين منظمتين."},{"q":"_____ is a document that provides a detailed summary of a person's education, work experience, skills, and achievements.","o":["CV","Interview","HR letter"],"a":0,"e":"سؤال 9: ده تعريف الـ CV."},{"q":"Detail-oriented means:","o":["مجتهد","يمكن الاعتماد عليه","دقيق في التفاصيل"],"a":2,"e":"سؤال 13: Hardworking = مجتهد، Reliable = يمكن الاعتماد عليه، Detail-oriented = دقيق في التفاصيل."}],[]],"acc":[[{"q":"هدف المحاسبة إنها توفّر معلومات عن الوحدة الاقتصادية ونتائج أعمالها وتوصلها لأصحاب المصلحة.","o":["صح","خطأ"],"a":0,"e":"العبارة 3 في الشيت ومعلمها (صح)."},{"q":"المحاسبة هي إمساك الدفاتر.","o":["صح","خطأ"],"a":1,"e":"العبارة 2 معلمها (خطأ): إمساك الدفاتر جزء تسجيلي صغير، مش المحاسبة كلها."},{"q":"المستخدمون الداخليون هم المستويات الإدارية المختلفة اللي بتاخد قرارات جوه الوحدة الاقتصادية.","o":["صح","خطأ"],"a":0,"e":"العبارة 5 معلمها (صح)."},{"q":"الأطراف الخارجية محتاجة معلومات تفصيلية وفورية.","o":["صح","خطأ"],"a":1,"e":"العبارة 6 معلمها (خطأ): الخارجية عايزة معلومات عامة ودورية، والتفصيلية والفورية للداخلية (عبارة 7)."}],[{"q":"قائمة الدخل بتتعمل في لحظة زمنية معينة، وهي تاريخ نهاية الفترة المالية.","o":["صح","خطأ"],"a":1,"e":"العبارة 19 معلمها (خطا): قائمة الدخل عن فترة، مش لحظة."},{"q":"قيود الإقفال بتتثبت في نهاية الفترة المالية وبعد إعداد القوائم المالية.","o":["صح","خطأ"],"a":0,"e":"العبارة 21 معلمها (صح)."},{"q":"دفتر الأستاذ العام هو اللي بيسجل العمليات أول بأول.","o":["صح","خطأ"],"a":1,"e":"العبارة 22 معلمها (خطأ): ده شغل دفتر اليومية."},{"q":"في نظام الجرد المستمر نقدر نعرف رصيد المخزون أول بأول.","o":["صح","خطأ"],"a":0,"e":"العبارة 26 معلمها (صح)."}],[{"q":"مجمل الربح = إيراد المبيعات − تكلفة البضاعة المباعة.","o":["صح","خطأ"],"a":0,"e":"العبارة 42 معلمها (صح)."},{"q":"التسليم محل البائع معناه إن المشتري هو اللي يتحمل تكاليف شحن البضاعة.","o":["صح","خطأ"],"a":0,"e":"العبارة 44 معلمها (صح)."},{"q":"مبيعات 300000، ومردودات مبيعات 30000، ومسموحات مبيعات 20000، وخصم مبيعات 10000. صافي المبيعات = 340000 جنيه.","o":["صح","خطأ"],"a":1,"e":"العبارة 48 معلمها (خطأ). صافي المبيعات = 300000 − (30000+20000+10000) = 240000 جنيه."},{"q":"مجمل الربح 72000، وتكلفة البضاعة المباعة 50000، ومصروفات التشغيل 57000. صافي الربح = 12000 جنيه.","o":["صح","خطأ"],"a":1,"e":"العبارة 50 معلمها (خطأ). صافي الربح = 72000 − 57000 = 15000 جنيه."}],[{"q":"إجمالي إيرادات الخدمات 700000 جنيه وإجمالي المصروفات 500000 جنيه. صافي الربح في قائمة الدخل؟","o":["200000 جنيه","400000 جنيه","600000 جنيه"],"a":0,"e":"سؤال 3: صافي الربح = الإيرادات − المصروفات = 200000 جنيه."},{"q":"المعادلة المحاسبية هي:","o":["الأصول = الالتزامات + حقوق الملكية","الالتزامات − حقوق الملكية = الأصول","الأصول + حقوق الملكية = الالتزامات"],"a":0,"e":"سؤال 4."},{"q":"الالتزامات هي:","o":["مصادر التمويل من جهات خارج الوحدة الاقتصادية","الموارد اللي تمتلكها الوحدة الاقتصادية","مصادر التمويل من مالك الوحدة الاقتصادية"],"a":0,"e":"سؤال 6. الموارد المملوكة = الأصول، وتمويل المالك = حقوق الملكية."},{"q":"حساب العملاء يعتبر من:","o":["الأصول الثابتة","الأصول المتداولة","حقوق الملكية"],"a":1,"e":"سؤال 8: العملاء من الأصول المتداولة."}],[{"q":"حساب أوراق القبض يعتبر من:","o":["الأصول الثابتة","الأصول المتداولة","الالتزامات"],"a":1,"e":"سؤال 9: أوراق القبض أصل متداول."},{"q":"من أمثلة الأصول الثابتة غير الملموسة:","o":["شهرة المحل","براءة الاختراع","العلامة التجارية","كل ما سبق"],"a":3,"e":"سؤال 11: الشيت جمعهم في «كل ما سبق»."},{"q":"حساب أوراق الدفع يعتبر من:","o":["الأصول الثابتة","الأصول المتداولة","الالتزامات","حقوق الملكية"],"a":2,"e":"سؤال 10: أوراق الدفع التزام — فلوس عليك للغير."},{"q":"الحسابات المدينة بطبيعتها هي:","o":["الأصول والمصروفات","الالتزامات وحقوق الملكية","الإيرادات والالتزامات"],"a":0,"e":"سؤال 14."}],[{"q":"الحسابات الدائنة بطبيعتها هي:","o":["الالتزامات وحقوق الملكية والإيرادات","الأصول والمصروفات","الأصول والإيرادات"],"a":0,"e":"سؤال 15."},{"q":"حساب المسحوبات يعتبر من:","o":["الأصول المتداولة","الالتزامات","حقوق الملكية"],"a":2,"e":"سؤال 17: المسحوبات بتقلل حقوق الملكية فبتتصنف معاها."},{"q":"أصول ثابتة 800000 + أصول متداولة 200000، وحقوق الملكية 700000. الالتزامات = ؟","o":["300000 جنيه","100000 جنيه","900000 جنيه"],"a":0,"e":"سؤال 18: إجمالي الأصول 1000000 − حقوق الملكية 700000 = 300000."},{"q":"المنشأة اشترت أثاث بـ100000 جنيه نقدًا. ح/الأثاث يتسجل فين؟","o":["الطرف المدين","الطرف الدائن"],"a":0,"e":"سؤال 19: الأثاث أصل، والأصول بتزيد في الطرف المدين."}],[{"q":"حصّلت المنشأة 200000 جنيه نقدًا مقابل إيراد خدمات تم تأديتها. ح/إيراد الخدمات يتسجل فين؟","o":["الطرف المدين","الطرف الدائن"],"a":1,"e":"سؤال 20: الإيرادات طبيعتها دائنة."},{"q":"إيراد مبيعات 500000، تكلفة البضاعة المباعة 410000، مصروفات تشغيل 70000. مجمل الربح؟","o":["90000 جنيه","30000 جنيه","20000 جنيه"],"a":0,"e":"سؤال 23: 500000 − 410000 = 90000."},{"q":"بنفس الأرقام السابقة: صافي الربح؟","o":["90000 جنيه","20000 جنيه","30000 جنيه"],"a":1,"e":"سؤال 24: 90000 − 70000 = 20000."},{"q":"قيود التسوية بتنقسم إلى:","o":["مصروفات مقدمة ومستحقة وإيرادات مقدمة ومستحقة","قيود إقفال بس","قيود افتتاح بس"],"a":0,"e":"سؤال 25."}],[{"q":"تكلفة أصل ثابت 10000 جنيه وعمره الإنتاجي 10 سنوات. مجمع الإهلاك بعد 3 سنوات؟","o":["3000 جنيه","1000 جنيه","30000 جنيه"],"a":0,"e":"سؤال 27: قسط السنة = 10000 ÷ 10 = 1000، وبعد 3 سنين = 3000."},{"q":"في نفس المثال، قسط الإهلاك السنوي؟","o":["1000 جنيه","3000 جنيه","10000 جنيه"],"a":0,"e":"10000 ÷ 10 = 1000 جنيه كل سنة."},{"q":"حسابات المبيعات اللي طبيعتها مدينة هي:","o":["خصم المبيعات","مردودات المبيعات","مسموحات المبيعات","كل ما سبق"],"a":3,"e":"سؤال 22: كلهم بيقللوا الإيراد فطبيعتهم مدينة."},{"q":"حسابات المشتريات اللي طبيعتها دائنة هي:","o":["كل ما سبق","خصم المشتريات","مردودات المشتريات","مسموحات المشتريات"],"a":0,"e":"سؤال 29: كلهم بيقللوا تكلفة الشراء فطبيعتهم دائنة."}],[],[]]};var PQPASS=3;
 
 function pQB(k,i){var a=(PQ[k]||[])[i];return (a&&a.length)?a:null}
 function pQrow(label,fn){var w=document.createElement('div');w.className='row b';var b=document.createElement('button');b.className='pbtn';b.type='button';b.textContent=label;b.onclick=function(){w.remove();fn()};w.append(b);list.append(w);sc.scrollTop=1e9;return w}
-function pQbtn(k,i){var b=pQB(k,i);if(!b||window.PQS)return;pQrow('امتحنّي على السيشن ده · '+ar(b.length)+' أسئلة',function(){pQstart(k,i)})}
+function pQbtn(k,i){var b=pQB(k,i);if(!b||window.PQS)return;pQrow('امتحنّي على السيشن ده · ‏'+ar(b.length)+' أسئلة',function(){pQstart(k,i)})}
+window.PTUTN=3;
+function pTclean(){var e=document.getElementById('ptut');if(e)e.remove()}
+function pTleft(){
+  var q=window.TUTQ;if(!q)return;
+  var e=document.getElementById('ptleft');
+  if(!e){e=document.createElement('div');e.id='ptleft';e.className='row b';e.style.cssText='font-size:12.5px;opacity:.8;padding:2px 6px;gap:0'}
+  var l=+q.l||15,u=+q.u||0,n=Math.max(0,l-u);
+  e.textContent=n>0?('ردود المدرّس النهاردة: باقي '+ar(n)+' من '+ar(l)):('خلصت ردود المدرّس النهاردة ('+ar(l)+' من '+ar(l)+'). أسئلة المذاكرة لسه زي ما هي، والمدرّس بيرجع بكرة.');
+  try{list.append(e);sc.scrollTop=1e9}catch(_){}
+}
+function pTutorBtn(k,i){var q=window.TUTQ;var lab='🧑‍🏫 المدرّس يشرحلي خطوة بخطوة';if(q){var n=Math.max(0,(+q.l||15)-(+q.u||0));lab='🧑‍🏫 المدرّس يشرحلي خطوة بخطوة — '+(n>0?('باقي لك '+ar(n)+' رد النهاردة'):'خلصت ردوده النهاردة')}pQrow(lab,function(){pTutor(k,i)})}
+function pTbase(){
+  var u=window.PTUT;
+  var en=(u.txt.match(/[A-Za-z]/g)||[]).length>(u.txt.match(/[\u0621-\u064A]/g)||[]).length;
+  return '[المدرّس] انت مدرّس خصوصي بيدرّس محمد سيشن «'+u.title+'» من مادة '+pName(u.k)+'. المصدر الوحيد المسموح هو نص الصفحات دي:\n[صفحات السيشن: '+u.page+']\n<<<\n'+u.txt.slice(0,6000)+'\n>>>\n\n'+
+  'قواعدك:\n'+
+  '1. اشرح بالعامية المصرية.'+(en?' النص إنجليزي: اكتب الجملة أو المصطلح الإنجليزي زي ما هو في النص، وبعده الشرح بالعامية المصرية، وبعده مثال مصري بسيط.':'')+'\n'+
+  '2. متجيبش أي حاجة من بره النص. لو حاجة مش موجودة في الصفحات دي قول: «دي مش موجودة في الصفحات دي».\n'+
+  '3. الشرح قصير ومقسّم في سطور، مش كلام متلزق.\n'+
+  '4. اسأل سؤال واحد بس في آخر ردك، وبعد كده قف واستنى رد محمد. متكتبش الإجابة الصح ولا تحل السؤال بنفسك. أي سؤال تسأله لمحمد يبدأ بـ«هل» أو بصيغة سؤال مصري حقيقية (تحب؟ عايز؟ ليه؟ إزاي؟ إيه؟ مش كده؟)، وممنوع تبدأ السؤال بـ«هو». واقرا العربي تاني قبل ما تسلّم وصلّح أي غلط في المطابقة بين الفعل والفاعل أو في الصياغة.\n'+
+  '5. متكررش اللي قلته قبل كده، ومتسألش نفس السؤال تاني.\n'+
+  '6. حكمك على رده بالمعنى مش بالحرف: لو إجابته صح في المعنى — حتى لو بصيغة تانية أو كلمات أقل — اكتب «صح» وكمّل. متعتبرهاش غلط عشان الصياغة مختلفة.';
+}
+function pTsay(){
+  var u=window.PTUT;if(!u)return;
+  var ins;
+  if(u.n===0){
+    ins=pTbase()+'\n\nدي البداية. اشرح أول نقطة في النص في 3 لـ4 سطور، وبعدها اسأل محمد سؤال واحد عليها واقف.';
+  }else if(u.n<window.PTUTN){
+    ins='كمّل الدرس. احكم على ردي اللي فوق بالمعنى: لو صح اكتب «صح» في جملة قصيرة وكمّل للنقطة اللي بعدها في 3 لـ4 سطور واسأل سؤال جديد عليها؛ ولو غلط اكتب «مش مظبوط» وارجع لنفس النقطة مرة واحدة بس بطريقة تانية أبسط أو بمثال من النص، وبعدها كمّل للنقطة اللي بعدها واسأل سؤال جديد. سؤال واحد بس في الآخر، ومتسألش سؤال كررته.';
+  }else{
+    ins='احكم على ردي الأخير في جملة قصيرة، وبعدين اقفل الدرس: اكتب «نقاط ضعفك في السيشن دي:» وبعدها 3 نقط قصيرة، كل نقطة فيها أنا ضعيف في إيه بالظبط واللي المفروض أعمله. لو إجاباتي كانت كلها صح قول كده صريح. متسألش سؤال جديد.';
+  }
+  try{Promise.resolve(send(ins,{hidden:true,tutor:1,label:'ᾝ1‍Ἶb المدرّس — '+(u.title||'')})).then(function(){
+    pTleft();
+    if(u.n>=window.PTUTN){window.PTUT=null;pTclean();try{pQbtn(u.k,u.i)}catch(_){}}
+    else{pTui()}
+  }).catch(function(){})}catch(_){}
+}
+function pTui(){
+  pTclean();var u=window.PTUT;if(!u)return;
+  var w=document.createElement('div');w.className='row b';w.id='ptut';
+  var box=document.createElement('div');box.style.cssText='display:flex;gap:8px;align-items:center;width:100%';
+  var inp=document.createElement('input');inp.type='text';inp.placeholder='اكتب ردك للمدرّس...';
+  inp.style.cssText='flex:1;min-width:0;padding:11px 13px;border-radius:14px;border:1px solid rgba(46,224,178,.4);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:14px';
+  var b=document.createElement('button');b.type='button';b.className='pbtn';b.textContent='ابعت';
+  b.style.cssText='width:auto;flex:0 0 auto;padding:0 18px;margin:0;height:42px';
+  b.onclick=function(){pTans()};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();pTans()}};
+  box.append(inp,b);w.append(box);list.append(w);sc.scrollTop=1e9;
+  u.inp=inp;
+  setTimeout(function(){try{inp.focus()}catch(_){}},250);
+}
+function pTans(){
+  var u=window.PTUT;if(!u||!u.inp)return;
+  var v=(u.inp.value||'').trim();if(!v)return;
+  if(typeof busy!=='undefined'&&busy)return;
+  var q=window.TUTQ;
+  if(q&&((+q.l||15)-(+q.u||0))<=0){
+    u.inp.value='';
+    try{bubble('b','خلصت ردود المدرّس النهاردة ('+ar(+q.l||15)+'). بيرجع تاني بعد نص الليل بتوقيت مصر. أسئلة المذاكرة لسه زي ما هي.')}catch(_){}
+    pTleft();return;
+  }
+  u.n++;u.inp.value='';pTclean();
+  try{bubble('u',v)}catch(_){}
+  try{msgs.push({r:'u',t:v})}catch(_){}
+  pTsay();
+}
+function pTutor(k,i){
+  var pl=pGet(k);if(!pl)return;var s=pl.sessions[i];if(!s)return;
+  var t=pTxt(k,i);
+  try{newConv()}catch(_){}
+  try{view('chat')}catch(_){}
+  if(!t||t.length<200){
+    var m='الصفحات دي ('+s.p+') مش فيها نص كفاية أدرّس منها. افتح الملف على الصفحة دي وذاكرها منه، واسألني في أي حاجة واضحة.';
+    try{bubble('b',m);msgs.push({r:'m',t:m})}catch(_){}
+    return;
+  }
+  window.PTUT={k:k,i:i,title:s.t,page:s.p,txt:t,n:0};
+  try{bubble('b','**المدرّس** — '+s.t+' · ص '+s.p)}catch(_){}
+  try{bubble('b','هشرحلك جزء صغير، وبعدين أسألك سؤال وأستنى ردك. لو غلطت هرجع لنفس النقطة بطريقة تانية. آخر الدرس هقولك إنت ضعيف في إيه.')}catch(_){}
+  pTleft();
+  Promise.resolve().then(function(){return ensureConv('🧑‍🏫 المدرّس — '+s.t)}).then(function(){pTsay()}).catch(function(){pTsay()});
+}
+var PANP='[مصحح الأخطاء] دي صورة ورقة حل محمد. اشتغل على اللي ظاهر في الصورة بس، ومتخمّنش حاجة مش باينة.\n'+
+ 'لو الورقة فيها أكتر من مسألة، اختار اللي فيها غلط (ولو كله صح خد الأولى).\n'+
+ '1. اكتب اسم المسألة اللي هتصححها زي ما هي مكتوبة.\n'+
+ '2. حدد أول خطوة غلط فيها بالظبط: رقمها ونصها زي ما هو مكتوب، وفي سطرين قول ليه غلط.\n'+
+ '3. القاعدة اللي وقع منها، في جملة واحدة واضحة.\n'+
+ '4. الحل الصح من عند الخطوة الغلط لحد الناتج النهائي.\n'+
+ '5. 3 مسائل شبهها بنفس الفكرة ومستوى قريب، من غير حلول، مرقّمين ١ ٢ ٣.\n'+
+ 'لو الحل كله صح: قول كده بصراحة، وامدح النقطة القوية، وبعدها ادّيه مسألة أصعب شوية.\n'+
+ 'بالعامية المصرية، والمصطلحات الرياضية بالإنجليزي لو الأصل إنجليزي. متطولش. أي سؤال تسأله لمحمد يبدأ بـ«هل» أو بصيغة سؤال مصري حقيقية (تحب؟ عايز؟ ليه؟ إزاي؟ إيه؟ مش كده؟)، وممنوع تبدأ السؤال بـ«هو». واقرا العربي تاني قبل ما تسلّم وصلّح أي غلط في المطابقة بين الفعل والفاعل أو في الصياغة.';
+function pAnalyzerSend(f){
+ var go=function(data){
+  try{newConv()}catch(_){}
+  try{view('chat')}catch(_){}
+  pend={name:'ورقة الحل',mime:'image/jpeg',data:data};
+  try{bubble('u','📸 ورقة الحل — شوف الغلط فين')}catch(_){}
+  Promise.resolve(send(PANP,{hidden:true,label:'📸 ورقة الحل — شوف الغلط فين'})).then(function(){pPanRows()}).catch(function(){});
+ };
+ try{
+  createImageBitmap(f).then(function(img){
+   var s=Math.min(1,1600/Math.max(img.width,img.height));
+   var c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   go(c.toDataURL('image/jpeg',.85).split(',')[1]);
+  }).catch(function(){
+   var fr=new FileReader();fr.onload=function(){go(String(fr.result).split(',')[1])};fr.readAsDataURL(f);
+  });
+ }catch(_){alert('معرفتش أقرأ الصورة، جرّب صورة تانية')}
+}
+function pAnalyzer(){
+ var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+ inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+ document.body.append(inp);
+ inp.onchange=function(){
+  var f=inp.files&&inp.files[0];
+  if(!f){try{inp.remove()}catch(_){}return}
+  try{inp.remove()}catch(_){}
+  pAnalyzerSend(f);
+ };
+ inp.click();
+}
+function pPanRows(){
+ try{pQrow('🏋️ تدرّب على المسائل دي معايا',function(){send('خدني في المسائل التلاتة اللي كتبتها واحدة واحدة: اسألني الأولى واستنى حلي، صحّحلي في سطرين، وبعدها اللي بعدها.')})}catch(_){}
+ try{pQrow('📸 صورة تانية',function(){pAnalyzer()})}catch(_){}
+}
+function pDebate(){
+ var d=document.createElement('dialog');d.style.maxWidth='420px';d.style.width='92%';
+ d.innerHTML='<b>🗣️ مناظرة</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">اكتب موضوع المناظرة، واختار إنت في صف مين. أنا هاخد الرأي التاني.</div>'+
+  '<input id="dbt" placeholder="مثال: التعليم الأونلاين أحسن من الجامعة" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit">'+
+  '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="dbp" style="flex:1">أنا مع</button><button class="btn" id="dba" style="flex:1">أنا ضد</button></div>'+
+  '<button class="x" id="dbx" style="margin-top:10px">إغلاق</button>';
+ document.body.append(d);d.showModal();
+ document.getElementById('dbx').onclick=function(){d.close();d.remove()};
+ var go=function(side){
+  var t=(document.getElementById('dbt').value||'').trim();
+  if(t.length<4){document.getElementById('dbt').focus();return}
+  d.close();d.remove();
+  try{newConv()}catch(_){}
+  try{view('chat')}catch(_){}
+  var pr='[مناظرة] اعمل مناظرة معايا في الموضوع ده: «'+t+'». أنا في صف: '+side+'. إنت خد الرأي التاني وادافع عنه بجد.\n'+
+  'قواعدك: ابدأ بجملة قوية تفتح بيها المناظرة وتحدد موقفك في سطرين، وبعدها اسألني سؤال واحد يحرج موقفي. كل رد بتاعك 3 لـ4 سطور بس، فيه حجة واحدة قوية ومثال، وفي آخر سطر «دورك 👇» لوحده. استنى ردي ومتكتبش ردّي مكاني. من غير سطر Next step ومن غير أي عنوان إنجليزي. بالعامية المصرية، ووجّه كلامك ليّا على طول. أي سؤال تسأله لمحمد يبدأ بـ«هل» أو بصيغة سؤال مصري حقيقية (تحب؟ عايز؟ ليه؟ إزاي؟ إيه؟ مش كده؟)، وممنوع تبدأ السؤال بـ«هو». واقرا العربي تاني قبل ما تسلّم وصلّح أي غلط في المطابقة بين الفعل والفاعل أو في الصياغة.';
+  try{bubble('u','🗣️ مناظرة: '+t+' — أنا '+side)}catch(_){}
+  Promise.resolve(send(pr,{hidden:true,label:'🗣️ مناظرة: '+t+' — أنا '+side})).then(function(){try{pQrow('🎲 موضوع تاني',function(){pDebate()})}catch(_){}}).catch(function(){});
+ };
+ document.getElementById('dbp').onclick=function(){go('مع')};
+ document.getElementById('dba').onclick=function(){go('ضد')};
+ setTimeout(function(){try{document.getElementById('dbt').focus()}catch(_){}},200);
+}
 function pQclean(){['pqopt','pqopt2'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()})}
 function pQstart(k,i){
  var b=pQB(k,i);if(!b)return;pQclean();window.PQS={k:k,i:i,b:b,n:0,ok:0};
@@ -1885,7 +2106,7 @@ function pQpick(j){
  var box=document.getElementById('pqopt');
  if(box)box.querySelectorAll('.pqo').forEach(function(b,idx){b.disabled=true;if(idx===it.a)b.classList.add('pqgood');if(idx===j&&j!==it.a)b.classList.add('pqbad')});
  if(j===it.a){s.ok++;bubble('b','✅ صح. '+it.e)}
- else{bubble('b','❌ مش صح. الإجابة الصح: **'+it.o[it.a]+'**\n\n'+it.e)}
+ else{bubble('b','❌ مش صح. الإجابة الصح: **'+it.o[it.a]+'**\n\n'+it.e);try{pSaveMistake(s.k,it,j)}catch(_){}}
  s.n++;
  var r=pQrow(s.n>=s.b.length?'شوف النتيجة':'السؤال اللي بعده',function(){var q=window.PQS;if(!q)return;if(q.n>=q.b.length)pQdone();else pQnext()});r.id='pqopt2';
 }
