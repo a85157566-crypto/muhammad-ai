@@ -1583,6 +1583,7 @@ module.exports=async(req,res)=>{
     if(!game&&!isAdmin(u)&&!p.is_subscribed){if(tutor){if(tDayUsed(u.id)>=TDAILY)return send(res,429,{error:TDLY,tutwall:1,tutdaily:1});tDayBump(u.id)}else{if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}}
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     mem+='\n\n[لو مفيش مصادر مرفقة: ما تدّعيش إنك جبت المعلومة من موقع أو مصادر، وما تخترعيش أسماء مصادر.]';
+    if(tutor)mem+='\n\n[أسلوب المدرّس: اكتب بجملة مصرية واضحة وكاملة؛ ممنوع أي كلمة إنجليزي إلا المصطلح اللي بتشرحه، وكل جملة تخلّص فكرتها قبل اللي بعدها.]';
     const lastTxt=String(lu.parts[0].text||'');
     if(!game&&!file&&(!mode||mode==='chat')){const _ac=ariCalc(lastTxt);if(_ac){const _c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const _np=await _c.json();return send(res,200,{answer:_ac.expr.replace(/\*/g,'×').replace(/\//g,'÷')+' = '+_ac.val+'\n\n(الناتج محسوب بالآلة الحاسبة بالظبط، مش بالتقدير)',ari:1,...me(u,_np&&_np.id?_np:p)})}}
     let wsrc=null,wquota=false,qpinfo=null,st='';
