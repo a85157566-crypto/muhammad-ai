@@ -29,6 +29,10 @@
    "use": "@vercel/static"
   },
   {
+   "src": "pdfpath.js",
+   "use": "@vercel/static"
+  },
+  {
    "src": "icon-192.png",
    "use": "@vercel/static"
   },
