@@ -1,3 +1,6 @@
+/* ارفع ملفك: الطالب يرفع PDF بتاعه ويدخل المدرّس والمسار. ملف مستقل، بيحمّل قبل سكربت الصفحة وبيسجّل نفسه بعد ما الصفحة تجهز. */
+(function(){
+'use strict';
 /* ارفع ملفك: الطالب يرفع PDF بتاعه ويدخل المدرّس والمسار — ملف مستقل، بيحمّل بعد سكربت الصفحة */
 var PMAX=5,PSK='mph_psubj';
 function pSubjCustom(){try{var a=JSON.parse(localStorage.getItem(PSK)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&x[0]&&x[2]}):[]}catch(_){return[]}}
@@ -120,3 +123,8 @@ function pOpen(k){
  var pd=$('pdel');if(pd)pd.onclick=function(){if(confirm('تمسح «'+pName(k)+'» وكل تقدّمها من التليفون ده؟')){pSubjDel(k);pRender()}};
  $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pChat(k,+b.getAttribute('data-s'))}});
 }
+
+var API={PMAX:PMAX,PSK:PSK,pSubjCustom:pSubjCustom,pSubjSave:pSubjSave,pSubjAll:pSubjAll,pSubjFind:pSubjFind,pIsCustom:pIsCustom,pSubjAdd:pSubjAdd,pSubjDel:pSubjDel,pSaveDB:pSaveDB,pName:pName,pIco:pIco,pOverall:pOverall,PMIN:PMIN,pTxt:pTxt,pTutCard:pTutCard,pRender:pRender,pAskNew:pAskNew,pMake:pMake,pCommit:pCommit,pOpen:pOpen};
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ppApply);else ppApply();
+})();
