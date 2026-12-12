@@ -132,7 +132,35 @@ function pOpen(k){
  $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pChat(k,+b.getAttribute('data-s'))}});
 }
 
+
+/* محادثاتي: عناوين نضيفة — نشيل الوسم بين القوسين والإيموجي، نقص عند كلمة، ونرقّم المتكرر */
+function tClean(t){
+ var raw=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ var trunc=raw.length>=40;
+ var s=raw.replace(/^\[[^\]]{0,24}\]\s*/,'').replace(/^[^\p{L}\p{N}]+/u,'').replace(/[\s.،,؛;:…·-]+$/,'');
+ var lim=38;
+ if(s.length>lim){s=s.slice(0,lim);var k=s.lastIndexOf(' ');if(k>14)s=s.slice(0,k)}
+ if(trunc){var k2=s.lastIndexOf(' ');if(k2>14)s=s.slice(0,k2);s=s.replace(/[\s.،,؛;:…·-]+$/,'');if(s)s=s+'…'}
+ return s||'محادثة'}
+var tMO=null;
+function tFix(){
+ var box=document.getElementById('convs');if(!box)return 0;
+ if(tMO)tMO.disconnect();
+ try{var seen={},items=box.querySelectorAll('.ci');
+  for(var i=0;i<items.length;i++){var sp=items[i].firstChild;if(!sp||sp.nodeType!==1)continue;
+   if(sp.getAttribute('data-o')===null)sp.setAttribute('data-o',sp.textContent||'');
+   var b=tClean(sp.getAttribute('data-o')),n=(seen[b]=(seen[b]||0)+1);
+   var lab=n>1?(b+' · '+(typeof ar==='function'?ar(n):String(n))):b;
+   if(sp.textContent!==lab)sp.textContent=lab}
+ }catch(_){}
+ if(tMO)tMO.observe(box,{childList:true,subtree:true});
+ return 1}
+function tStart(){
+ if(tFix()){try{tMO=new MutationObserver(tFix);tMO.observe(document.getElementById('convs'),{childList:true,subtree:true})}catch(_){}return}
+ var n=0,t=setInterval(function(){n++;if(tFix()||n>40){clearInterval(t);if(n<=40){try{tMO=new MutationObserver(tFix);tMO.observe(document.getElementById('convs'),{childList:true,subtree:true})}catch(_){}}}},500)}
+
 var API={PMAX:PMAX,PSK:PSK,pSubjCustom:pSubjCustom,pSubjSave:pSubjSave,pSubjAll:pSubjAll,pSubjFind:pSubjFind,pIsCustom:pIsCustom,pSubjAdd:pSubjAdd,pSubjDel:pSubjDel,pSaveDB:pSaveDB,pName:pName,pIco:pIco,pOverall:pOverall,PMIN:PMIN,pTxt:pTxt,pTutCard:pTutCard,pRender:pRender,pAskNew:pAskNew,pMake:pMake,pCommit:pCommit,pOpen:pOpen};
 function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ppApply);else ppApply();
+function ppTitles(){try{tStart()}catch(_){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
