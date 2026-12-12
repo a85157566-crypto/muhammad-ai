@@ -212,13 +212,27 @@ function ppPlanLabels(){
  var gameHint=document.querySelector('#gdlg > div');
  if(gameHint&&gameHint.textContent.indexOf('كل رد في اللعبة')>=0)gameHint.remove();
 }
+function ppPolish(){
+ var nav=document.getElementById('bnav'),panel=document.getElementById('panel');if(!nav||!panel)return;
+ var st=document.createElement('style');st.id='pp-polish';
+ st.textContent='body:not(.light) #bnav button.on{background:#174743!important;color:#effffc!important;box-shadow:inset 0 0 0 1px #52b7ab!important} .acts button,.acts button[data-copy],.acts button[data-re],body.light .acts button[data-copy],body.light .acts button[data-re]{border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:600} #fr #frx{min-width:64px;min-height:48px;touch-action:manipulation} #panel{padding-bottom:var(--pp-nav-space,72px)!important} #panel .pp-balanced{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:760px){#panel .pp-balanced{grid-template-columns:repeat(5,minmax(0,1fr))}}';
+ document.head.appendChild(st);
+ function size(){panel.style.setProperty('--pp-nav-space',Math.ceil(nav.getBoundingClientRect().height)+'px')}
+ size();if(typeof ResizeObserver==='function')new ResizeObserver(size).observe(nav);
+ var render=window.renderPanel;
+ if(typeof render==='function')window.renderPanel=function(v){
+  var result=render.apply(this,arguments),grid=panel.querySelector('.tgrid');
+  if(grid&&(v==='games'||v==='me')&&grid.children.length===10)grid.classList.add('pp-balanced');
+  return result;
+ };
+}
 function ppPlannerFont(){
  if(document.getElementById('planner-select-font'))return;
  var s=document.createElement('style');s.id='planner-select-font';
  s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
  document.head.appendChild(s);
 }
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels()}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels();ppPolish()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
