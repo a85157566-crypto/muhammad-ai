@@ -19,10 +19,18 @@ function pTxt(k,i){var pl=pGet(k);if(!pl)return '';var s=pl.sessions[i];if(!s)re
 function pTutCard(){
   var old=document.getElementById('ptcard');if(old)old.remove();
   var d=document.createElement('dialog');d.id='ptcard';d.style.maxWidth='420px';d.style.width='92%';
-  var os=pSubjAll().filter(function(x){return !!pGet(x[0])}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+' '+EH(x[2])+'</option>'}).join('');
-  if(!os)os='<option value="">مفيش مواد لسه — ارفع ملفك من مسار المذاكرة</option>';
-  d.innerHTML='<b>🧑‍🏫 المدرّس</b>'+
-   '<div style="color:var(--mut);font-size:13px;margin:6px 0 10px">اختار المادة والسيشن، والمدرّس هيشرح من صفحاته بالعامية ويسألك سؤال بعد كل جزء.</div>'+
+  var mine=pSubjCustom().filter(function(x){return !!pGet(x[0])});
+  var os=mine.map(function(x){return '<option value="'+x[0]+'">'+x[1]+' '+EH(x[2])+'</option>'}).join('');
+  var head='<b>🧑‍🏫 المدرّس</b>'+
+   '<div style="color:var(--mut);font-size:13px;margin:6px 0 10px">'+(mine.length?'اختار ملفك والسيشن، والمدرّس هيشرح من صفحاته بالعامية ويسألك سؤال بعد كل جزء.':'المدرّس بيشرح من ملفك انت. ارفع ملف PDF من مسار المذاكرة، وهو يقراه ويقسّمه سيشنز، وبعدها تشرح منه هنا.')+'</div>';
+  if(!mine.length){
+    d.innerHTML=head+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ptup" style="flex:1">ارفع ملفك (PDF)</button><button class="x" id="ptx">إغلاق</button></div>';
+    document.body.append(d);
+    d.querySelector('#ptx').onclick=function(){d.close();d.remove()};
+    d.querySelector('#ptup').onclick=function(){d.close();d.remove();try{view('path')}catch(_){}var u=document.getElementById('pup');if(u)u.click()};
+    d.showModal();return;
+  }
+  d.innerHTML=head+
    '<select id="ptk" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;margin-bottom:8px">'+os+'</select>'+
    '<select id="pti" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit"></select>'+
    '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ptgo" style="flex:1">يلا نبدأ</button><button class="x" id="ptx">إغلاق</button></div>';
@@ -30,7 +38,7 @@ function pTutCard(){
   function fill(){var k=d.querySelector('#ptk').value;var pl=pGet(k);var s=d.querySelector('#pti');s.innerHTML=pl?pl.sessions.map(function(x,i){return '<option value="'+i+'">'+(i+1)+'. '+x.t+' · ص '+x.p+'</option>'}).join(''):''}
   d.querySelector('#ptk').onchange=fill;fill();
   d.querySelector('#ptx').onclick=function(){d.close();d.remove()};
-  d.querySelector('#ptgo').onclick=function(){var k=d.querySelector('#ptk').value;var i=+d.querySelector('#pti').value||0;d.close();d.remove();pTutor(k,i)};
+  d.querySelector('#ptgo').onclick=function(){var k=d.querySelector('#ptk').value;var i=+d.querySelector('#pti').value||0;d.close();d.remove();if(k)pTutor(k,i)};
   d.showModal();
 }
 function pRender(){
