@@ -243,20 +243,6 @@ function ppQuizControls(){
   return [];
  };
 }
-function ppOrderedStarts(){
- var render=window.md0;if(typeof render!=='function')return;
- window.md0=function(src){
-  var h=render.apply(this,arguments), starts=[], prev=false;
-  if(h.indexOf('<ol>')<0)return h;
-  String(src).replace(/```[\s\S]*?```/g,'\n').split(/\r\n?|\n/).forEach(function(line){
-   var m=line.match(/^\s*(\d{1,4})[.)]\s+/);
-   if(m&&!prev)starts.push(Number(m[1]));
-   prev=!!m;
-  });
-  if((h.match(/<ol>/g)||[]).length!==starts.length)return h;
-  var i=0;return h.replace(/<ol>/g,function(){var n=starts[i++];return n>1?'<ol start="'+n+'">':'<ol>'});
- };
-}
 function ppCodeDirection(){
  var s=document.createElement('style');s.id='pp-code-direction';
  s.textContent='#list .bub code{direction:ltr;unicode-bidi:isolate}';
@@ -268,7 +254,7 @@ function ppPlannerFont(){
  s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
  document.head.appendChild(s);
 }
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppCodeDirection();ppOrderedStarts();ppHomeState();ppPlanLabels();ppPolish();ppQuizControls()}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppCodeDirection();ppHomeState();ppPlanLabels();ppPolish();ppQuizControls()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
