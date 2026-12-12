@@ -1,0 +1,138 @@
+/* ارفع ملفك: الطالب يرفع PDF بتاعه ويدخل المدرّس والمسار. ملف مستقل، بيحمّل قبل سكربت الصفحة وبيسجّل نفسه بعد ما الصفحة تجهز. */
+(function(){
+'use strict';
+/* ارفع ملفك: الطالب يرفع PDF بتاعه ويدخل المدرّس والمسار — ملف مستقل، بيحمّل بعد سكربت الصفحة */
+var PMAX=5,PSK='mph_psubj';
+function pSubjCustom(){try{var a=JSON.parse(localStorage.getItem(PSK)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&x[0]&&x[2]}):[]}catch(_){return[]}}
+function pSubjSave(a){try{localStorage.setItem(PSK,JSON.stringify(a))}catch(_){}}
+function pSubjAll(){return PSUBJ.concat(pSubjCustom())}
+function pSubjFind(k){var a=pSubjAll();for(var i=0;i<a.length;i++)if(a[i][0]===k)return a[i];return null}
+function pIsCustom(k){var a=pSubjCustom();for(var i=0;i<a.length;i++)if(a[i][0]===k)return true;return false}
+function pSubjAdd(key,name){var a=pSubjCustom().filter(function(x){return x[0]!==key});a.unshift([key,'📄',name]);pSubjSave(a)}
+function pSubjDel(key){pSubjSave(pSubjCustom().filter(function(x){return x[0]!==key}));try{var db=pLoad();delete db[key];pSaveDB()}catch(_){}}
+function pSaveDB(){try{localStorage.setItem('mph_path',JSON.stringify(pLoad()));return 1}catch(_){return 0}}
+function pName(k){var s=pSubjFind(k);return s?s[2]:k}
+function pIco(k){var s=pSubjFind(k);return s?s[1]:'📘'}
+function pOverall(){var tot=0,dn=0,sub=0;pSubjAll().forEach(function(s){var p=pGet(s[0]);if(p){sub++;tot+=p.sessions.length;dn+=pDone(p)}});return {tot:tot,dn:dn,sub:sub,pc:tot?Math.round(dn*100/tot):0}}
+function PMIN(){var m=0;pSubjAll().forEach(function(s){var p=pGet(s[0]);if(p)m+=pLeft(p)});return m}
+function pTxt(k,i){var pl=pGet(k);if(!pl)return '';var s=pl.sessions[i];if(!s)return '';if(s.x)return s.x;var r=pPg(s.p),arr=(PGTX[k]||[]),out=[];if(!r.length)return '';for(var p=r[0];p<=r[1];p++){if(arr[p-1])out.push(arr[p-1])}return out.join('\n').replace(/[ \t]+/g,' ').trim()}
+function pTutCard(){
+  var old=document.getElementById('ptcard');if(old)old.remove();
+  var d=document.createElement('dialog');d.id='ptcard';d.style.maxWidth='420px';d.style.width='92%';
+  var mine=pSubjCustom().filter(function(x){return !!pGet(x[0])});
+  var os=mine.map(function(x){return '<option value="'+x[0]+'">'+x[1]+' '+EH(x[2])+'</option>'}).join('');
+  var head='<b>🧑‍🏫 المدرّس</b>'+
+   '<div style="color:var(--mut);font-size:13px;margin:6px 0 10px">'+(mine.length?'اختار ملفك والسيشن، والمدرّس هيشرح من صفحاته بالعامية ويسألك سؤال بعد كل جزء.':'المدرّس بيشرح من ملفك انت. ارفع ملف PDF من مسار المذاكرة، وهو يقراه ويقسّمه سيشنز، وبعدها تشرح منه هنا.')+'</div>';
+  if(!mine.length){
+    d.innerHTML=head+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ptup" style="flex:1">ارفع ملفك (PDF)</button><button class="x" id="ptx">إغلاق</button></div>';
+    document.body.append(d);
+    d.querySelector('#ptx').onclick=function(){d.close();d.remove()};
+    d.querySelector('#ptup').onclick=function(){d.close();d.remove();try{view('path')}catch(_){}var u=document.getElementById('pup');if(u)u.click()};
+    d.showModal();return;
+  }
+  d.innerHTML=head+
+   '<select id="ptk" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;margin-bottom:8px">'+os+'</select>'+
+   '<select id="pti" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit"></select>'+
+   '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ptgo" style="flex:1">يلا نبدأ</button><button class="x" id="ptx">إغلاق</button></div>';
+  document.body.append(d);
+  function fill(){var k=d.querySelector('#ptk').value;var pl=pGet(k);var s=d.querySelector('#pti');s.innerHTML=pl?pl.sessions.map(function(x,i){return '<option value="'+i+'">'+(i+1)+'. '+x.t+' · ص '+x.p+'</option>'}).join(''):''}
+  d.querySelector('#ptk').onchange=fill;fill();
+  d.querySelector('#ptx').onclick=function(){d.close();d.remove()};
+  d.querySelector('#ptgo').onclick=function(){var k=d.querySelector('#ptk').value;var i=+d.querySelector('#pti').value||0;d.close();d.remove();if(k)pTutor(k,i)};
+  d.showModal();
+}
+function pRender(){
+ var o=pOverall();
+ var h='<div class="ptitle">مسار المذاكرة</div>';
+ h+='<div class="pcard"><div class="prow"><b>المنهج كله</b><span>'+ar(o.dn)+' من '+ar(o.tot)+' سيشن · '+ar(o.pc)+'٪</span></div>'+pBar(o.pc)
+  +'<div class="psub">'+(o.dn?'فاضل '+ar(o.tot-o.dn)+' سيشن · حوالي '+ar(PMIN())+' دقيقة':'التقدّم بيتحسب بالسيشنات اللي تعدّي أسئلتها بس')+'</div></div>';
+ pSubjAll().forEach(function(s){var p=pGet(s[0]);
+  if(p){var n=p.sessions.length,d=pDone(p),pc=Math.round(d*100/n);
+   h+='<button class="pcard psubj" data-p="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b dir="auto">'+EH(s[2])+'</b>'
+    +'<small class="psub">'+ar(n)+' سيشن · '+(p.pages?ar(p.pages)+' صفحة · ':'')+ar(pc)+'٪</small>'+pBar(pc)+'</span></button>';
+  }else if(PADM&&!pIsCustom(s[0])){
+   h+='<button class="pcard psubj pwait" data-u="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
+    +'<small class="psub">مستني ملف الـPDF بتاعك</small><span class="pup">ارفع الملف وأنا أقسّمه سيشنز</span></span></button>';
+  }});
+ h+='<button class="pcard psubj" id="pup"><span class="pico">➕</span><span class="pbody"><b>ارفع ملفك (PDF)</b>'
+  +'<small class="psub">محاضرة أو ملزمة عندك: تتقسّم سيشنز وتدخل المدرّس والمسار</small><span class="pup">من تليفونك</span></span></button>';
+ h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
+ h+='<div class="pnote" id="pmsg">الملف بيتقرا على تليفونك ومش بيتخزن على السيرفر، والمسار بيتحفظ على نفس التليفون.</div>';
+ $('panel').innerHTML=h;
+ document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='tools')});
+ $('panel').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){pOpen(b.getAttribute('data-p'))}});
+ $('panel').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pAsk(b.getAttribute('data-u'))}});
+ var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake('',fl)};
+ var up=$('pup');if(up)up.onclick=function(){pAskNew()};
+ if(!PADM)pAdmin();
+}
+function pAskNew(){if(pSubjCustom().length>=PMAX){pMsg('وصلت للحد الأقصى '+ar(PMAX)+' ملفات. امسح ملف قديم الأول من جوه المادة.');return}var f=$('pfile');if(!f)return;if(/iPhone|iPad|iPod/.test(navigator.userAgent)){pMsg('من الآيفون: اختار الملف من تطبيق «الملفات» مش من الصور.')}f.click()}
+async function pMake(k,file){
+ var isNew=!k;
+ if(isNew&&pSubjCustom().length>=PMAX){pMsg('وصلت للحد الأقصى '+ar(PMAX)+' ملفات. امسح ملف قديم الأول من جوه المادة.');return}
+ if(!isNew&&!pIsCustom(k)&&!PADM){pMsg('المواد الأساسية بتترفع من عند صاحب الموقع بس. ارفع ملفك انت من «ارفع ملفك».');return}
+ if(file&&file.size>25e6){pMsg('الملف أكبر من ٢٥ ميجا. قسّمه أو صغّره وجرّب تاني.');return}
+ pMsg('⏳ بقرأ الملف...');
+ var res;
+ try{res=await pPages(file,function(i,n){pMsg('⏳ بقرأ صفحة '+ar(i)+' من '+ar(n)+'...')})}
+ catch(_){pMsg('مقدرتش أقرا الملف ده. لو ممسوح صور، صدّره PDF نصّي وجرّب تاني.');return}
+ var sess=pBuild(res.pages);
+ if(!sess.length){pMsg('الملف مقروء بس مفيش فيه أسئلة أو نص كفاية أقسمه. جرّب ملف تاني.');return}
+ var left=6200;
+ sess.forEach(function(s){var r=pPg(s.p),out=[];
+  if(r.length)for(var p=r[0];p<=r[1];p++){var pg=res.pages[p-1];if(pg&&pg.text)out.push(pg.text)}
+  s.x=out.join('\n').replace(/[ \t]+/g,' ').trim();
+  if(s.x.length>left)s.x=s.x.slice(0,Math.max(0,left));left-=s.x.length});
+ var key=isNew?('u'+Date.now().toString(36)):k;
+ var nm=isNew?(String(file.name||'ملفي').replace(/\.pdf$/i,'').replace(/\s+/g,' ').trim().slice(0,40)||'ملفي'):pName(k);
+ pPend={k:key,file:file.name,pages:res.total,sessions:sess,name:nm,isNew:isNew};
+ var h='<div class="pcard"><div class="prow"><b>📄 '+EH(nm)+'</b><span>'+ar(sess.length)+' سيشن</span></div>'
+  +'<div class="psub">لقيت '+ar(sess.length)+' سيشن في '+ar(res.total)+' صفحة. على كام يوم تحب أقسمهم؟</div>'
+  +'<div class="pchips">'+[3,5,7,10].map(function(d){return '<button class="pchip" data-d="'+d+'">'+ar(d)+' أيام</button>'}).join('')+'</div></div>';
+ pMsg(h);
+ $('pmsg').querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){pCommit(+b.getAttribute('data-d'))}});
+}
+function pCommit(days){
+ if(!pPend)return;
+ var db=pLoad(),k=pPend.k;
+ db[k]={sessions:pPend.sessions,days:days,file:pPend.file,pages:pPend.pages,at:Date.now()};
+ if(pPend.isNew&&!pIsCustom(k))pSubjAdd(k,pPend.name);
+ if(!pSaveDB()){delete pLoad()[k];if(pPend.isNew)pSubjDel(k);pMsg('مساحة التخزين على التليفون اتملت. امسح ملف قديم من جوه مادة وجرّب تاني.');return}
+ pPend=null;pOpen(k);
+}
+function pOpen(k){
+ var p=pGet(k);if(!p){pRender();return}
+ var n=p.sessions.length,dn=pDone(p),pc=Math.round(dn*100/n),td=pToday(p);
+ var h='<button class="pback" id="pbk">‹ كل المواد</button><div class="ptitle">'+pIco(k)+' '+EH(pName(k))+'</div>';
+ h+='<div class="pcard"><div class="prow"><b>'+ar(dn)+' من '+ar(n)+'</b><span>'+ar(pc)+'٪</span></div>'+pBar(pc)
+  +'<div class="psub">مبني على ملفك: '+EH(p.file||'PDF')+(p.pages?' · '+ar(p.pages)+' صفحة':'')+'</div>'
+  +'<div class="pnote">كل سيشن ليه أسئلته الثابتة، واللي بيتحسب لما تعدّي ٣ منها على الأقل. دوس على أي سيشن: أشرحه لك في الشات، وبعد الشرح امتحنك على أسئلته. الأسئلة ثابتة مش بتتغير لو أعدت، ولو الصفحات مش فيها مادة كفاية هقولك.</div></div>';
+ var days=p.days||4,groups=[];
+ for(var d=0;d<days;d++)groups.push([]);
+ p.sessions.forEach(function(s,i){groups[pDayOf(p,i)].push([s,i])});
+ for(var d=0;d<days;d++){var g=groups[d];if(!g.length)continue;
+  var left=g.filter(function(y){return !y[0].done}).length;
+  h+='<div class="pday"><span>يوم '+ar(d+1)+(d===td?' · النهاردة':'')+'</span><span>'+ar(left)+' فاضل</span></div>';
+  if(d===td&&left){var mm=0;g.forEach(function(y){if(!y[0].done)mm+=y[0].m||10});
+   h+='<div class="ptoday">هدف النهاردة: '+ar(left)+' سيشن · حوالي '+ar(mm)+' دقيقة</div>'}
+  g.forEach(function(y){var s=y[0],i=y[1];
+   h+='<div class="psess'+(s.done?' done':'')+'" data-s="'+i+'"><span class="ptick"'+(s.done?'':' style="color:#2dd4bf;font-size:9px"')+'>'+(s.done?'✓':'▶')+'</span><span><b dir="auto">'+EH(s.t)+'</b>'
+    +'<small>ص '+pAr2(s.p)+(s.n?' · '+s.n:'')+(pQB(k,i)?' · '+ar(pQB(k,i).length)+' أسئلة':'')+' · ~'+ar(s.m||10)+' دقيقة</small></span></div>'});
+ }
+ if(PADM||pIsCustom(k))h+='<button class="pback" id="pnew" style="margin-top:14px">↻ ارفع ملف تاني للمادة دي</button>';
+ if(pIsCustom(k))h+='<button class="pback" id="pdel" style="margin-top:8px;color:#f87171">🗑 امسح المادة دي من التليفون</button>';
+ h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
+ h+='<div class="pnote" id="pmsg"></div>';
+ $('panel').innerHTML=h;
+ document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='tools')});
+ $('pbk').onclick=function(){pRender()};
+ var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(k,fl)};
+ var pn=$('pnew');if(pn)pn.onclick=function(){if(pIsCustom(k)){$('pfile').click()}else{pAsk(k)}};
+ var pd=$('pdel');if(pd)pd.onclick=function(){if(confirm('تمسح «'+pName(k)+'» وكل تقدّمها من التليفون ده؟')){pSubjDel(k);pRender()}};
+ $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pChat(k,+b.getAttribute('data-s'))}});
+}
+
+var API={PMAX:PMAX,PSK:PSK,pSubjCustom:pSubjCustom,pSubjSave:pSubjSave,pSubjAll:pSubjAll,pSubjFind:pSubjFind,pIsCustom:pIsCustom,pSubjAdd:pSubjAdd,pSubjDel:pSubjDel,pSaveDB:pSaveDB,pName:pName,pIco:pIco,pOverall:pOverall,PMIN:PMIN,pTxt:pTxt,pTutCard:pTutCard,pRender:pRender,pAskNew:pAskNew,pMake:pMake,pCommit:pCommit,pOpen:pOpen};
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ppApply);else ppApply();
+})();
