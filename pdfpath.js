@@ -180,13 +180,45 @@ function ppHomeState(){
   };
  }
 }
+function ppPlanLabels(){
+ var plan=null;
+ var original=window.cnt;
+ var tutCount=window.pTutCnt;
+ var render=window.renderPanel;
+ if(typeof original!=='function'||typeof tutCount!=='function'||typeof render!=='function')return;
+ window.cnt=function(m){
+  var result=original.apply(this,arguments);
+  if(m&&typeof m.subscribed==='boolean')plan=m;
+  if(plan&&plan.subscribed&&plan.until){
+   var end=new Date(plan.until),badge=document.getElementById('cnt');
+   if(badge&&!isNaN(end.getTime()))badge.textContent='اشتراك فعّال ✓ حتى '+end.toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
+  }
+  return result;
+ };
+ window.pTutCnt=function(){
+  if(!(plan&&(plan.subscribed||plan.admin)))return tutCount.apply(this,arguments);
+  document.querySelectorAll('#panel .tc').forEach(function(card){
+   var title=card.querySelector('b');if(!title||title.textContent!=='المدرّس')return;
+   var label=card.querySelector('.tcnt')||document.createElement('span');
+   label.className='tcnt';label.style.cssText='display:block;font-size:11px;margin-top:5px;opacity:.85';
+   label.textContent=plan.subscribed?'متاح مع اشتراكك من غير حد يومي':'متاح من غير حد يومي';card.appendChild(label);
+  });
+ };
+ window.renderPanel=function(v){
+  var result=render.apply(this,arguments);
+  if(v==='games'){var title=document.querySelector('#panel .ptitle');if(title)title.textContent='ألعاب ذكية';}
+  return result;
+ };
+ var gameHint=document.querySelector('#gdlg > div');
+ if(gameHint&&gameHint.textContent.indexOf('كل رد في اللعبة')>=0)gameHint.remove();
+}
 function ppPlannerFont(){
  if(document.getElementById('planner-select-font'))return;
  var s=document.createElement('style');s.id='planner-select-font';
  s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
  document.head.appendChild(s);
 }
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState()}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
