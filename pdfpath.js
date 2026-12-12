@@ -160,7 +160,13 @@ function tStart(){
  var n=0,t=setInterval(function(){n++;if(tFix()||n>40){clearInterval(t);if(n<=40){try{tMO=new MutationObserver(tFix);tMO.observe(document.getElementById('convs'),{childList:true,subtree:true})}catch(_){}}}},500)}
 
 var API={PMAX:PMAX,PSK:PSK,pSubjCustom:pSubjCustom,pSubjSave:pSubjSave,pSubjAll:pSubjAll,pSubjFind:pSubjFind,pIsCustom:pIsCustom,pSubjAdd:pSubjAdd,pSubjDel:pSubjDel,pSaveDB:pSaveDB,pName:pName,pIco:pIco,pOverall:pOverall,PMIN:PMIN,pTxt:pTxt,pTutCard:pTutCard,pRender:pRender,pAskNew:pAskNew,pMake:pMake,pCommit:pCommit,pOpen:pOpen};
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}}
+function ppPlannerFont(){
+ if(document.getElementById('planner-select-font'))return;
+ var s=document.createElement('style');s.id='planner-select-font';
+ s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
+ document.head.appendChild(s);
+}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
