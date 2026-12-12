@@ -243,13 +243,18 @@ function ppQuizControls(){
   return [];
  };
 }
+function ppCodeDirection(){
+ var s=document.createElement('style');s.id='pp-code-direction';
+ s.textContent='#list .bub code{direction:ltr;unicode-bidi:isolate}';
+ document.head.appendChild(s);
+}
 function ppPlannerFont(){
  if(document.getElementById('planner-select-font'))return;
  var s=document.createElement('style');s.id='planner-select-font';
  s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
  document.head.appendChild(s);
 }
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels();ppPolish();ppQuizControls()}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppCodeDirection();ppHomeState();ppPlanLabels();ppPolish();ppQuizControls()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
