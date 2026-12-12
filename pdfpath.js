@@ -226,13 +226,30 @@ function ppPolish(){
   return result;
  };
 }
+function ppQuizControls(){
+ var old=window.suggests;if(typeof old!=='function')return;
+ window.suggests=function(answer){
+  if(typeof game==='undefined'||game!=='quiz')return old.apply(this,arguments);
+  var choices=Object.create(null);
+  String(answer||'').split(/\r?\n/).forEach(function(line){
+   var m=line.replace(/\*\*/g,'').match(/^\s*(?:[-*•]\s+)?([أابجد])\s*[).:：\-–]\s*(.+?)\s*$/);
+   if(!m)return;
+   var key=m[1]==='ا'?'أ':m[1];choices[key]=key+') '+m[2];
+  });
+  var letters=['أ','ب','ج','د'];
+  if(letters.every(function(key){return choices[key]}))return letters.map(function(key){return choices[key]});
+  if(/النتيجة النهائية|خلصت اللعبة|انتهت اللعبة/.test(String(answer||'')))return ['جولة جديدة'];
+  if(/موضوع/.test(String(answer||'')))return ['جغرافيا','علوم','تاريخ'];
+  return [];
+ };
+}
 function ppPlannerFont(){
  if(document.getElementById('planner-select-font'))return;
  var s=document.createElement('style');s.id='planner-select-font';
  s.textContent='#pld select,#pld select option{font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}';
  document.head.appendChild(s);
 }
-function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels();ppPolish()}
+function ppApply(){for(var k in API){try{window[k]=API[k]}catch(_){}}ppPlannerFont();ppHomeState();ppPlanLabels();ppPolish();ppQuizControls()}
 function ppTitles(){try{tStart()}catch(_){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ppApply();setTimeout(ppTitles,1200)});else{ppApply();setTimeout(ppTitles,1200)}
 })();
