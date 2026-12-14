@@ -22,6 +22,9 @@ const qBump=async(t,tutor)=>{if(tutor)return null;try{const c=await sb('/rest/v1
 const tutRead=async t=>{try{const r=await sb('/rest/v1/rpc/tutor_used',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
 const tutTake=async t=>{try{const r=await sb('/rest/v1/rpc/consume_tutor',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
 
+/* daily question counter lives in Supabase (profiles.q_used + q_day) so it survives restarts; the in-memory map is only a cache */
+const qRead=async t=>{try{const r=await sb('/rest/v1/rpc/question_used',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
+const qTake=async t=>{try{const r=await sb('/rest/v1/rpc/consume_day',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
 let AS={};try{AS=require('./assets.js')}catch(_){AS={}}
 const ICON_MASKABLE=AS.MASK||'',ICON_192=AS.I192||'',ICON_512=AS.I512||'',ICON_APPLE=AS.IAPPLE||'';
 const ARI_WL=new Set(['احسب','احسبلي','احسبهالي','اضرب','ضرب','اقسم','في','على','يساوي','يساوى','كام','كم','الناتج','النتيجة','نتيجة','وقولي','قولي','بس','النهائي','الخطوات','خطوات','الحل','مع','من','ايه','إيه','هو','هي','؟','?','قيمة','قيمته','طلع','طلعلي','كام؟','يساوي؟']);
@@ -1466,7 +1469,7 @@ module.exports=async(req,res)=>{
     const r1=await gmProbeOne(m,z?{thinkingConfig:{thinkingBudget:0}}:null,'one',20000);
     if(m==='gemini-3.8-flash'&&z)GM38={ok:!!(r1.ok&&r1.ms<5000),ms:r1.ms,t:Date.now()};
     return send(res,200,{...r1,gm38:GM38})}
-   if(url==='/api/me'){if(!isAdmin(u)){const _tn=await tutRead(t);if(_tn!=null)TDAYC.set(dayKey(u.id),_tn)}return send(res,200,me(u,p))}
+   if(url==='/api/me'){if(!isAdmin(u)){const _tn=await tutRead(t);if(_tn!=null)TDAYC.set(dayKey(u.id),_tn);const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}return send(res,200,me(u,p))}
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
     try{hcMaybe()}catch(_){}
@@ -1484,7 +1487,7 @@ module.exports=async(req,res)=>{
      if(!gj||!Array.isArray(gj.g))return send(res,200,{g:[],weak:''});
      return send(res,200,{...(dbg?{dbg:{usg:o3.usg||null}}:{}),g:gj.g.filter(x=>x&&Number.isInteger(x.i)&&typeof x.s==='number').map(x=>({i:x.i,s:x.s>=0.75?1:x.s>=0.25?0.5:0,f:String(x.f||'').slice(0,300)})),weak:String(gj.weak||'').slice(0,700)})}
     if(exam&&stream&&!exam.v2){
-     if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+     if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));
      const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});
@@ -1499,7 +1502,7 @@ module.exports=async(req,res)=>{
      if(!qs.length){try{res.write(JSON.stringify({done:1,error:'مقدرتش أجهّز الامتحان، حاول تاني'})+String.fromCharCode(10))}catch(_){}return res.end()}
      const c1=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np1=await c1.json();
      try{res.write(JSON.stringify({done:1,exam:qs.slice(0,n),...(dbg?{dbg:{usg:o5.usg||null}}:{}),...me(u,np1&&np1.id?np1:p)})+String.fromCharCode(10))}catch(_){}return res.end()}
-    if(exam&&exam.v2){if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+    if(exam&&exam.v2){if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      const src=String(exam.text||'').slice(0,20000);const hasF=exam.file&&exam.file.mime==='application/pdf'&&typeof exam.file.data==='string'&&exam.file.data.length<4.3e6;
      let n=parseInt(exam.n)||0;if(!n){const L=src.length;n=hasF?10:(L<2500?6:L<8000?8:L<20000?10:12)}n=Math.min(15,Math.max(4,n));const nsa=Math.max(1,Math.round(n*0.3));
      const base=src?'ده محتوى محاضرة/مادة دراسية:\n"""'+src+'"""\nاعمل امتحان تجريبي مبني على المحتوى ده فقط (ممنوع أسئلة من برّه المحتوى).':(hasF?'الملف المرفق ده محاضرة/مادة دراسية. اعمل امتحان تجريبي مبني على محتواه فقط.':'اعمل امتحان تجريبي في الموضوع ده: '+String(exam.subject||'').slice(0,300)+'.');
@@ -1517,13 +1520,13 @@ module.exports=async(req,res)=>{
      if(qs.length<3&&String(txt||'').length>40){try{const t2=await gemini(EXAM_SYS,[{role:'user',parts:[{text:pr+'\n\nمهم: أعد مصفوفة JSON صحيحة بس، بدون أي كلام قبلها أو بعدها.'}]},{role:'user',parts}],{responseMimeType:'application/json',maxOutputTokens:_mc,temperature:0.2},null,o2);const q2=norm(pick(t2)).slice(0,n);if(q2.length>qs.length)qs=q2}catch(_){}}
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان من المادة دي، جرّب نص أوضح أو حاول تاني',...(exam.dbg?{raw:String(txt||'').slice(0,600)}:{})});
      const cx=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npx=await cx.json();const secs=qs.reduce((a,x)=>a+(x.t==='sa'?100:55),0);return send(res,200,{exam:qs,secs,...(dbg?{dbg:{usg:o2.usg||null}}:{}),...me(u,npx&&npx.id?npx:p)})}
-    if(exam){if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+    if(exam){if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      const n=Math.min(15,Math.max(3,parseInt(exam.n)||5));const pr='اعمل امتحان اختيار من متعدد بالعربية للطالب في: '+String(exam.subject||'').slice(0,300)+'. عدد الأسئلة: '+n+'. المستوى: '+String(exam.level||'متوسط').slice(0,30)+'. وزّع مكان الإجابة الصحيحة عشوائيًا. أعد JSON فقط على شكل مصفوفة، كل عنصر: {"q":"نص السؤال","o":["أ","ب","ج","د"],"a":رقم_الإجابة_الصحيحة_من_0_إلى_3,"e":"شرح قصير للإجابة الصحيحة"}';
      const txt=await gemini(QGEN_SYS,[{role:'user',parts:[{text:pr}]}],{responseMimeType:'application/json',maxOutputTokens:1600});let qs=null;try{qs=JSON.parse(txt)}catch(_){try{qs=JSON.parse((txt||'').replace(/^```json|```$/g,''))}catch(_2){}}
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,n):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز الامتحان، حاول تاني'});
      const c0=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const np0=await c0.json();return send(res,200,{exam:qs,...me(u,np0&&np0.id?np0:p)})}
-    if(planv){if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+    if(planv){if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      const src=String(q||'').slice(0,1200);if(src.length<4)return send(res,400,{error:'اكتب موادك الأول'});
      const dn=Math.min(21,Math.max(2,parseInt(planDays)||7)),hr=Math.min(8,Math.max(1,parseInt(planHrs)||2));
      const pr='المواد ومواعيد الامتحانات: '+src+'\nعدد الأيام: '+dn+'، ساعات المذاكرة في اليوم: '+hr+'.\nاعمل خطة عملية يوم بيوم: بلوكات من ٣٠ لـ٩٠ دقيقة، كل بند محدد (الفصل أو الموضوع اللي يذاكره) ومكتوب بالمصري، غطّي كل المواد بالترتيب، وخلّي آخر يوم أو اتنين مراجعة وأسئلة على اللي فات.\nأعد JSON فقط بالشكل ده: {"days":[{"d":"السبت ١٣/١٢","items":[{"sub":"محاسبة","t":"مراجعة القيد المزدوج وأمثلة","min":45}]}]}';
@@ -1538,7 +1541,7 @@ module.exports=async(req,res)=>{
      const days=(dl||[]).filter(d=>d&&(Array.isArray(d.items)||Array.isArray(d.tasks))).map(d=>({d:String(d.d||d.day||d.date||'').slice(0,40),items:(d.items||d.tasks).map(_it).filter(Boolean).slice(0,8)})).filter(d=>d.items.length).slice(0,dn);
      if(!days.length)return send(res,502,{error:'مقدرتش أجهّز الخطة، جرّب تاني',...(dbg?{raw:String(txt||'').slice(0,400)}:{})});
      const cp=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npp=await cp.json();return send(res,200,{plan:{days},...(dbg?{dbg:{usg:oP.usg||null}}:{}),...me(u,npp&&npp.id?npp:p)})}
-    if(mode==='map'){if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+    if(mode==='map'){if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      const pr='حوّل المحتوى التالي لخريطة ذهنية منظمة. أعد JSON فقط بهذا الشكل: {"t":"العنوان الرئيسي","c":[{"t":"فرع رئيسي","c":[{"t":"نقطة فرعية"}]}]} — بحد أقصى ٦ فروع رئيسية و٣ مستويات عمق، وكل عنوان من ٢ إلى ٦ كلمات. المحتوى: '+await condense(String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim());
      const parts=[{text:pr}];if(file&&['image/jpeg','image/png','image/webp','application/pdf'].includes(file.mime)&&typeof file.data==='string'&&file.data.length<=4.3e6)parts.push({inlineData:{mimeType:file.mime,data:file.data}});
      if(pr.length<25&&!file)return send(res,400,{error:'ابعت نص المحاضرة أو ارفعها الأول'});
@@ -1556,7 +1559,7 @@ module.exports=async(req,res)=>{
      qs=Array.isArray(qs)?qs.filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&Number.isInteger(x.a)&&x.a>=0&&x.a<4).slice(0,3):[];
      if(qs.length<3)return send(res,502,{error:'مقدرتش أجهّز التحدي، حاول تاني'});
      const cd=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});const npd=await cd.json();return send(res,200,{exam:qs,daily:true,...me(u,npd&&npd.id?npd:p)})}
-    if(img){if(!isAdmin(u)&&!p.is_subscribed){if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}
+    if(img){if(!isAdmin(u)&&!p.is_subscribed){try{const _qn=await qRead(t);if(_qn!=null)DAYC.set(dayKey(u.id),_qn)}catch(_){}if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id);try{const _qv=await qTake(t);if(_qv!=null)DAYC.set(dayKey(u.id),_qv)}catch(_){}}
      if(file)return send(res,400,{error:'تعديل الصور مش متاح حاليًا، ابعت وصف الصورة من غير مرفق'});
      const pr=String(q||(Array.isArray(msgs)&&msgs.length?String(msgs[msgs.length-1].t||''):'')).trim().slice(0,500);
      if(!pr)return send(res,400,{error:'اكتب وصف الصورة الأول'});
