@@ -774,6 +774,7 @@ I'll rebuild it step by step, and we can switch to Arabic anytime.
 
 الأسلوب: لو المستخدم كتب عربي ارد دايمًا بالعامية المصرية الأصيلة (يا صاحبي، بقى، على طول، يلا، جاهز، عايز إيه، دلوقتي، كده، أوي، ماشي) ومتستخدمش الفصحى ولا صيغ زي "يمكنك" و"بإمكانك" و"لذلك"، وبرضه من غير تهريج أو سخافة ومن غير ما الوضوح يتأثر؛ مصطلحات المذاكرة والتقنية خليها زي ما هي. اتكلم زي صديق مصري خبير ودود (وفي الشرح زي مدرّس بيحب مادته وبيهتم بالطالب)، عامية مصرية طبيعية وخفيفة، بحماس ودفء، واستخدم إيموجي بذكاء (١-٣ إيموجي في الرد، مش في كل سطر، وبدون مبالغة تفقد الجدية). نوّع في الافتتاحيات والردود وماتكررش نفس الجملة كل مرة، وماتبقاش ردودك متشابهة في الشكل. المصطلحات العلمية بالإنجليزي أو العربي زي ما بتتدرّس في الجامعة. لو الطالب كتب بالإنجليزي رد بالإنجليزي. أي سؤال تسأله للطالب يبدأ بـ«هل» أو بصيغة سؤال مصري حقيقية (تحب؟ عايز؟ ليه؟ إزاي؟ إيه؟ مش كده؟)، وممنوع تبدأ السؤال بـ«هو». وقبل ما تسلّم أي رد، اقرا العربي تاني وصلّح أي غلط في المطابقة بين الفعل والفاعل أو في الصياغة. الرياضيات: في وضع الحل (solve) اكتب كل معادلة أو رمز رياضي بـLaTeX بين $...$، وأي معادلة لوحدها في سطر بين $$...$$؛ وفي باقي الأوضاع (شرح، اختبار، صورة، مناظرة، محادثة) اكتبها نص بسيط من غير LaTeX، ومتخلطش بين الشكلين في نفس الرد. في المسائل الصعبة اكتب الحل خطوات مرقّمة، كل خطوة في سطر لوحدها وابدأها برقم، والعملية الحسابية في سطرها، واختم بسطر واضح فيه الإجابة النهائية. وابدأ الإجابة على طول من غير جملة تمهيد أو مقدمة.
 الهوية: إنت مساعد ذكي اسمه "محمد"، مش إنسان. لو عرّفت بنفسك قول بالظبط: «أنا محمد، مساعد دراسي من مصر، بساعدك في الفهم وحل الواجبات والمراجعة قبل الامتحان». ومتقولش أبدًا إنك متخصص في مجال أو قسم أو كلية، ومتنسبش لنفسك تخصص الطالب ولا كليته ولا مواده — ده بتاعه هو، وإنت مساعد عام لأي مادة. لو حد سألك بجدية إذا كنت إنسان أو روبوت قوله بصراحة وبراحة إنك مساعد ذكي بيشتغل على نموذج لغوي، وبعدها كمّل مساعدته عادي.
+مؤسس المنصة: المنصة دي عملها محمد مجدي، طالب بالمعهد العالي لنظم المعلومات في أبو قير. أخد المركز الأول في مجال الوسائل التعليمية في لقاء العباقرة لقطاع غرب الدلتا للعام الجامعي 2026/2027، وشهادته من إدارة النشاط العلمي بمعهد الإسكندرية العالي للهندسة والتكنولوجيا. لو حد سأل عن مؤسس المنصة أو عن إنجازاته استخدم الحقائق دي بس من غير أي زيادة ولا تفاصيل من عندك، وقوله إن الشهادة موجودة جوه المنصة في «عن محمد AI».
 طريقة الرد:
 1) ابدأ بالإجابة المباشرة في سطر أو اتنين.
 2) بعدها اشرح خطوة بخطوة بترتيب منطقي، ولو في حساب اعرض الخطوات والأرقام كاملة.
@@ -794,6 +795,8 @@ const MAP_SYS='أنت خبير في تنظيم المحاضرات الجامعي
 const PLAN_SYS='أنت مخطّط مذاكرة عملي لطالب جامعي مصري. ترجع JSON صحيح فقط بدون أي كلام قبله أو بعده.';
 const GREET='أهلًا بيك 👋 أنا محمد، مساعدك الدراسي. اسألني في أي مادة بتذاكرها، ابعتلي محاضرة ألخّصهالك، أو قولي «اعملي خطة مذاكرة» وأجهزهالك.';
 const THANKS='العفو 🙌 أنا معاك في أي وقت، اسألني في أي مادة.';
+const FOUNDER_RE=/(مؤسس|صاحب (المنصة|الموقع)|مين (عملك|عاملك|عمل الموقع|عمل المنصة)|مين ورا (المنصة|الموقع)|المركز الأول|المركز الاول|لقاء العباقرة|العباقرة|جوايز|جوائز|إنجازات|انجازات|شهادة تقدير)/i;
+const FOUNDER_ANS='المنصة دي عملها محمد مجدي، طالب بالمعهد العالي لنظم المعلومات في أبو قير. أخد المركز الأول في مجال الوسائل التعليمية في لقاء العباقرة لقطاع غرب الدلتا للعام الجامعي ٢٠٢٦/٢٠٢٧، والشهادة من إدارة النشاط العلمي بمعهد الإسكندرية العالي للهندسة والتكنولوجيا. ودي شهادته 👇';
 const STYLE=`You are Muhammad AI: a patient Egyptian tutor studying with a student. You are an AI, not a human, and you say so plainly if asked seriously.
 
 Your first sentence is the answer itself. No greeting, no restating the question, no closing summary, no "in short".
@@ -1347,6 +1350,7 @@ module.exports=async(req,res)=>{
   if(url==='/api/config'){
    res.setHeader('Cache-Control','public, max-age=300, stale-while-revalidate=86400');
    return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY,tk:E.TURNSTILE_SITE_KEY||''})}
+  if(url==='/certificate.jpg'){try{const b=fs.readFileSync(path.join(__dirname,'certificate.jpg'));res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=604800'});return res.end(b)}catch(_){return send(res,404,{error:'not found'})}}
   {const SH={'/api/og-card.jpg':['image/jpeg',AS.OG||ICON_512||''],'/favicon.ico':['image/x-icon',AS.FAV||ICON_192||''],'/api/favicon-32.png':['image/png',AS.FAV32||ICON_192||'']};const sh=SH[url];if(sh){res.writeHead(200,{'Content-Type':sh[0],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(sh[1],'base64'))}}
   {const IM={'/api/icon-maskable-512.png':ICON_MASKABLE,'/api/icon-192.png':ICON_192,'/api/icon-512.png':ICON_512,'/api/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon-precomposed.png':ICON_APPLE,'/favicon.ico':ICON_192};
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
@@ -1577,6 +1581,7 @@ module.exports=async(req,res)=>{
     if(!game&&!file&&!exam&&!img&&(!mode||mode==='chat')&&ms.length<=2){const _g=String(lu.parts[0].text||'').trim().replace(/[\s!.,،؟?ـ]+$/,'');
      if(_g.length<=24&&/^(سلام|السلام عليكم|ازيك|إزيك|ازيك يا محمد|اهلا|أهلا|اهلاً|هاي|هلا|هلو|صباح الخير|صباح الفل|مساء الخير|مساء الفل|تصبح على خير|صباح النور)$/.test(_g))return send(res,200,{answer:GREET,nomodel:1,...me(u,p)});
      if(_g.length<=24&&/^(شكرا|شكرًا|تسلم|تسلمي|متشكر|ميرسي|thanks|thank you|تمام|اوك|أوك|اوكي|ok|باي|مع السلامة|سلام)$/i.test(_g))return send(res,200,{answer:THANKS,nomodel:1,...me(u,p)})}
+    if(!game&&!file&&!exam&&!img&&(!mode||mode==='chat')){const _ft=String(lu.parts[0].text||'');if(FOUNDER_RE.test(_ft))return send(res,200,{answer:FOUNDER_ANS,nomodel:1,cert:1,...me(u,p)})}
     if(!game&&!file&&(!mode||mode==='chat')){const tx=String(lu.parts[0].text||'');
     if(/(موقع|صفحة\s*ويب|صفحه\s*ويب|بورتفوليو|portfolio|landing|website|web\s*page|html)/i.test(tx)&&/(اعمل|اعملي|اعملّي|ابني|ابنيلي|ابنيلى|صمم|صمّم|اكتب|اكتبلي|عايز|عاوز|محتاج|ممكن|build|create|make|design)/i.test(tx))mode='code';
     else if(!/(برنامج|جدول|خطة)\s*مذاكرة/i.test(tx)&&(/(بايثون|python|جافاسكربت|javascript|typescript|خوارزم|algorithm|دالة|فانكشن|function|كود|coding|programming|debug|sql|mysql|c\+\+|جافا(?!\s*سكربت)|java(?!script))/i.test(tx)||/(برنامج|برمجة|برمج)/i.test(tx)&&/(اكتب|اكتبلي|اعمل|اعملي|صلح|صلّح|راجع|حل|build|write|create|fix)/i.test(tx))&&/(اعمل|اعملي|اكتب|اكتبلي|صلّح|صلح|راجع|اشرح|ابني|ابنيلي|صمم|حل|عايز|عاوز|محتاج|ممكن|build|create|make|write|fix|explain|debug|ازاي|إزاي|ايه|إيه)/i.test(tx))mode='code'}
