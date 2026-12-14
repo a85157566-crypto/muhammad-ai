@@ -18,6 +18,9 @@ const tDayUsed=uid=>TDAYC.get(dayKey(uid))||0;
 const tDayBump=uid=>{const k=dayKey(uid),n=(TDAYC.get(k)||0)+1;TDAYC.set(k,n);if(TDAYC.size>4000){const dd=cairoDay();for(const kk of Array.from(TDAYC.keys())){if(!kk.endsWith(dd))TDAYC.delete(kk)}}return n};
 const TDLY='خلصت ردود المدرّس النهاردة. الحد ١٥ رد وبيرجع تاني بعد نص الليل بتوقيت مصر. أسئلة المذاكرة لسه زي ما هي.';
 const qBump=async(t,tutor)=>{if(tutor)return null;try{const c=await sb('/rest/v1/rpc/consume_question',t,{method:'POST',body:'{}'});return await c.json()}catch(_){return null}};
+/* عدّاد ردود المدرّس بقى في قاعدة البيانات (profiles.tut_used + tut_day) عشان يعيش بعد أي restart؛ الخريطة في الذاكرة كاش ونسخة احتياطية بس */
+const tutRead=async t=>{try{const r=await sb('/rest/v1/rpc/tutor_used',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
+const tutTake=async t=>{try{const r=await sb('/rest/v1/rpc/consume_tutor',t,{method:'POST',body:'{}'});if(!r.ok)return null;const n=Number(await r.json());return Number.isFinite(n)?n:null}catch(_){return null}};
 
 let AS={};try{AS=require('./assets.js')}catch(_){AS={}}
 const ICON_MASKABLE=AS.MASK||'',ICON_192=AS.I192||'',ICON_512=AS.I512||'',ICON_APPLE=AS.IAPPLE||'';
@@ -1463,7 +1466,7 @@ module.exports=async(req,res)=>{
     const r1=await gmProbeOne(m,z?{thinkingConfig:{thinkingBudget:0}}:null,'one',20000);
     if(m==='gemini-3.8-flash'&&z)GM38={ok:!!(r1.ok&&r1.ms<5000),ms:r1.ms,t:Date.now()};
     return send(res,200,{...r1,gm38:GM38})}
-   if(url==='/api/me')return send(res,200,me(u,p));
+   if(url==='/api/me'){if(!isAdmin(u)){const _tn=await tutRead(t);if(_tn!=null)TDAYC.set(dayKey(u.id),_tn)}return send(res,200,me(u,p))}
    if(url==='/api/chat'&&req.method==='POST'){
     try{polRefresh()}catch(_){}
     try{hcMaybe()}catch(_){}
@@ -1580,7 +1583,7 @@ module.exports=async(req,res)=>{
     if(file)lu.parts[0].text+=(isImgFile?'\n\nمهم: المرفق صورة (غالبًا سؤال أو شريحة محاضرة من موبايل الطالب). قواعد صارمة: (١) اكتب الأول النص اللي شايفه في الصورة زي ما هو بالحرف في سطر يبدأ بـ"النص اللي في الصورة:" عشان الطالب يتأكد إنك قريته صح. (٢) بعدها حلّ السؤال أو اشرح الشريحة خطوة بخطوة بالعربي، وبيّن الإجابة النهائية بوضوح. (٣) لو الصورة مش واضحة أو النص مش مقروء، قول كده واطلب صورة أوضح بدل ما تخمّن. (٤) ممنوع تخترع مصادر أو أرقام أو أسماء كتب. (٥) لو الصورة فيها جدول، اكتبه Markdown كامل بنفس الأرقام.':'\n\nمهم: الملف المرفق ده غالبًا محتوى محاضرة. لو فيه جدول أو بيانات مرتبة في صفوف وأعمدة، اكتبها كجدول Markdown كامل بنفس الصفوف والأعمدة والأرقام زي ما هي، متحوّلهاش لنقاط.'+'\n\nقواعد صارمة للرد على ملف: (١) ابدأ بسطر واحد قصير يقول إيه اللي فهمته من الملف (مثال: "الملف ٤ شرائح عن انقسام الخلية"). (٢) اعتمد على محتوى الملف نفسه، ولو حاجة مش موجودة فيه قول "مش موجودة في الملف". (٣) ممنوع تخترع مصادر أو أرقام صفحات أو أسماء كتب؛ لو مش متأكد قول "مش متأكد". (٤) ممنوع تختصر أو تحذف أرقام من الجداول.');
         if(file&&file.mime==='text/plain'&&typeof file.data==='string'){lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+file.data.slice(0,24000)})}else if(file){const okm=['image/jpeg','image/png','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];if(!okm.includes(file.mime)||typeof file.data!=='string'||file.data.length>4.3e6)return send(res,400,{error:'الملف غير مدعوم أو كبير'});if(/presentationml|wordprocessingml/.test(file.mime)){const ot=officeText(file.data,file.mime);if(!ot||ot.trim().length<20)return send(res,400,{error:'مقدرتش أقرا الملف ده، جرّب تصدّره PDF وارفعه'});lu.parts.push({text:'\n\n[محتوى الملف المرفق]\n'+ot})}else lu.parts.push({inlineData:{mimeType:file.mime,data:file.data}})}
     if(file&&Array.isArray(file.more)&&file.mime==='image/jpeg'){for(const d of file.more.slice(0,3)){if(typeof d==='string'&&d.length<1.5e6)lu.parts.push({inlineData:{mimeType:'image/jpeg',data:d}})}}
-    if(!game&&!isAdmin(u)&&!p.is_subscribed){if(tutor){if(tDayUsed(u.id)>=TDAILY)return send(res,429,{error:TDLY,tutwall:1,tutdaily:1});tDayBump(u.id)}else{if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}}
+    if(!game&&!isAdmin(u)&&!p.is_subscribed){if(tutor){const _tr=await tutRead(t);if(_tr!=null)TDAYC.set(dayKey(u.id),_tr);if((_tr!=null?_tr:tDayUsed(u.id))>=TDAILY)return send(res,429,{error:TDLY,tutwall:1,tutdaily:1});const _tt=await tutTake(t);if(_tt!=null)TDAYC.set(dayKey(u.id),_tt);else tDayBump(u.id)}else{if(dayUsed(u.id)>=DAILY)return send(res,429,{error:DLY,wall:true,daily:1});dayBump(u.id)}}
     let mem=typeof memory==='string'&&memory.trim()?'\n\nمعلومات عن الطالب (استخدمها لتخصيص الإجابة ولا تذكرها إلا لو مناسب): '+memory.slice(0,1500):'';
     mem+='\n\n[لو مفيش مصادر مرفقة: ما تدّعيش إنك جبت المعلومة من موقع أو مصادر، وما تخترعيش أسماء مصادر.]';
     if(tutor)mem+='\n\n[أسلوب المدرّس: اكتب بجملة مصرية واضحة وكاملة؛ ممنوع أي كلمة إنجليزي إلا المصطلح اللي بتشرحه، وكل جملة تخلّص فكرتها قبل اللي بعدها.]';
