@@ -33,6 +33,10 @@
    "use": "@vercel/static"
   },
   {
+   "src": "certificate.jpg",
+   "use": "@vercel/static"
+  },
+  {
    "src": "icon-192.png",
    "use": "@vercel/static"
   },

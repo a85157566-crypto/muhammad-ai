@@ -1350,7 +1350,6 @@ module.exports=async(req,res)=>{
   if(url==='/api/config'){
    res.setHeader('Cache-Control','public, max-age=300, stale-while-revalidate=86400');
    return send(res,200,{url:E.SUPABASE_URL,anon:E.SUPABASE_ANON_KEY,tk:E.TURNSTILE_SITE_KEY||''})}
-  if(url==='/certificate.jpg'){try{const b=fs.readFileSync(path.join(__dirname,'certificate.jpg'));res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=604800'});return res.end(b)}catch(_){return send(res,404,{error:'not found'})}}
   {const SH={'/api/og-card.jpg':['image/jpeg',AS.OG||ICON_512||''],'/favicon.ico':['image/x-icon',AS.FAV||ICON_192||''],'/api/favicon-32.png':['image/png',AS.FAV32||ICON_192||'']};const sh=SH[url];if(sh){res.writeHead(200,{'Content-Type':sh[0],'Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(sh[1],'base64'))}}
   {const IM={'/api/icon-maskable-512.png':ICON_MASKABLE,'/api/icon-192.png':ICON_192,'/api/icon-512.png':ICON_512,'/api/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon.png':ICON_APPLE,'/apple-touch-icon-precomposed.png':ICON_APPLE,'/favicon.ico':ICON_192};
    if(IM[url]){res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(IM[url],'base64'))}}
