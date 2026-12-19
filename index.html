@@ -2198,12 +2198,11 @@ function pRender(){
    h+='<div class="pcard psubj pwait"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b><small class="psub">المادة دي لسه مش مضافة</small></span></div>';
   }});
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
- h+='<button class="pcard psubj" data-audio="1"><span class="pico">🎧</span><span class="pbody"><b>الصوت الرقمي — مراجعة الأسئلة</b><small class="psub">مراجعة أسئلة محاضرة ٥ · أربع حلقات</small></span></button>';
-  h+='<div class="pnote" id="pmsg">المسار بيتحفظ على تليفونك، وتقدر ترجع تكمّل من نفس المكان.</div>';
+ h+='<div class="pnote" id="pmsg">المسار بيتحفظ على تليفونك، وتقدر ترجع تكمّل من نفس المكان.</div>';
  $('panel').innerHTML=h;
  document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='tools')});
  $('panel').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){pOpen(b.getAttribute('data-p'))}});
- $('panel').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pAsk(b.getAttribute('data-u'))}});  $('panel').querySelectorAll('[data-audio]').forEach(function(b){b.onclick=function(){pAudio()}});
+ $('panel').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pAsk(b.getAttribute('data-u'))}});
  var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(pPK,fl)};
  if(!PADM)pAdmin();
 }

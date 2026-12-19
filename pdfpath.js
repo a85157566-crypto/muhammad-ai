@@ -57,6 +57,7 @@ function pRender(){
    h+='<button class="pcard psubj pwait" data-u="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
     +'<small class="psub">مستني ملف الـPDF بتاعك</small><span class="pup">ارفع الملف وأنا أقسّمه سيشنز</span></span></button>';
   }});
+ if(ppInstitute)h+='<button class="pcard psubj" data-audio="1"><span class="pico">🎧</span><span class="pbody"><b>الصوت الرقمي — مراجعة الأسئلة</b><small class="psub">مراجعة أسئلة محاضرة ٥ · أربع حلقات</small></span></button>';
  if(!ppInstitute)h+='<button class="pcard psubj" id="pup"><span class="pico">➕</span><span class="pbody"><b>ارفع ملفك (PDF)</b>'
   +'<small class="psub">محاضرة أو ملزمة عندك: تتقسّم سيشنز وتدخل المدرّس والمسار</small><span class="pup">من تليفونك</span></span></button>';
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';
@@ -65,6 +66,7 @@ function pRender(){
  document.querySelectorAll('#bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='tools')});
  $('panel').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){pOpen(b.getAttribute('data-p'))}});
  $('panel').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pAsk(b.getAttribute('data-u'))}});
+ $('panel').querySelectorAll('[data-audio]').forEach(function(b){b.onclick=function(){try{pAudio()}catch(_){}}});
  var f=$('pfile');if(f)f.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(fl)pMake(ppInstitute?pPK:'',fl)};
  var up=$('pup');if(up)up.onclick=function(){pAskNew()};
  if(!PADM)pAdmin();
