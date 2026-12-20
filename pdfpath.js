@@ -57,7 +57,7 @@ function pRender(){
    h+='<button class="pcard psubj pwait" data-u="'+s[0]+'"><span class="pico">'+s[1]+'</span><span class="pbody"><b>'+s[2]+'</b>'
     +'<small class="psub">مستني ملف الـPDF بتاعك</small><span class="pup">ارفع الملف وأنا أقسّمه سيشنز</span></span></button>';
   }});
- if(ppInstitute)h+='<button class="pcard psubj" data-audio="1"><span class="pico">🎧</span><span class="pbody"><b>الصوت الرقمي — مراجعة الأسئلة</b><small class="psub">مراجعة أسئلة محاضرة ٥ · أربع حلقات</small></span></button>';
+ if(ppInstitute)h+='<button class="pcard psubj" data-audio="1"><span class="pico">🎧</span><span class="pbody"><b>الصوت الرقمي — مراجعة الأسئلة</b><small class="psub">مراجعة أسئلة محاضرة ٥ · الحلقات مش متاحة دلوقتي</small></span></button>';
  if(!ppInstitute)h+='<button class="pcard psubj" id="pup"><span class="pico">➕</span><span class="pbody"><b>ارفع ملفك (PDF)</b>'
   +'<small class="psub">محاضرة أو ملزمة عندك: تتقسّم سيشنز وتدخل المدرّس والمسار</small><span class="pup">من تليفونك</span></span></button>';
  h+='<input type="file" id="pfile" accept="application/pdf,.pdf" hidden>';

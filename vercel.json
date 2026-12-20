@@ -37,10 +37,6 @@
    "use": "@vercel/static"
   },
   {
-   "src": "videos/*",
-   "use": "@vercel/static"
-  },
-  {
    "src": "icon-192.png",
    "use": "@vercel/static"
   },
