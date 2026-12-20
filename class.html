@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1220">
+<meta name="robots" content="noindex">
+<title>فصل دراسي | Muhammad AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#0c1220;--bot:#182239;--card:#131b2e;--line:#26334f;--txt:#e9edf5;--mut:#8fa0bd;--dark:#0a0f1c;--acc:#2dd4bf;--acc2:#fb923c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
+.wrap{width:100%;max-width:860px;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header.top a{color:var(--mut);text-decoration:none;font-size:15px}
+header.top a:hover{color:var(--acc)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 6px}
+input[type=text],textarea{width:100%;background:var(--dark);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input[type=file]{width:100%;color:var(--mut);font-size:14px;padding:8px 0}
+button{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#05202a;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.code{font-size:40px;font-weight:800;letter-spacing:6px;color:var(--acc);direction:ltr;text-align:center;margin:8px 0}
+.hint{color:var(--mut);font-size:13px}
+.err{color:#fda4af;font-size:14px;min-height:22px}
+.ok{color:var(--acc);font-size:14px}
+.bar{height:9px;background:var(--dark);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.low i{background:#f97362}
+.crow{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.qitem{border-top:1px solid var(--line);padding:12px 0}
+.qitem:first-child{border-top:0}
+.qhead{font-size:15px;margin-bottom:4px}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-inline-start:6px}
+.pill.good{color:#05202a;background:var(--acc);border-color:var(--acc)}
+.pill.bad{color:#2a0b06;background:#f97362;border-color:#f97362}
+.reteach{background:var(--bot);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:14px;white-space:pre-wrap;color:var(--txt)}
+.hidden{display:none!important}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>فصل دراسي</h1><p class="sub">ارفع محاضرة PDF، خد كود ٦ حروف، والطلاب يدخلوا بيه من غير حساب.</p></div>
+    <a href="/">رجوع للمحادثة ←</a>
+  </header>
+
+  <div class="card hidden" id="needLogin">
+    <h2>محتاج تسجّل الدخول</h2>
+    <p class="hint">الفصل بيتعمل من حساب المدرّس، عشان النتايج تفضل بتاعتك.</p>
+    <div class="row"><a href="/"><button>سجّل الدخول من الصفحة الرئيسية</button></a></div>
+  </div>
+
+  <div class="card hidden" id="make">
+    <h2>فصل جديد</h2>
+    <label for="f">محاضرة PDF (أو الصق النص تحت)</label>
+    <input type="file" id="f" accept="application/pdf">
+    <label for="txt">أو نص المحاضرة</label>
+    <textarea id="txt" placeholder="الصق نص المحاضرة هنا..."></textarea>
+    <label for="title">عنوان الفصل (اختياري)</label>
+    <input type="text" id="title" placeholder="مثال: فيزياء — قانون أوم">
+    <div class="row" style="margin-top:14px"><button id="go">اعمل الفصل والكود</button><span class="hint" id="goHint"></span></div>
+    <div class="err" id="e1"></div>
+  </div>
+
+  <div class="card hidden" id="codeCard">
+    <h2>كود الفصل</h2>
+    <div class="code" id="code">------</div>
+    <div class="row" style="justify-content:center">
+      <button class="ghost" id="copy">انسخ الكود</button>
+      <a id="joinLink" href="#" target="_blank" rel="noopener"><button class="ghost">افتح صفحة الطالب</button></a>
+    </div>
+    <p class="hint" id="codeMeta" style="text-align:center;margin-top:10px"></p>
+  </div>
+
+  <div class="card" id="reportCard">
+    <h2>نتايج الفصل</h2>
+    <div class="row">
+      <input type="text" id="rcode" placeholder="كود الفصل" style="max-width:200px;letter-spacing:3px;direction:ltr;text-align:center" maxlength="6">
+      <button class="ghost" id="show">اعرض النتايج</button>
+      <span class="hint" id="auto"></span>
+    </div>
+    <div class="err" id="e2"></div>
+    <div id="out"></div>
+  </div>
+
+  <footer>Muhammad AI — Class mode</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function sess(){try{var s=JSON.parse(localStorage.getItem('sess')||'null');return s&&s.access_token?s:null}catch(_){return null}}
+  function cfg(){return fetch('/api/config').then(function(r){return r.json()}).catch(function(){return {}})}
+  var CFG=null;
+  function refresh(s){
+    if(!CFG||!CFG.url||!s||!s.refresh_token)return Promise.resolve(null);
+    return fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':CFG.anon,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(j&&j.access_token){var n={access_token:j.access_token,refresh_token:j.refresh_token||s.refresh_token};localStorage.setItem('sess',JSON.stringify(n));return n}
+        return null;
+      }).catch(function(){return null});
+  }
+  function api(path,opt,tried){
+    var s=sess();
+    if(!s)return Promise.resolve({s:401,j:{error:'سجّل الدخول الأول'}});
+    var o=opt||{};
+    var h=Object.assign({'Authorization':'Bearer '+s.access_token},o.headers||{});
+    if(o.body&&!h['Content-Type'])h['Content-Type']='application/json';
+    return fetch(path,Object.assign({},o,{headers:h})).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+        if(r.status===401&&!tried){return refresh(s).then(function(n){return n?api(path,opt,true):{s:401,j:j}})}
+        return {s:r.status,j:j};
+      });
+    });
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  var S=sess();
+  if(!S){$('needLogin').classList.remove('hidden');}
+  else{$('make').classList.remove('hidden');}
+  cfg().then(function(c){CFG=c});
+
+  var fileData=null,fileMime='';
+  $('f').addEventListener('change',function(){
+    fileData=null;fileMime='';
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    if(f.type!=='application/pdf'){$('e1').textContent='الملف لازم يكون PDF';this.value='';return}
+    if(f.size>3*1024*1024){$('e1').textContent='الملف كبير، أقصى حجم ٣ ميجا';this.value='';return}
+    $('e1').textContent='';
+    var fr=new FileReader();
+    fr.onload=function(){var s=String(fr.result||'');fileData=s.slice(s.indexOf(',')+1);fileMime='application/pdf';$('goHint').textContent='جاهز: '+f.name};
+    fr.readAsDataURL(f);
+  });
+
+  $('go').addEventListener('click',function(){
+    var btn=this;
+    var body={title:$('title').value.trim(),text:$('txt').value.trim()};
+    if(fileData){body.file={mime:'application/pdf',data:fileData}}
+    if(!body.file&&body.text.length<200){$('e1').textContent='ارفع PDF أو الصق نص ٢٠٠ حرف على الأقل';return}
+    $('e1').textContent='';btn.disabled=true;btn.textContent='بجهّز الكويز...';
+    $('goHint').textContent='القراءة والتوليد بياخدوا من ٢٠ لـ ٦٠ ثانية';
+    api('/api/class/create',{method:'POST',body:JSON.stringify(body)}).then(function(r){
+      btn.disabled=false;btn.textContent='اعمل الفصل والكود';$('goHint').textContent='';
+      if(r.s!==200||!r.j.code){$('e1').textContent=(r.j&&r.j.error)||'حصل خطأ';return}
+      $('code').textContent=r.j.code;
+      $('codeCard').classList.remove('hidden');
+      $('joinLink').href=r.j.join_path;
+      $('codeMeta').textContent=(r.j.questions||0)+' سؤال على '+(r.j.concepts||0)+' مفهوم — '+(r.j.title||'');
+      $('rcode').value=r.j.code;
+      localStorage.setItem('classCode',r.j.code);
+      loadReport(r.j.code);
+    });
+  });
+
+  $('copy').addEventListener('click',function(){
+    var t=$('code').textContent.trim();
+    navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){$('codeMeta').textContent='اتنسخ ✓'}).catch(function(){});
+  });
+
+  var timer=null;
+  function loadReport(code){
+    if(!code||code.length!==6){$('e2').textContent='اكتب كود ٦ حروف';return}
+    $('e2').textContent='';
+    api('/api/class/report?code='+encodeURIComponent(code)).then(function(r){
+      if(r.s!==200||!r.j.ok){$('e2').textContent=(r.j&&r.j.error)||'مفيش نتايج';$('out').innerHTML='';return}
+      render(r.j);
+      if(timer)clearInterval(timer);
+      timer=setInterval(function(){if(document.visibilityState==='visible')loadReport(code)},15000);
+    });
+  }
+  $('show').addEventListener('click',function(){loadReport($('rcode').value.trim().toUpperCase())});
+  var saved=localStorage.getItem('classCode');
+  if(saved){$('rcode').value=saved;loadReport(saved)}
+
+  function render(j){
+    var h='';
+    h+='<p class="hint">'+esc(j.title||'')+' — طلاب: '+j.totals.students+' — إجابات: '+j.totals.answers+' — بينتهي: '+esc((j.expires_at||'').slice(0,10))+'</p>';
+    if(!j.totals.answers){h+='<p class="ok">لسه محدش جاوب. ابعت الكود للطلاب والنتايج هتظهر هنا لوحدها.</p>'}
+    if(j.concepts&&j.concepts.length){
+      h+='<h3 style="font-size:16px;margin:16px 0 6px">المفاهيم</h3>';
+      j.concepts.forEach(function(c){
+        var pct=c.pct;
+        h+='<div style="margin-bottom:10px"><div class="crow"><span>'+esc(c.name)+'</span><span>'+(pct==null?'—':pct+'%')+' ('+c.correct+'/'+c.answered+')</span></div>';
+        h+='<div class="bar'+(pct!=null&&pct<50?' low':'')+'"><i style="width:'+(pct==null?0:pct)+'%"></i></div></div>';
+      });
+    }
+    if(j.weakest){
+      var w=j.weakest;
+      var prompt='اشرحلي مفهوم «'+w.name+'» ببساطة وبمثال، وبعدها اسألني ٣ أسئلة أتأكد إني فهمت.';
+      h+='<div style="margin:14px 0"><button class="ghost" id="reteach">أعد شرح أضعف مفهوم: '+esc(w.name)+' ('+w.pct+'%)</button></div>';
+      h+='<div class="reteach hidden" id="reteachBox">'+esc(prompt)+'</div>';
+    }
+    if(j.questions&&j.questions.length){
+      h+='<h3 style="font-size:16px;margin:16px 0 6px">الأسئلة</h3>';
+      j.questions.forEach(function(q,i){
+        var cls=q.pct==null?'':(q.pct<50?'bad':'good');
+        h+='<div class="qitem"><div class="qhead">'+(i+1)+'. '+esc(q.prompt)+'<span class="pill '+cls+'">'+(q.pct==null?'محدش جاوب':q.pct+'% صح')+'</span></div>';
+        h+='<div class="hint">الإجابة الصح: '+esc((q.choices||[])[q.answer]||'')+'</div></div>';
+      });
+    }
+    $('out').innerHTML=h;
+    var rb=$('reteach');
+    if(rb)rb.addEventListener('click',function(){
+      var box=$('reteachBox');
+      box.classList.remove('hidden');
+      var t=box.textContent;
+      if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){});
+      window.open('/','_blank','noopener');
+    });
+  }
+})();
+</script>
+</body>
+</html>

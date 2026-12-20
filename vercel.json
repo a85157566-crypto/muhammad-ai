@@ -9,6 +9,13 @@
    }
   },
   {
+   "src": "api/class.js",
+   "use": "@vercel/node",
+   "config": {
+    "maxDuration": 60
+   }
+  },
+  {
    "src": "*.html",
    "use": "@vercel/static"
   },
@@ -64,8 +71,30 @@
    "dest": "/server.js"
   },
   {
+   "src": "/api/class/(.*)",
+   "dest": "/api/class.js"
+  },
+  {
    "src": "/api/(.*)",
    "dest": "/server.js"
+  },
+  {
+   "src": "/class",
+   "dest": "/class.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
+  },
+  {
+   "src": "/join",
+   "dest": "/join.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
   },
   {
    "src": "/admin",

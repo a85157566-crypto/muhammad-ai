@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1220">
+<meta name="robots" content="noindex">
+<title>انضم لفصل | Muhammad AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#0c1220;--bot:#182239;--card:#131b2e;--line:#26334f;--txt:#e9edf5;--mut:#8fa0bd;--dark:#0a0f1c;--acc:#2dd4bf;--acc2:#fb923c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.8;display:flex;justify-content:center}
+.wrap{width:100%;max-width:620px;padding:20px 16px 60px}
+h1{font-size:22px;margin:6px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0 6px}
+input{width:100%;background:var(--dark);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:17px}
+input.code{letter-spacing:6px;text-align:center;direction:ltr;font-weight:800;font-size:22px}
+button{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#05202a;cursor:pointer;width:100%;margin-top:12px}
+button:disabled{opacity:.5}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.choice{display:block;width:100%;text-align:right;background:var(--bot);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:600;cursor:pointer;font-size:16px}
+.choice.right{border-color:var(--acc);background:#0d2b2a}
+.choice.wrong{border-color:#f97362;background:#2a1210}
+.choice:disabled{cursor:default;opacity:.9}
+.qnum{color:var(--mut);font-size:13px}
+.qtext{font-size:18px;font-weight:700;margin:6px 0 4px}
+.why{background:var(--dark);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;color:var(--txt)}
+.err{color:#fda4af;font-size:14px;min-height:22px;margin-top:8px}
+.hint{color:var(--mut);font-size:13px}
+.big{font-size:34px;font-weight:800;color:var(--acc);text-align:center;margin:8px 0}
+.hidden{display:none!important}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>انضم لفصل</h1>
+  <p class="sub">اكتب الكود اللي المدرّس باعتهولك واسمك، وجاوب الأسئلة.</p>
+
+  <div class="card" id="joinCard">
+    <label for="c">كود الفصل</label>
+    <input id="c" class="code" maxlength="6" placeholder="ABC123" autocomplete="off">
+    <label for="n">اسمك</label>
+    <input id="n" placeholder="اسمك اللي المدرّس يعرفك بيه" maxlength="40" autocomplete="name">
+    <button id="go">ادخل الفصل</button>
+    <div class="err" id="e1"></div>
+  </div>
+
+  <div class="card hidden" id="quizCard">
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="choices"></div>
+    <div class="why hidden" id="why"></div>
+    <button id="next" class="hidden">التالي</button>
+    <div class="err" id="e2"></div>
+  </div>
+
+  <div class="card hidden" id="doneCard">
+    <div class="big" id="score"></div>
+    <p class="hint" id="doneMsg" style="text-align:center"></p>
+    <button class="ghost" id="again">ابدأ فصل تاني</button>
+  </div>
+
+  <footer>Muhammad AI — Class mode</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function post(path,body){
+    return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})})
+      .catch(function(){return {s:0,j:{error:'الشبكة مش راضية ترد، جرّب تاني'}}});
+  }
+
+  var qs=[],joinId='',idx=0,score=0,name='';
+  var params=new URLSearchParams(location.search);
+  var code=String(params.get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  if(code)$('c').value=code;
+
+  $('go').addEventListener('click',function(){
+    var btn=this;
+    var c=$('c').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    name=$('n').value.trim();
+    if(c.length!==6){$('e1').textContent='الكود ٦ حروف';return}
+    if(name.length<2){$('e1').textContent='اكتب اسمك';return}
+    $('e1').textContent='';btn.disabled=true;btn.textContent='بدخل...';
+    post('/api/class/join',{code:c,name:name}).then(function(r){
+      btn.disabled=false;btn.textContent='ادخل الفصل';
+      if(r.s!==200||!r.j.ok){$('e1').textContent=(r.j&&r.j.error)||'مقدرتش أدخل';return}
+      joinId=r.j.join_id;qs=r.j.questions||[];idx=0;score=0;
+      if(!qs.length){$('e1').textContent='الفصل ده مفيهوش أسئلة';return}
+      $('joinCard').classList.add('hidden');
+      $('quizCard').classList.remove('hidden');
+      renderQ();
+    });
+  });
+
+  function renderQ(){
+    var q=qs[idx];
+    $('qnum').textContent='سؤال '+(idx+1)+' من '+qs.length+' — '+name;
+    $('qtext').textContent=q.p;
+    $('why').classList.add('hidden');
+    $('next').classList.add('hidden');
+    $('e2').textContent='';
+    var box=$('choices');box.innerHTML='';
+    (q.c||[]).forEach(function(txt,i){
+      var b=document.createElement('button');
+      b.className='choice';b.type='button';b.textContent=txt;
+      b.addEventListener('click',function(){pick(q,i,b)});
+      box.appendChild(b);
+    });
+  }
+
+  function pick(q,i,btn){
+    var all=$('choices').querySelectorAll('button');
+    for(var k=0;k<all.length;k++)all[k].disabled=true;
+    post('/api/class/answer',{join:joinId,q:q.id,choice:i}).then(function(r){
+      if(r.s!==200||!r.j.ok){$('e2').textContent=(r.j&&r.j.error)||'مقدرتش أسجل الإجابة';return}
+      var right=r.j.answer;
+      if(r.j.correct){score++;btn.classList.add('right')}else{
+        btn.classList.add('wrong');
+        if(all[right])all[right].classList.add('right');
+      }
+      if(r.j.why){$('why').textContent=(r.j.correct?'صح: ':'الإجابة الصح: ')+((q.c||[])[right]||'')+' — '+r.j.why;$('why').classList.remove('hidden')}
+      $('next').classList.remove('hidden');
+      $('next').textContent=(idx+1<qs.length)?'التالي':'شوف النتيجة';
+    });
+  }
+
+  $('next').addEventListener('click',function(){
+    idx++;
+    if(idx<qs.length)return renderQ();
+    $('quizCard').classList.add('hidden');
+    $('doneCard').classList.remove('hidden');
+    var pct=Math.round(100*score/qs.length);
+    $('score').textContent=score+' من '+qs.length+' ('+pct+'%)';
+    $('doneMsg').textContent=pct>=80?'ممتاز، فهمت المحاضرة كويس.':(pct>=50?'كويس، بس راجع المفاهيم اللي غلطت فيها.':'محتاج تراجع المحاضرة تاني، والمدرّس هيشوف النتايج.');
+  });
+
+  $('again').addEventListener('click',function(){location.href='/join'});
+})();
+</script>
+</body>
+</html>
