@@ -110,6 +110,7 @@ function pOpen(k){
  var p=pGet(k);if(!p){pRender();return}
  var n=p.sessions.length,dn=pDone(p),pc=Math.round(dn*100/n),td=pToday(p);
  var h='<button class="pback" id="pbk">‹ كل المواد</button><div class="ptitle">'+pIco(k)+' '+EH(pName(k))+'</div>';
+ if(k==='fin')h+='<button class="pcard psubj" data-lectvid="/media/lec-fin-1-3.mp4" data-t="محاضرات ١ و٢ و٣ — شرح كامل"><span class="pico">🎬</span><span class="pbody"><b>محاضرات ١ و٢ و٣ — شرح كامل</b><small class="psub">فيديو · ٢٢ دقيقة</small></span></button>';
  h+='<div class="pcard"><div class="prow"><b>'+ar(dn)+' من '+ar(n)+'</b><span>'+ar(pc)+'٪</span></div>'+pBar(pc)
   +'<div class="psub">مبني على ملفك: '+EH(p.file||'PDF')+(p.pages?' · '+ar(p.pages)+' صفحة':'')+'</div>'
   +'<div class="pnote">كل سيشن ليه أسئلته الثابتة، واللي بيتحسب لما تعدّي ٣ منها على الأقل. دوس على أي سيشن: أشرحه لك في الشات، وبعد الشرح امتحنك على أسئلته. الأسئلة ثابتة مش بتتغير لو أعدت، ولو الصفحات مش فيها مادة كفاية هقولك.</div></div>';
@@ -136,6 +137,7 @@ function pOpen(k){
  var pn=$('pnew');if(pn)pn.onclick=function(){if(pIsCustom(k)){$('pfile').click()}else{pAsk(k)}};
  var pd=$('pdel');if(pd)pd.onclick=function(){if(confirm('تمسح «'+pName(k)+'» وكل تقدّمها من التليفون ده؟')){pSubjDel(k);pRender()}};
  $('panel').querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){pChat(k,+b.getAttribute('data-s'))}});
+ $('panel').querySelectorAll('[data-lectvid]').forEach(function(b){b.onclick=function(){try{pVid(b.getAttribute('data-lectvid'),b.getAttribute('data-t'))}catch(_){}}});
 }
 
 

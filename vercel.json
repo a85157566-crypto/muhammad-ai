@@ -40,6 +40,10 @@
    "use": "@vercel/static"
   },
   {
+   "src": "media/*",
+   "use": "@vercel/static"
+  },
+  {
    "src": "certificate.jpg",
    "use": "@vercel/static"
   },
