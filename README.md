@@ -54,6 +54,17 @@ npm install
 npm start
 ```
 
+
+## Class mode (built during ForgeHacks December 2026)
+
+Class mode is the one part of this project written during the ForgeHacks December 2026 build window (opened 20 December 2026, 19:00 Cairo). Everything else in the repository existed before the event; the boundary is recorded in [BASELINE-2026-12-16.md](BASELINE-2026-12-16.md) and in the dated screenshots under `docs/`.
+
+- A signed-in teacher uploads a lecture PDF (or pastes its text) at `/class` and gets a 6-character class code.
+- Students open `/join`, enter the code and a display name, and answer a quiz generated from that lecture. No account needed.
+- The teacher sees per-question and per-concept accuracy, and a re-teach button for the weakest concept.
+- Code: `class.html`, `join.html`, `api/class.js` (commits ff485db and de153b9, both authored 20 December 2026 at 19:28 Cairo).
+- Storage: five additive tables in the same Supabase project (`classes`, `class_concepts`, `class_questions`, `class_joins`, `class_answers`) plus two `SECURITY DEFINER` functions (`class_join`, `class_answer`) so students never get direct table access and correct answers stay on the server until an answer is submitted.
+
 ## Status and limitations
 
 - Development started on 30 November 2026 and continues; this repository is the code that runs the live site.
