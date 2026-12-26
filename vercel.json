@@ -58,6 +58,24 @@
  ],
  "routes": [
   {
+   "src": "/exam-finance-1",
+   "dest": "/exam-finance-1.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
+  },
+  {
+   "src": "/exam-finance-1\\.html",
+   "dest": "/exam-finance-1.html",
+   "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+   }
+  },
+  {
    "src": "/server\\.js",
    "dest": "/index.html",
    "headers": {

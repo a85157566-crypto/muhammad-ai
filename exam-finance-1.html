@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5c4a">
+<title>امتحان قوائم وتقارير مالية — تدريب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#eef1ec;color:#10241f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;font-size:17px;line-height:1.75;
+ -webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:9;background:linear-gradient(160deg,#0e5c4a,#0a3f33);color:#fff;padding:12px 16px 10px;box-shadow:0 6px 18px rgba(10,63,51,.25)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c65a,#f3dd8f);border-radius:99px;transition:width .35s ease}
+.meta{display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+main{padding:16px 14px 40px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 8px 26px rgba(16,36,31,.09);animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{display:inline-block;font-size:12.5px;font-weight:700;color:#0e5c4a;background:#e6f2ee;border-radius:99px;padding:3px 11px;margin-bottom:10px}
+.qn{float:left;font-size:12.5px;color:#7a8a86;font-weight:700}
+.qt{font-size:19px;font-weight:600;line-height:1.85;margin:6px 0 16px;clear:both}
+.opts{display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;border:1.5px solid #d7e0db;background:#fbfcfb;color:#10241f;border-radius:15px;padding:15px 14px;font-size:17px;font-weight:600;font-family:inherit;text-align:right;transition:transform .08s,background .15s,border-color .15s;cursor:pointer}
+.btn:active{transform:scale(.985)}
+.btn.two{display:flex;gap:12px}
+.btn.two>*{flex:1}
+.btn.solid{background:#0e5c4a;color:#fff;border-color:#0e5c4a}
+.btn.ghost{background:#fff;color:#0e5c4a;border-color:#bcd6cd}
+.btn.ok{background:#e8f6ee;border-color:#37a06a;color:#14663f}
+.btn.bad{background:#fdeceb;border-color:#d94b3f;color:#8f251c}
+.btn.dim{opacity:.55}
+.btn[disabled]{pointer-events:none}
+.fb{margin-top:14px;border-radius:15px;padding:13px 14px;font-size:16px;animation:in .2s ease both}
+.fb.ok{background:#eefaf2;border:1px solid #bfe6cf}
+.fb.bad{background:#fdf0ee;border:1px solid #f2c7c1}
+.fb b{display:block;margin-bottom:4px}
+.fb .why{color:#4a5c57;font-size:15.5px;margin-top:6px}
+.fb .why em{font-style:normal;font-weight:700;color:#8a5a00}
+.next{margin-top:14px}
+.sol{margin-top:14px;background:#f4f7f6;border:1px dashed #c9d8d2;border-radius:15px;padding:14px;font-size:16.5px}
+.sol div{padding:4px 0;border-bottom:1px solid #e3ebe8}
+.sol div:last-child{border:0}
+.sol .lbl{font-weight:700;color:#0e5c4a;margin-bottom:6px}
+.sum{text-align:center}
+.sum .big{font-size:52px;font-weight:800;color:#0e5c4a;line-height:1.1;margin:6px 0}
+.sum .of{font-size:15px;color:#6b7d78;margin-bottom:14px}
+.ring{width:150px;height:150px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:conic-gradient(#0e5c4a calc(var(--p)*1%),#e3ece8 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;color:#0e5c4a}
+.rows{margin:8px 0 16px}
+.rows .r{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #eef3f1;font-size:16px}
+.rows .r:last-child{border:0}
+.rows .r span:last-child{font-weight:700;color:#0e5c4a}
+.foot{text-align:center;font-size:12.5px;color:#869691;margin-top:18px;line-height:1.7}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:15px;padding:12px 14px;font-size:15px;color:#6b5320;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><span class="brand">امتحان قوائم وتقارير مالية</span><span class="chip" id="score">0 صح</span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="meta"><span id="cnt">—</span><span id="sect">—</span></div>
+</div>
+<main id="app"></main>
+<script>
+const D={"tf":[{"n":1,"q":"تنحصر الأطراف المستفيدة من التقارير والقوائم المالية فى أصحاب المصالح الخارجيين فقط.","a":false,"why":"الداخليين والخارجيين"},{"n":2,"q":"تعتبر مصلحة الضرائب والبنوك من أمثلة أصحاب المصالح الخارجيين.","a":true,"why":""},{"n":4,"q":"يتكون نموذج الإتصال المحاسبى من 3 عناصر فقط هما: المرسل والمستقبل والرسالة.","a":false,"why":"5 عناصر"},{"n":6,"q":"التغذية العكسية هى ردود الفعل والإستجابة من المُستقبِل بعد إستلام الرسالة، مثل/ تأكيد الإستلام.","a":true,"why":""},{"n":8,"q":"صافى الربح = إجمالي المصروفات – إجمالي الإيرادات.","a":false,"why":"العكس"},{"n":12,"q":"قائمة الدخل الفعلية والتي تستخدم لتحديد صافى الربح الفعلى فى نهاية العام، هي مثال لتقارير الأداء.","a":true,"why":""},{"n":16,"q":"التقارير الإخبارية هى التقارير التي تحتوي على معلومات مع إبداء الرأي فيها.","a":false,"why":"دون إبداء"},{"n":17,"q":"تقارير الأداء هي تقارير تعبر عن الأحداث الفعلية التي تمت داخل المنشأة خلال فترة زمنية معينة.","a":true,"why":""},{"n":20,"q":"تُعرف قائمة المركز المالى بأنها تقرير مالى يوضح الوضع المالى للشركة فى لحظة زمنية محددة، وهى تتضمن الأصول وحقوق الملكية فقط.","a":false,"why":"والإلتزامات"},{"n":23,"q":"الأصول غير المتداولة هي الأصول التي تأخذ صورة النقدية أو يمكن تحويلها إلى نقدية في فترة أقل من سنة، مثل: المخزون، والعملاء.","a":false,"why":"المتداولة"},{"n":24,"q":"حسابات المخزون، والعملاء، والنقدية بالخزينة والبنوك تصنف على أنها أصول متداولة.","a":true,"why":""},{"n":27,"q":"الإلتزامات هى ديون على الشركة للغير.","a":true,"why":""},{"n":28,"q":"قرض بنك يسحق السداد بعد 5 سنوات، هو مثال للإلتزامات المتداولة.","a":false,"why":"غير متداولة"},{"n":31,"q":"الإلتزامات المتداولة يطلق عليها الإلتزامات طويلة الأجل، ومن أمثلتها: الموردين، أوراق الدفع.","a":false,"why":"قصيرة الأجل"},{"n":37,"q":"تكلفة البضاعة المتاحة للبيع = تكلفة البضاعة المباعة (–) مخزون بضاعة آخر المدة.","a":false,"why":"العكس"},{"n":40,"q":"إذا كان صافي الربح قبل الضريبة 100,000 جنيه، ومعدل ضريبة الدخل 20%، فإن صافي الربح بعد الضريبة 20,000.","a":false,"why":"80,000"},{"n":42,"q":"الإيرادات وفقاً للأساس النقدي هى الإيرادات النقدية المحصلة فقط سواء تخص الفترة الحالية أم لا.","a":true,"why":""},{"n":44,"q":"الأرباح فوق العادية = متوسط الأرباح السنوية للشركة – متوسط الأرباح العادية للشركات المماثلة.","a":true,"why":""},{"n":47,"q":"رأس المال العامل = الإلتزامات المتداولة – الأصول المتداولة.","a":false,"why":"العكس"},{"n":54,"q":"تعتبر التدفقات النقدية من الأنشطة التشغيلية أفضل مصدر لسيولة الشركة حيث نضمن إستمراريتها كلما أستمر نشاط الشركة.","a":true,"why":""}],"mcq":[{"n":1,"q":"أياً من المجموعات التالية تعتبر مثالاً على أصحاب المصالح الداخليين:","a":"المديرون والعاملون","opts":["البنوك","المديرون والعاملون","العملاء"],"why":""},{"n":12,"q":"هى تقارير تحتوى على معلومات دون إبداء الرأى فيها، مثل/ تقرير عن ربحية الشركة:","a":"تقارير إخبارية","opts":[],"why":""},{"n":13,"q":"هى تقارير عن المفاضلة بين عدة أنواع لشراء آلة مع التوصية بإختيار نوع معين من الآلات:","a":"تقارير تحليلية","opts":[],"why":""},{"n":16,"q":"إذا كانت المصروفات 100,000 جنية، الإيرادات 60,000 جنية، فإن هناك:","a":"صافى خسارة 40,000","opts":[],"why":""},{"n":17,"q":"إذا كانت الإيرادات 100,000 جنية، المصروفات 60,000 جنية، فإن هناك:","a":"صافى ربح 40,000","opts":[],"why":""},{"n":18,"q":"أصول شركة «الندى» تنحصر فى البنود التالية: 10 مليون أراضى ومبانى، 5 مليون آلات ومعدات، 3 مليون مخزون، 2 مليون نقدية بالخزينة والبنوك.... فى ضوء ما سبق، فإن (الأصول غير المتداولة) تساوى:","a":"15 مليون جنية","opts":[],"why":""},{"n":19,"q":"أصول شركة «الندى» تنحصر فى البنود التالية: 10 مليون أراضى ومبانى، 5 مليون آلات ومعدات، 3 مليون مخزون، 2 مليون نقدية بالخزينة والبنوك.... فى ضوء ما سبق، فإن (الأصول المتداولة) تساوى:","a":"5 مليون جنية","opts":[],"why":""},{"n":20,"q":"أصول شركة «الندى» تنحصر فى البنود التالية: 10 مليون أراضى ومبانى، 5 مليون آلات ومعدات، 3 مليون مخزون، 2 مليون نقدية بالخزينة والبنوك.... فى ضوء ما سبق، فإن (إجمالى الأصول) تساوى:","a":"20 مليون جنية","opts":[],"why":""},{"n":24,"q":"أياً من البنود التالية يعتبر مثالاً على «الأصول غير الملموسة»:","a":"شهرة المحل","opts":["الأراضى والمبانى","النقدية بالخزينة","المخزون","شهرة المحل"],"why":""},{"n":25,"q":"أياً من البنود التالية يعتبر مثالاً على «الأصول المتداولة»:","a":"العملاء والمخزون","opts":["الأراضى والمبانى","حق الإختراع","العملاء والمخزون","الإستثمارات"],"why":""},{"n":26,"q":"أياً من البنود التالية يعتبر مثالاً على «الإلتزامات المتداولة»:","a":"الموردون وأوراق الدفع","opts":["رأس مال الأسهم","إحتياطى قانونى","الموردون وأوراق الدفع"],"why":""},{"n":27,"q":"إذا أعطتك شركة «الندى» المعلومات التالية: 8 مليون جنية «رأس مال الشركاء»، 2 مليون جنية «أرباح مرحلة»، 13 مليون «علامة تجارية»، 4 مليون جنية «قرض بنك طويل الأجل»، 1 مليون جنية «قرض قصير الأجل»، فإن (حقوق الملكية):","a":"10 مليون جنية","opts":[],"why":""},{"n":28,"q":"إذا أعطتك شركة «الندى» المعلومات التالية: 8 مليون جنية «رأس مال الشركاء»، 2 مليون جنية «أرباح مرحلة»، 13 مليون «علامة تجارية»، 4 مليون جنية «قرض بنك طويل الأجل»، 1 مليون جنية «قرض قصير الأجل»، فإن (إجمالى الإلتزامات):","a":"5 مليون جنية","opts":[],"why":""},{"n":29,"q":"الأصول غير المتداولة 20 مليون، الأصول المتداولة 10 مليون، حقوق الملكية 22 مليون، الإلتزامات غير المتداولة 6 مليون، الإلتزامات المتداولة 2 مليون، فإن رأس المال العامل يساوى:","a":"8 مليون جنية","opts":[],"why":""},{"n":34,"q":"إليك إيرادات أحد مكاتب المحاسبة والمراجعة: حصل نقداً 10,000 جنية «أتعاب مقدمة تخص العام القادم»، حصل نقداً 10,000 جنية «أتعاب مستحقة كانت على أحد الشركات منذ العام السابق»، حصل نقداً 10,000 جنية «أتعاب تخص العام الحالى»، علماً بأنه مازال مستحق على الشركة «أتعاب» تبلغ 170,000 جنية ولم تحصل بعد، فإن إيرادات المكتب وفقاً للأساس النقدى تساوى:","a":"30,000 جنية","opts":[],"why":""},{"n":36,"q":"بفحص مصروفات إحدى الشركات تبين لك أن المصروفات المسددة نقداً 1 مليون جنيه، بينما ما زال هناك مصروفات مستحقة لم تسدد قيمتها 2 مليون جنيه، فإن المصروفات وفقاً لأساس الإستحقاق تساوي:","a":"3 مليون جنية","opts":[],"why":""},{"n":39,"q":"وفرت إليك شركة مقاولات البيانات التالية: مدة العقد 3 سنوات، قيمة العقد 100 مليون جنيه، إجمالي التكاليف المقدرة للعقد 80 مليون جنيه، نسبة الإنجاز السنوية للسنة الأولى وللسنة الثانية على التوالي: 10%، 40%..... فإن ربح السنة الأولى يساوي:","a":"2 مليون جنية","opts":[],"why":""},{"n":43,"q":"إذا بلغ رصيد النقدية في أول العام 12 مليون جنيه، بلغت صافي التدفقات النقدية من الأنشطة التمويلية 3 مليون جنيه، صافي التدفقات النقدية من الأنشطة التشغيلية 7 مليون جنيه، وصافي التدفقات النقدية من الأنشطة الاستثمارية (2) مليون جنيه.. فإن صافي التغير في الرصيد النقدي يساوي:","a":"8 مليون جنية","opts":[],"why":""},{"n":47,"q":"ما هو الهدف الرئيسي من قائمة التدفقات النقدية:","a":"تحديد أسباب التغيرات في رصيد النقدية","opts":["حساب صافي الربح المحاسبي","تسجيل قيود اليومية","تحديد المركز المالي للشركة","تحديد أسباب التغيرات في رصيد النقدية"],"why":""},{"n":51,"q":"أي مما يلي يُعد من مميزات إستخدام البرامج المحاسبية (مثل: Odoo) في إعداد التقارير المالية:","a":"تحليل البيانات ودعم اتخاذ القرارات","opts":["زيادة الأخطاء اليدوية","بطء استخراج التقارير","انخفاض الدقة","تحليل البيانات ودعم اتخاذ القرارات"],"why":""}],"essay":[{"q":["السؤال الأول: قام «عزالدين» بشراء منشأة فردية نظير سداد 250,000 جنية، وقد تم إنتدابك بصفتك خبير فى إعداد التقارير المالية لإحتساب قيمة شهرة المحل، وبفحصك لقائمة المركز المالى لهذه المنشأة تبين أن: إجمالى الأصول تبلغ 1,000,000 جنية، إجمالى الإلتزامات تبلغ 800,000 جنية.","المطلوب: إحتساب قيمة شهرة المحل؟"],"sol":["1. القيمة الدفترية لصافى أصول المنشأة = إجمالى الأصول – إجمالى الإلتزامات = 1,000,000 – 800,000 = 200,000 جنية.","2. شهرة المحل = المبلغ المدفوع – القيمة الدفترية لصافى أصول المنشأة = 250,000 – 200,000 = 50,000 جنية."]}]};
+const SEC=[{k:'tf',name:'القسم الأول — صح أم خطأ',n:20},{k:'mcq',name:'القسم الثاني — اختيار من متعدد',n:20},{k:'essay',name:'القسم الثالث — سؤال مقالي',n:1}];
+let items=[],i=0,res=[];
+function build(){
+  items=[];
+  D.tf.forEach(x=>items.push({t:'tf',s:0,...x}));
+  D.mcq.forEach(x=>items.push({t:'mcq',s:1,...x}));
+  D.essay.forEach(x=>items.push({t:'essay',s:2,...x}));
+  res=items.map(()=>null);
+}
+const app=document.getElementById('app');
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function stats(){
+  let ok=0,ans=0;
+  res.forEach((r)=>{if(r&&r.scored){ans++;if(r.ok)ok++;}});
+  const per=[[0,0],[0,0],[0,0]];
+  res.forEach((r,idx)=>{if(r&&r.scored){per[items[idx].s][1]++;if(r.ok)per[items[idx].s][0]++;}});
+  return {ok,ans,per};
+}
+function chrome(){
+  const st=stats();
+  document.getElementById('score').textContent=st.ok+' صح';
+  const done=res.filter(Boolean).length;
+  document.getElementById('fill').style.width=Math.round(done/items.length*100)+'%';
+  document.getElementById('cnt').textContent='سؤال '+(i+1)+' من '+items.length;
+  document.getElementById('sect').textContent=SEC[items[Math.min(i,items.length-1)].s].name.replace(' — ',' · ');
+}
+function render(){
+  if(i>=items.length){return finish();}
+  const it=items[i];
+  chrome();
+  const c=el('<div class="card"></div>');
+  c.appendChild(el('<div><span class="sec">'+esc(SEC[it.s].name)+'</span><span class="qn">'+(it.t==='essay'?'مقالي':'سؤال '+it.n)+'</span></div>'));
+  const q=it.t==='essay'?it.q.join('<br><br>'):it.q;
+  c.appendChild(el('<div class="qt">'+esc(q).replace(/&lt;br&gt;&lt;br&gt;/g,'<br><br>')+'</div>'));
+  const box=el('<div></div>');
+  if(it.t==='tf'){
+    const w=el('<div class="btn two"></div>');
+    const bT=el('<button class="btn ghost">صح ✓</button>'),bF=el('<button class="btn ghost">خطأ ✗</button>');
+    bT.onclick=()=>answerTF(true,c,box,bT,bF);bF.onclick=()=>answerTF(false,c,box,bT,bF);
+    w.append(bT,bF);box.appendChild(w);
+  } else if(it.t==='mcq'){
+    if(it.opts&&it.opts.length){
+      const w=el('<div class="opts"></div>');
+      it.opts.forEach(o=>{const b=el('<button class="btn">'+esc(o)+'</button>');b.onclick=()=>answerMCQ(o,c,box,w,b);w.appendChild(b);});
+      box.appendChild(w);
+    } else {
+      const b=el('<button class="btn solid">شوف الإجابة</button>');
+      b.onclick=()=>revealMCQ(c,box,b);
+      box.appendChild(b);
+    }
+  } else {
+    const b=el('<button class="btn solid">شوف الحل</button>');
+    b.onclick=()=>revealEssay(c,box,b);
+    box.appendChild(b);
+  }
+  c.appendChild(box);
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function fb(c,ok,title,why){
+  const f=el('<div class="fb '+(ok?'ok':'bad')+'"><b>'+title+'</b>'+(why?'<div class="why">تعليل الدكتور: <em>'+esc(why)+'</em></div>':'')+'</div>');
+  c.appendChild(f);
+}
+function nextBtn(c,label){
+  const b=el('<button class="btn solid next">'+(label||'السؤال اللي بعده')+'</button>');
+  b.onclick=()=>{i++;if(i===20){sum(0);}else if(i===40){sum(1);}else{render();}};
+  c.appendChild(b);
+}
+function sum(s){
+  const st=stats(),p=st.per[s];
+  document.getElementById('fill').style.width=Math.round(i/items.length*100)+'%';
+  document.getElementById('cnt').textContent='خلصت '+SEC[s].name.split('—')[0].trim();
+  document.getElementById('sect').textContent='النتيجة';
+  document.getElementById('score').textContent=(st.per[0][0]+st.per[1][0])+' صح';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">'+esc(SEC[s].name)+'</div>'));
+  const pct=p[1]?Math.round(p[0]/p[1]*100):0;
+  c.appendChild(el('<div class="ring" style="--p:'+pct+'"><div>'+p[0]+'/'+p[1]+'</div></div>'));
+  c.appendChild(el('<div class="of">'+p[0]+' صح من '+p[1]+'</div>'));
+  const b=el('<button class="btn solid">كمّل للقسم اللي بعده</button>');
+  b.onclick=()=>render();
+  c.appendChild(b);
+  app.replaceChildren(c);window.scrollTo({top:0,behavior:'instant'});
+}
+function answerTF(v,c,box,bT,bF){
+  const it=items[i],ok=(v===it.a);
+  res[i]={ok,scored:true};
+  bT.classList.add('dim');bF.classList.add('dim');
+  (v?bT:bF).classList.add(ok?'ok':'bad');
+  (v?bF:bT).classList.remove('ghost');
+  (it.a?bT:bF).classList.add('ok');
+  fb(c,ok,ok?'إجابة صح ✓':'إجابة غلط ✗ — الصح: '+(it.a?'صح':'خطأ'),it.why);
+  chrome();nextBtn(c);
+}
+function answerMCQ(o,c,box,w,b){
+  const it=items[i],ok=(o===it.a);
+  res[i]={ok,scored:true};
+  [...w.children].forEach(x=>{x.classList.add('dim');if(x.textContent===it.a){x.classList.remove('dim');x.classList.add('ok');}});
+  if(!ok){b.classList.add('bad');}
+  fb(c,ok,ok?'صح ✓':'غلط ✗ — الإجابة الصح: '+it.a,it.why);
+  chrome();nextBtn(c);
+}
+function revealMCQ(c,box,b){
+  b.remove();
+  const it=items[i];
+  box.appendChild(el('<div class="sol"><div class="lbl">الإجابة النموذجية</div><div>'+esc(it.a)+'</div></div>'));
+  const w=el('<div class="btn two next"></div>');
+  const b1=el('<button class="btn ok">عرفتها ✓</button>'),b2=el('<button class="btn bad">غلطتها ✗</button>');
+  b1.onclick=()=>{res[i]={ok:true,scored:true};chrome();nextBtn(c);w.remove();};
+  b2.onclick=()=>{res[i]={ok:false,scored:true};chrome();nextBtn(c);w.remove();};
+  w.append(b1,b2);c.appendChild(w);
+}
+function revealEssay(c,box,b){
+  b.remove();
+  const it=items[i];
+  const s=el('<div class="sol"><div class="lbl">الحل النموذجي</div></div>');
+  it.sol.forEach(l=>s.appendChild(el('<div>'+esc(l)+'</div>')));
+  box.appendChild(s);
+  res[i]={ok:true,scored:false};
+  chrome();nextBtn(c,'خلّصت — شوف النتيجة');
+}
+function finish(){
+  const st=stats();
+  const tf=st.per[0],mcq=st.per[1];
+  const total=tf[0]+mcq[0],tot=40;
+  const p=Math.round(total/tot*100);
+  document.getElementById('fill').style.width='100%';
+  document.getElementById('cnt').textContent='خلصت الامتحان';
+  document.getElementById('sect').textContent='النتيجة';
+  document.getElementById('score').textContent=st.ok+' صح';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">النتيجة النهائية</div>'));
+  c.appendChild(el('<div class="ring" style="--p:'+p+'"><div>'+total+'/'+tot+'</div></div>'));
+  const rows=el('<div class="rows"></div>');
+  rows.appendChild(el('<div class="r"><span>صح أم خطأ</span><span>'+tf[0]+' من '+tf[1]+'</span></div>'));
+  rows.appendChild(el('<div class="r"><span>اختيار من متعدد</span><span>'+mcq[0]+' من '+mcq[1]+'</span></div>'));
+  rows.appendChild(el('<div class="r"><span>السؤال المقالي</span><span>اتقرأ ✓</span></div>'));
+  c.appendChild(rows);
+  const again=el('<button class="btn solid">أعد الامتحان من الأول</button>');
+  again.onclick=()=>{build();i=0;render();};
+  c.appendChild(again);
+  c.appendChild(el('<div class="note">الأسئلة وإجاباتها وتعليلاتها من ورقة الدكتور كما هي. الأسئلة اللي في الورقة من غير اختيارات مطبوعة، الإجابة بتظهرلك وتختار عرفتها ولا لأ.</div>'));
+  c.appendChild(el('<a class="btn ghost" style="text-align:center;margin-top:10px;text-decoration:none" href="https://muhammad-ai.vercel.app/">رجوع لمحمد AI</a>'));
+  c.appendChild(el('<div class="foot">بنك أسئلة — قوائم وتقارير مالية<br>المستوى الأول</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+build();render();
+</script>
+</body>
+</html>
