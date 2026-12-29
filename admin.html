@@ -15,6 +15,10 @@ dialog{background:#141416;color:#e2dfd9;border:1px solid var(--line);border-radi
 </style></head>
 <body><div class="w"><a href="/">← رجوع للموقع</a><h1>لوحة الأدمن</h1><div id="m" style="color:var(--mut)"></div>
 <div class="cards" id="cards"></div>
+<h2>امتحان مبادئ القانون ⚖️</h2>
+<div style="color:var(--mut);font-size:13px">كل طالب بيخلص امتحان <span dir="ltr">/exam-law-1</span> بيتسجل هنا باسمه ودرجته من ٦٥، الأحدث الأول.</div>
+<div class="cards" id="lwsum" style="margin-top:10px"></div>
+<div class="tw" style="margin-top:10px"><table><thead><tr><th>الاسم</th><th>الدرجة</th><th>صح / خطأ</th><th>اختيار من متعدد</th><th>النسبة</th><th>خلص امتحن امتي</th></tr></thead><tbody id="lwt"></tbody></table></div>
 <h2>صحة المزوّدين 🔌</h2>
 <div style="color:var(--mut);font-size:13px">آخر ٧ أيام من نفس بيانات <span dir="ltr">/api/providers</span>. التكلفة صفر معناها إن المزوّد مش بيعلن سعر لكل طلب على الخطة المجانية (Groq و Cloudflare و Gemini)، مش إن الخدمة مجانية للأبد؛ OpenRouter هو الوحيد اللي بيرجّع تكلفة، وموديلاتنا هناك :free فبترجع صفر.</div>
 <div class="cards" id="pvtot" style="margin-top:10px"></div>
@@ -117,7 +121,26 @@ document.getElementById('aiq').onkeydown=e=>{if(e.key==='Enter')aiAsk()};
 async function loadAnn(){try{const L=await J('/api/admin/ann');const w=document.getElementById('annl');w.innerHTML='';L.forEach(a=>{const d=el('div','box');d.append(el('div','',a.text),el('small','',D(a.created_at)+' · '+(a.active?'مفعّل':'متوقف')));const t=el('button','o',a.active?'سحب الإعلان':'إعادة تفعيل');t.onclick=async()=>{await J('/api/admin/ann/set',{id:a.id,active:!a.active});loadAnn()};const x=el('button','d','حذف');x.onclick=async()=>{if(confirm('حذف الإعلان؟')){await J('/api/admin/ann/del',{id:a.id});loadAnn()}};d.append(t,x);w.append(d)});if(!L.length)w.append(el('div','box','مفيش إعلانات.'))}catch(e){}}
 document.getElementById('annp').onclick=async()=>{const t=document.getElementById('annt').value.trim();if(!t)return;await J('/api/admin/ann/add',{text:t});document.getElementById('annt').value='';loadAnn()};
 async function loadRef(){try{const L=await J('/api/admin/referrals');const w=document.getElementById('rfl');w.innerHTML='';L.forEach(x=>{const d=el('div','box');d.append(el('div','',x.email+' · '+ar(x.count||0)+'/10'+(x.rewarded?' · 🎁 كسب الاشتراك المجاني':'')),el('small','','كود الدعوة: '+(x.code||'—')));w.append(d)});if(!L.length)w.append(el('div','box','مفيش إحالات لسه.'))}catch(e){}}
-loadAct();loadCh();loadAnn();loadRef();
+loadAct();loadCh();loadAnn();loadRef();loadLaw();
+async function loadLaw(){
+ const sum=document.getElementById('lwsum'),tb=document.getElementById('lwt');
+ if(!sum||!tb)return;
+ try{
+  const d=await J('/api/admin/law');const rows=(d&&Array.isArray(d.rows))?d.rows:[];
+  sum.innerHTML=[['محاولات',ar((d&&d.count)||0)],['متوسط الدرجة',ar((d&&d.avg)||0)+' / ٦٥'],['متوسط النسبة',ar((d&&d.avg_pct)||0)+'%'],['أعلى درجة',ar((d&&d.best)||0)+' / ٦٥']]
+   .map(a=>'<div class="c"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>').join('');
+  tb.innerHTML='';
+  rows.forEach(x=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td></td><td></td><td></td>';
+   tr.children[0].textContent=x.name;
+   tr.children[1].textContent=ar(x.score)+' / '+ar(x.total);
+   tr.children[2].textContent=ar(x.tf)+' / ٤٠';
+   tr.children[3].textContent=ar(x.mcq)+' / ٢٥';
+   tr.children[4].textContent=ar(x.pct)+'%';
+   tr.children[5].textContent=D(x.at);
+   tb.append(tr)});
+  if(!rows.length)tb.innerHTML='<tr><td colspan="6" style="color:var(--mut)">مفيش محاولات لسه.</td></tr>';
+ }catch(e){sum.innerHTML='';tb.innerHTML='<tr><td colspan="6" style="color:#d99">خطأ: '+e.message+'</td></tr>'}
+}
 
 const PVN={groq:'Groq',cf:'Cloudflare',or:'OpenRouter',gemini:'Gemini'};
 const RTA={chat:'محادثة عادية',code:'برمجة',heavy:'سؤال تقيل'};

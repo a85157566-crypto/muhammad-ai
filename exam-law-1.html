@@ -143,6 +143,7 @@ const D={"tf":[
 const SEC=[{k:'tf',name:'القسم الأول — صح أم خطأ',n:40},{k:'mcq',name:'القسم الثاني — اختيار من متعدد',n:25}];
 let items=[],i=0,res=[];
 let studentName='';
+let runLogged=false;
 try{studentName=sessionStorage.getItem('lawExamName')||'';}catch(e){}
 function normName(v){return String(v||'').replace(/\s+/g,' ').trim();}
 function build(){
@@ -150,6 +151,7 @@ function build(){
   D.tf.forEach(x=>items.push({t:'tf',s:0,...x}));
   D.mcq.forEach(x=>items.push({t:'mcq',s:1,...x}));
   res=items.map(()=>null);
+  runLogged=false;
 }
 const app=document.getElementById('app');
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
@@ -286,11 +288,18 @@ function certImage(name,score,tot,pct){
   txt('ورقة تدريب — أسئلة المراجعة النهائية',W-90,by+20,14,MUT,'400','right');
   return c.toDataURL('image/png');
 }
+/* تسجيل المحاولة عند شاشة النتيجة: مرة واحدة لكل محاولة، ولو التسجيل فشل الطالب مش بيشوف أي خطأ والنتيجة والشهادة بتظهر عادي */
+function logAttempt(name,tf,mcq,pct){
+  try{
+    fetch('/api/exam/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,tf:tf,mcq:mcq,pct:pct}),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
 function finish(){
   const st=stats();
   const tf=st.per[0],mcq=st.per[1];
   const total=tf[0]+mcq[0],tot=tf[1]+mcq[1];
   const p=tot?Math.round(total/tot*100):0;
+  if(!runLogged){runLogged=true;logAttempt(studentName,tf[0],mcq[0],p);}
   document.getElementById('fill').style.width='100%';
   document.getElementById('cnt').textContent='خلصت الامتحان';
   document.getElementById('sect').textContent='النتيجة';

@@ -1412,6 +1412,20 @@ module.exports=async(req,res)=>{
    const q2=rd?'?redirect_to='+encodeURIComponent(rd):'';
    const r=await fetch(E.SUPABASE_URL+'/auth/v1/signup'+q2,{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw2}),signal:AbortSignal.timeout(15000)});
    const j=await r.json().catch(()=>({}));return send(res,r.status,j)}
+  /* تسجيل محاولة امتحان مبادئ القانون (/exam-law-1): مفتوح من غير تسجيل دخول، والكتابة في قاعدة البيانات من خلال دالة محمية بس */
+  if(url==='/api/exam/log'&&req.method==='POST'){
+   const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';
+   const w0=rlim(ip0,'exl',30,3600000);if(w0)return send(res,429,{error:'too many'});
+   const b=await body(req).catch(()=>({}));
+   const nm=String((b&&b.name)||'').replace(/\s+/g,' ').trim().slice(0,80);
+   const tf=parseInt(b&&b.tf,10),mcq=parseInt(b&&b.mcq,10),pct=parseInt(b&&b.pct,10);
+   if(nm.length<2||!(tf>=0&&tf<=40)||!(mcq>=0&&mcq<=25))return send(res,400,{error:'bad request'});
+   try{
+    const r=await fetch(E.SUPABASE_URL+'/rest/v1/rpc/law_exam_log',{method:'POST',headers:{apikey:E.SUPABASE_ANON_KEY,Authorization:'Bearer '+E.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:nm,p_tf:tf,p_mcq:mcq,p_pct:Number.isFinite(pct)?pct:null}),signal:AbortSignal.timeout(6000)});
+    const j=await r.json().catch(()=>null);
+    return send(res,r.ok?200:502,{ok:!!(r.ok&&j&&j.ok)});
+   }catch(_){return send(res,502,{ok:false})}
+  }
   if(url.startsWith('/api/')){
    const t=(req.headers.authorization||'').replace(/^Bearer /,'');
    const [u,g]=await Promise.all([user(t),sb('/rest/v1/rpc/get_me',t,{method:'POST',body:'{}'}).catch(()=>null)]);
@@ -1685,6 +1699,7 @@ module.exports=async(req,res)=>{
     if(url==='/api/admin/quality'){const since=new Date(Date.now()-7*864e5).toISOString();let rows=await (await sb('/rest/v1/messages?select=role,content&role=eq.model&created_at=gte.'+since+'&limit=3000',t)).json().catch(()=>null);if(!Array.isArray(rows)){rows=await (await sb('/rest/v1/messages?select=role,content&role=eq.model&limit=2000',t)).json().catch(()=>null)}const A=Array.isArray(rows)?rows:[];const BAD=[['فشل المزوّد',/السيرفرات مزحومة|مش قادر أرد|حصلت مشكلة|الخدمة وقعت/],['اعتذار/رفض',/مش هقدر|مقدرش|مش متاح|مش مسموح|ما ينفعش|آسف|معلش/],['رد قصير جدًا',null]];const cats={};let empty=0,short=0,err=0;A.forEach(x=>{const c=String(x.content||'').trim();if(!c){empty++;return}if(c.length<25){short++;return}for(const [k,re] of BAD){if(re&&re.test(c)){cats[k]=(cats[k]||0)+1;break}}});if(short)cats['رد قصير جدًا']=short;return send(res,200,{window_days:7,total:A.length,empty,short,cats,note:'فحص آلي لردود البوت نفسها: فاضي، قصير جدًا، فشل مزوّد، اعتذار. مش بيقرأ كلام المستخدم.'})}
     if(url==='/api/admin/ann'){const r=await rpc('admin_announcements');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(url==='/api/admin/referrals'){const r=await rpc('admin_referrals');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
+    if(url==='/api/admin/law'){const r=await rpc('admin_law_attempts');return r.ok?send(res,200,r.j):send(res,500,{error:'sql',detail:r.j})}
     if(req.method==='POST'&&['/api/admin/convs','/api/admin/msgs','/api/admin/challenge','/api/admin/challenge/del'].includes(url)){const b=await body(req);const UU=/^[0-9a-f-]{36}$/i;let r;
      if(url==='/api/admin/convs'){if(!UU.test(String(b.uid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_convs',{uid:b.uid})}
      else if(url==='/api/admin/msgs'){if(!UU.test(String(b.cid||'')))return send(res,400,{error:'bad id'});r=await rpc('admin_msgs',{cid:b.cid})}
