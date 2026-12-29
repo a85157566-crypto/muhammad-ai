@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5c4a">
+<title>امتحان مبادئ القانون — الفرقة الأولى — تدريب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#eef1ec;color:#10241f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;font-size:17px;line-height:1.75;
+ -webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:9;background:linear-gradient(160deg,#0e5c4a,#0a3f33);color:#fff;padding:12px 16px 10px;box-shadow:0 6px 18px rgba(10,63,51,.25)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c65a,#f3dd8f);border-radius:99px;transition:width .35s ease}
+.meta{display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+main{padding:16px 14px 40px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 8px 26px rgba(16,36,31,.09);animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{display:inline-block;font-size:12.5px;font-weight:700;color:#0e5c4a;background:#e6f2ee;border-radius:99px;padding:3px 11px;margin-bottom:10px}
+.qn{float:left;font-size:12.5px;color:#7a8a86;font-weight:700}
+.qt{font-size:19px;font-weight:600;line-height:1.85;margin:6px 0 16px;clear:both}
+.opts{display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;border:1.5px solid #d7e0db;background:#fbfcfb;color:#10241f;border-radius:15px;padding:15px 14px;font-size:17px;font-weight:600;font-family:inherit;text-align:right;transition:transform .08s,background .15s,border-color .15s;cursor:pointer}
+.btn:active{transform:scale(.985)}
+.btn.two{display:flex;gap:12px}
+.btn.two>*{flex:1}
+.btn.solid{background:#0e5c4a;color:#fff;border-color:#0e5c4a}
+.btn.ghost{background:#fff;color:#0e5c4a;border-color:#bcd6cd}
+.btn.ok{background:#e8f6ee;border-color:#37a06a;color:#14663f}
+.btn.bad{background:#fdeceb;border-color:#d94b3f;color:#8f251c}
+.btn.dim{opacity:.55}
+.btn[disabled]{pointer-events:none}
+.fb{margin-top:14px;border-radius:15px;padding:13px 14px;font-size:16px;animation:in .2s ease both}
+.fb.ok{background:#eefaf2;border:1px solid #bfe6cf}
+.fb.bad{background:#fdf0ee;border:1px solid #f2c7c1}
+.fb b{display:block;margin-bottom:4px}
+.fb .why{color:#4a5c57;font-size:15.5px;margin-top:6px}
+.fb .why em{font-style:normal;font-weight:700;color:#8a5a00}
+.next{margin-top:14px}
+.sum{text-align:center}
+.sum .big{font-size:52px;font-weight:800;color:#0e5c4a;line-height:1.1;margin:6px 0}
+.sum .of{font-size:15px;color:#6b7d78;margin-bottom:14px}
+.ring{width:150px;height:150px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:conic-gradient(#0e5c4a calc(var(--p)*1%),#e3ece8 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;color:#0e5c4a}
+.rows{margin:8px 0 16px}
+.rows .r{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #eef3f1;font-size:16px}
+.rows .r:last-child{border:0}
+.rows .r span:last-child{font-weight:700;color:#0e5c4a}
+.foot{text-align:center;font-size:12.5px;color:#869691;margin-top:18px;line-height:1.7}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:15px;padding:12px 14px;font-size:15px;color:#6b5320;margin-top:12px}
+.certbox{margin:16px 0 6px;background:#f6faf8;border:1px solid #cfe3da;border-radius:16px;padding:14px 13px;text-align:right}
+.certh{font-weight:800;color:#0e5c4a;font-size:17px;margin-bottom:4px}
+.certs{font-size:13.5px;color:#6b7d78;margin:2px 0 8px;line-height:1.6}
+.certin{width:100%;padding:13px 14px;border-radius:13px;border:1.5px solid #cfe3da;background:#fff;color:#10241f;font:inherit;font-size:17px}
+.certin:focus{outline:none;border-color:#0e5c4a}
+.certout{margin-top:12px}
+.certimg{width:100%;height:auto;border-radius:12px;box-shadow:0 6px 20px rgba(16,36,31,.14);display:block}
+.enc{background:#eefaf2;border:1px solid #bfe6cf;border-radius:15px;padding:13px 14px;font-size:16px;color:#14663f;margin:12px 0 4px;line-height:1.8}
+.startline{font-size:15.5px;color:#4a5c57;margin:0 0 14px;line-height:1.8}
+.starterr{color:#8f251c;font-size:14.5px;margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><span class="brand">امتحان مبادئ القانون</span><span class="chip" id="score">0 صح</span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="meta"><span id="cnt">—</span><span id="sect">—</span></div>
+</div>
+<main id="app"></main>
+<script>
+const D={"tf":[
+{"n":1,"q":"مصدر القانون هو مجلس النواب (الدولة)، ومصدر الدين هو الله سبحانه وتعالى.","a":true,"why":"القانون مصدره مجلس النواب (الدولة)، والدين مصدره الله سبحانه وتعالى."},
+{"n":2,"q":"جزاء مخالفة قواعد الأخلاق هو الحبس أو الغرامة أو الإعدام.","a":false,"why":"جزاء مخالفة الأخلاق هو الاحتقار؛ الحبس والغرامة والإعدام جزاءات قانونية."},
+{"n":3,"q":"القانون يهتم بالسلوك الظاهر، بينما الأخلاق والدين يهتمتان بالنية.","a":true,"why":"نطاق القانون السلوك الظاهر فقط، أما الأخلاق والدين فنطاقهما النية."},
+{"n":4,"q":"الحق ميزة يمنحها القانون لشخص معين، تمكنه من السيطرة على شيء معين.","a":true,"why":"ده تعريف الحق في الورقة: ميزة يمنحها القانون لشخص معين تمكّنه من السيطرة على شيء معين."},
+{"n":5,"q":"القانون ينشئ الحق، ويحميه من التعدي عليه، وينظمه.","a":true,"why":"القانون بيعمل تلات حاجات للحق: ينشئه، ويحميه من التعدي، وينظمه."},
+{"n":6,"q":"الحق لا يرتبط بالقانون، فقد يوجد حق بلا قانون.","a":false,"why":"الحق مرتبط بالقانون؛ مفيش حق من غير قانون ينشئه ويحميه."},
+{"n":7,"q":"تنقسم الحقوق إلى ثلاثة أنواع: حقوق شخصية ومالية وسياسية.","a":false,"why":"الورقة بتعتبر حقوق الأسرة والحقوق السياسية من الحقوق الشخصية، والمالية نوع تاني؛ فالتقسيم مش كده."},
+{"n":8,"q":"الحق الشخصي لصيق بالشخص نفسه، ينشأ بمجرد ميلاده وينتهي بوفاته.","a":true,"why":"الحق الشخصي ملتصق بالشخص نفسه، بيبدأ بميلاده وبيخلص بوفاته."},
+{"n":9,"q":"يجوز للشخص التنازل عن حقه الشخصي، كالحق في الاسم.","a":false,"why":"الحق الشخصي (زي الحق في الاسم) ملتصق بالشخص، فمينفعش التنازل عنه."},
+{"n":10,"q":"الحق المالي لا يجوز التنازل عنه، ولا ينتقل من شخص إلى آخر.","a":false,"why":"الحق المالي هو اللي ينفع التنازل عنه وينتقل من شخص لآخر."},
+{"n":11,"q":"حقوق الأسرة والحقوق السياسية حقوق مالية يجوز التنازل عنها.","a":false,"why":"حقوق الأسرة والحقوق السياسية حقوق شخصية، ومينفعش التنازل عنها."},
+{"n":12,"q":"حق العمل يكون للشخص الذي يبلغ 18 سنة، وحق الزواج للشخص الذي يبلغ 21 سنة.","a":false,"why":"الورقة: حق العمل من 15 سنة، وحق الزواج من 18 سنة."},
+{"n":13,"q":"من شروط ممارسة الحق ألا يخالف القانون.","a":true,"why":"من شروط ممارسة الحق إنه ما يخالفش القانون."},
+{"n":14,"q":"يجوز ممارسة الحق ولو أدى إلى الإضرار بالآخرين.","a":false,"why":"من شروط ممارسة الحق إنه ما يسببش ضرر للآخرين."},
+{"n":15,"q":"يجوز للزوج الزواج من زوجة ثانية دون إعلان الزوجة الأولى.","a":false,"why":"لازم إعلان الزوجة الأولى قبل الزواج من تانية."},
+{"n":16,"q":"المرض العقلي يمنع الإنسان من ممارسة الحقوق المالية.","a":true,"why":"المرض العقلي بيمنع الإنسان من ممارسة حقوقه المالية."},
+{"n":17,"q":"يجوز للمجنون أن يبيع ويشتري ما دام المرض قائماً.","a":false,"why":"المجنون مينفعش يبيع ويشتري ما دام المرض موجود."},
+{"n":18,"q":"إذا ظل الشخص مفقوداً أكثر من سنة ولم يعد، تحكم المحكمة بوفاته.","a":true,"why":"لو الشخص ظل مفقود أكتر من سنة وما رجعش، المحكمة بتحكم بوفاته."},
+{"n":19,"q":"إذا عاد المفقود، تبقى أمواله بيد الورثة ولا تعود إليه.","a":false,"why":"لو المفقود رجع، أمواله بترجع له."},
+{"n":20,"q":"إذا عاد المفقود بعد زواج زوجته من غيره، تحكم المحكمة بصحة الزواج الثاني.","a":false,"why":"العبارة غلط: المحكمة مش بتحكم بصحة الزواج التاني لو المفقود رجع."},
+{"n":21,"q":"الأشخاص في القانون نوعان: الإنسان (الشخص الطبيعي) والشركة (الشخص المعنوي).","a":true,"why":"الأشخاص في القانون نوعين: الإنسان (شخص طبيعي) والشركة (شخص معنوي)."},
+{"n":22,"q":"الشخص الطبيعي يمنحه القانون الشخصية القانونية بمجرد الميلاد، وتنتهي بوفاته.","a":true,"why":"شخصية الإنسان القانونية بتبدأ بالميلاد وتنتهي بالوفاة."},
+{"n":23,"q":"الشخص المعنوي (الشركة) يمنحه القانون الشخصية القانونية بمجرد الميلاد فقط، دون تسجيل في السجل التجاري.","a":false,"why":"شخصية الشركة بتبدأ بميلادها وتسجيلها في السجل التجاري، مش بالميلاد بس."},
+{"n":24,"q":"الجنين (الحمل المستكن) يمنحه القانون حقاً في الميراث فقط، بشرط أن يولد حياً.","a":true,"why":"الجنين ليه حق في الميراث بس، وبشرط إنه يتولد حي."},
+{"n":25,"q":"لا يمنح القانون الجنين أي حق قبل الميلاد في أي حالة.","a":false,"why":"الجنين ليه حق في الميراث قبل الميلاد، بشرط إنه يتولد حي."},
+{"n":26,"q":"القانون مجموعة قواعد تنظم سلوك الأفراد داخل المجتمع، ويترتب على مخالفتها عقوبات.","a":true,"why":"ده تعريف القانون: قواعد بتنظم سلوك الأفراد، ومخالفتها ليها عقوبات."},
+{"n":27,"q":"يمكن أن يوجد قانون بدون مجتمع، ومجتمع بدون قانون.","a":false,"why":"مفيش قانون من غير مجتمع، ومفيش مجتمع من غير قانون."},
+{"n":28,"q":"القاعدة القانونية تطبق على عموم الأفراد، ولا تراعي الاعتبارات الشخصية.","a":true,"why":"القاعدة القانونية بتطبق على عموم الأفراد وما بتراعيش الاعتبارات الشخصية."},
+{"n":29,"q":"القاعدة القانونية عامة ومجردة تطبق على جميع الأفراد دون استثناء.","a":true,"why":"القاعدة القانونية عامة ومجردة، وبتطبق على الكل من غير استثناء."},
+{"n":30,"q":"القاعدة العامة تكون في مرحلة إنشاء القانون، والقاعدة المجردة في مرحلة تطبيقه.","a":false,"why":"العام والمجرد صفتين في نفس القاعدة، مش مرحلتين مختلفتين."},
+{"n":31,"q":"القاعدة القانونية ملزمة، والجزاء فيها يوقعه الشخص المخالف بنفسه.","a":false,"why":"القاعدة ملزمة، بس الجزاء بيوقعه غير المخالف — السلطة العامة."},
+{"n":32,"q":"يمكن تحديد نطاق تطبيق القاعدة القانونية من حيث الأشخاص أو الزمان أو المكان.","a":true,"why":"نطاق تطبيق القاعدة القانونية بيتحدد من حيث الأشخاص أو الزمان أو المكان."},
+{"n":33,"q":"القانون العام يطبق على فئة معينة، والقانون الخاص يطبق على عامة المجتمع.","a":false,"why":"العكس: القانون العام بيطبق على عامة المجتمع، والخاص على فئة معينة."},
+{"n":34,"q":"يتم نشر القانون في الجريدة الرسمية خلال 3 أشهر من تاريخ الإصدار.","a":false,"why":"النشر في الجريدة الرسمية شرط لنفاذ القانون، لكن الورقة ما ذكرتش مدة 3 أشهر."},
+{"n":35,"q":"السلطة التشريعية مسؤولة عن وضع وإصدار القوانين وتتشكل في مجلس النواب.","a":true,"why":"السلطة التشريعية هي اللي بتضع وتصدر القوانين، وبتتشكل في مجلس النواب."},
+{"n":36,"q":"السلطة التنفيذية مسؤولة عن تطبيق القوانين وتتشكل في مجلس القضاء.","a":false,"why":"السلطة المسؤولة عن تطبيق القوانين هي القضائية، مش التنفيذية."},
+{"n":37,"q":"الدستور هو القانون الأعلى والأساسي في الدولة، ولا يجوز أن يكون للدولة أكثر من دستور.","a":true,"why":"الدستور هو القانون الأعلى والأساسي، ومفيش دستورين لدولة واحدة."},
+{"n":38,"q":"اللوائح تصدر من السلطة التنفيذية، وتعتبر تشريعاً فرعياً ملزماً للجميع.","a":true,"why":"اللوائح بتصدرها السلطة التنفيذية، وبتعتبر تشريع فرعي ملزم للجميع."},
+{"n":39,"q":"العرف أقوى من القانون العادي، ويجب تطبيقه قبله.","a":false,"why":"العرف مصدر تاني للتشريع ومش أقوى من القانون العادي، فمينفعش يتطبق قبله."},
+{"n":40,"q":"العرف قانون غير مكتوب، ويصعب إثباته، وله ركنان: ركن مادي وركن معنوي.","a":true,"why":"العرف قانون غير مكتوب وصعب إثباته، وله ركن مادي (اعتياد الناس) وركن معنوي (الشعور بالإلزام)."}
+],"mcq":[
+{"n":1,"q":"الحق هو:","opts":["اتفاق بين شخصين فقط","ميزة يمنحها القانون لشخص معين، تمكنه من السيطرة على شيء معين","قاعدة أخلاقية لا جزاء عليها","سلطة يمنحها القاضي للشخص"],"a":"ميزة يمنحها القانون لشخص معين، تمكنه من السيطرة على شيء معين","why":"الحق ميزة يمنحها القانون لشخص معين تمكّنه من السيطرة على شيء معين، مش اتفاق ولا قاعدة أخلاقية."},
+{"n":2,"q":"مصدر قواعد القانون هو:","opts":["الله سبحانه وتعالى","العرف فقط","مجلس النواب (الدولة)","الضمير الفردي"],"a":"مجلس النواب (الدولة)","why":"مصدر قواعد القانون مجلس النواب (الدولة)؛ الله سبحانه وتعالى مصدر الدين."},
+{"n":3,"q":"الجزاء الذي يترتب على مخالفة قواعد الدين هو:","opts":["الحبس","الغرامة","الاحتقار","جزاء دنيوي وفي الآخرة"],"a":"جزاء دنيوي وفي الآخرة","why":"جزاء مخالفة قواعد الدين جزاء دنيوي وفي الآخرة؛ الحبس والغرامة جزاء قانوني، والاحتقار جزاء أخلاقي."},
+{"n":4,"q":"علاقة القانون بالحق تتمثل في أن القانون:","opts":["ينشئ الحق فقط","يحمي الحق فقط","لا علاقة له بالحق","ينشئ الحق ويحميه وينظمه"],"a":"ينشئ الحق ويحميه وينظمه","why":"القانون ينشئ الحق ويحميه وينظمه، مش حاجة واحدة بس."},
+{"n":5,"q":"الحق الشخصي:","opts":["يرتبط بمال الشخص","ينتقل من شخص إلى آخر","ينشأ بمجرد ميلاد الإنسان وينتهي بوفاته","يجوز التنازل عنه"],"a":"ينشأ بمجرد ميلاد الإنسان وينتهي بوفاته","why":"الحق الشخصي بيبدأ بميلاد الإنسان وبيخلص بوفاته، وملتصق بالشخص."},
+{"n":6,"q":"أنواع الحماية في القانون هي:","opts":["التعدي على الشخص، والتعدي على العقد، والتعدي على الشقة","التعدي على المال فقط","الحماية الجنائية فقط","لا توجد أنواع للحماية"],"a":"التعدي على الشخص، والتعدي على العقد، والتعدي على الشقة","why":"أنواع الحماية في الورقة: التعدي على الشخص (جسدي)، والتعدي على العقد (مالي)، والتعدي على الشقة (أسري)."},
+{"n":7,"q":"أي الحقوق الآتية يعتبر حقاً مالياً؟","opts":["الحق في الاسم","الحق في الجنسية","الحق في البيع والشراء","الحق في النسب"],"a":"الحق في البيع والشراء","why":"الحق في البيع والشراء حق مالي؛ الاسم والجنسية والنسب حقوق شخصية."},
+{"n":8,"q":"لا يجوز التنازل عن الحقوق السياسية وحقوق الأسرة لأنها:","opts":["حقوق مالية","حقوق شخصية","حقوق عينية","حقوق عرفية"],"a":"حقوق شخصية","why":"حقوق الأسرة والسياسية حقوق شخصية، عشان كده مينفعش التنازل عنها."},
+{"n":9,"q":"السن المطلوب لممارسة حق العمل هو:","opts":["7 سنوات","15 سنة","18 سنة","21 سنة"],"a":"15 سنة","why":"سن حق العمل 15 سنة، وحق الزواج 18 سنة."},
+{"n":10,"q":"السن المطلوب لممارسة حق الزواج هو:","opts":["15 سنة","18 سنة","21 سنة","25 سنة"],"a":"18 سنة","why":"سن حق الزواج 18 سنة."},
+{"n":11,"q":"إذا خالف الشخص سن 21 عاماً في تعاقد، فإن العقد:","opts":["صحيح","موقوف","باطل، ما عدا العمل والزواج","قابل للتنازل"],"a":"باطل، ما عدا العمل والزواج","why":"العقد باطل لو الشخص خالف سن 21، ما عدا العمل والزواج."},
+{"n":12,"q":"لا يجوز الزواج من الزوجة الثانية إلا:","opts":["بعد مرور سنة","بعد إعلان الزوجة الأولى","بموافقة المحكمة","دون أي قيود"],"a":"بعد إعلان الزوجة الأولى","why":"لازم إعلان الزوجة الأولى قبل الزواج من تانية."},
+{"n":13,"q":"المرض العقلي الذي يصيب الإنسان:","opts":["لا يؤثر في ممارسة حقوقه","يمنعه من ممارسة الحقوق المالية","يلغي شخصيته القانونية","يمنعه من الحق في الاسم"],"a":"يمنعه من ممارسة الحقوق المالية","why":"المرض العقلي بيمنع الإنسان من ممارسة حقوقه المالية."},
+{"n":14,"q":"إذا ظل الشخص مفقوداً أكثر من سنة ولم يعد، فإن المحكمة:","opts":["لا تفعل شيئاً","تحكم بحبسه","تحكم بوفاته","تعيده إلى أهله"],"a":"تحكم بوفاته","why":"لو المفقود ظل أكتر من سنة وما رجعش، المحكمة بتحكم بوفاته."},
+{"n":15,"q":"الشخص المعنوي (الشركة) تبدأ شخصيته القانونية:","opts":["بمجرد الميلاد فقط","عند الوفاة","عند الإفلاس","بمجرد الميلاد والتسجيل في السجل التجاري"],"a":"بمجرد الميلاد والتسجيل في السجل التجاري","why":"شخصية الشركة بتبدأ بميلادها وتسجيلها في السجل التجاري."},
+{"n":16,"q":"الجنين (الحمل المستكن) يمنحه القانون:","opts":["كل الحقوق الشخصية","الحق في الميراث فقط، بشرط أن يولد حياً","الحق في الجنسية فقط","لا حق له مطلقاً"],"a":"الحق في الميراث فقط، بشرط أن يولد حياً","why":"الجنين حقه في الميراث فقط، وبشرط إنه يتولد حي."},
+{"n":17,"q":"من خصائص القاعدة القانونية أنها:","opts":["شخصية تطبق على فرد واحد","غير ملزمة","عامة ومجردة تطبق على جميع الأفراد دون استثناء","لا جزاء عليها"],"a":"عامة ومجردة تطبق على جميع الأفراد دون استثناء","why":"القاعدة القانونية عامة ومجردة، وبتطبق على جميع الأفراد دون استثناء."},
+{"n":18,"q":"الجزاء في القاعدة القانونية يوقعه:","opts":["الشخص المخالف بنفسه","المجني عليه","الشهود","السلطة العامة على من يخالفها"],"a":"السلطة العامة على من يخالفها","why":"الجزاء بيوقعه السلطة العامة على اللي يخالفها."},
+{"n":19,"q":"الشخص الذي يبلغ 21 سنة (سن الرشد) في حالة التعدي الجسدي عليه:","opts":["لا عقاب ولا جنح","أحداث","عقاب كامل (إعدام، سجن)","تعويض مدني فقط"],"a":"عقاب كامل (إعدام، سجن)","why":"اللي عنده 21 سنة (سن الرشد) عقابه كامل: إعدام أو سجن."},
+{"n":20,"q":"السلطة المسؤولة عن تطبيق القوانين هي:","opts":["التشريعية","التنفيذية","التأسيسية","القضائية"],"a":"القضائية","why":"السلطة القضائية هي المسؤولة عن تطبيق القوانين."},
+{"n":21,"q":"الحكومة تتكون من:","opts":["مجلس النواب فقط","رئيس الدولة والوزراء","مجلس القضاء","الشعب"],"a":"رئيس الدولة والوزراء","why":"الحكومة بتتكون من رئيس الدولة والوزراء."},
+{"n":22,"q":"التشريع الأعلى في الدولة هو:","opts":["القانون العادي","اللوائح","العرف","الدستور (التشريع الأساسي)"],"a":"الدستور (التشريع الأساسي)","why":"الدستور (التشريع الأساسي) هو التشريع الأعلى في الدولة."},
+{"n":23,"q":"اللوائح:","opts":["يصدرها مجلس النواب","هي الدستور","تصدرها السلطة التنفيذية وتعتبر تشريعاً فرعياً","غير ملزمة للأفراد"],"a":"تصدرها السلطة التنفيذية وتعتبر تشريعاً فرعياً","why":"اللوائح بتصدرها السلطة التنفيذية، وبتعتبر تشريع فرعي."},
+{"n":24,"q":"من شروط العرف أنه:","opts":["يكون حديثاً","يكون مكتوباً","يصدر من السلطة التشريعية","يكون قديماً مستمراً متكرراً ولا يخالف النظام العام"],"a":"يكون قديماً مستمراً متكرراً ولا يخالف النظام العام","why":"من شروط العرف: يكون قديم مستمر متكرر، وما يخالفش النظام العام."},
+{"n":25,"q":"من أنواع العرف:","opts":["العرف العام والخاص والشامل والمهني والإقليمي","العرف المكتوب وغير المكتوب","العرف المدني والجنائي","العرف الدستوري فقط"],"a":"العرف العام والخاص والشامل والمهني والإقليمي","why":"أنواع العرف: عام وخاص وشامل ومهني وإقليمي."}
+]};
+const SEC=[{k:'tf',name:'القسم الأول — صح أم خطأ',n:40},{k:'mcq',name:'القسم الثاني — اختيار من متعدد',n:25}];
+let items=[],i=0,res=[];
+let studentName='';
+try{studentName=sessionStorage.getItem('lawExamName')||'';}catch(e){}
+function normName(v){return String(v||'').replace(/\s+/g,' ').trim();}
+function build(){
+  items=[];
+  D.tf.forEach(x=>items.push({t:'tf',s:0,...x}));
+  D.mcq.forEach(x=>items.push({t:'mcq',s:1,...x}));
+  res=items.map(()=>null);
+}
+const app=document.getElementById('app');
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function stats(){
+  let ok=0,ans=0;
+  res.forEach((r)=>{if(r&&r.scored){ans++;if(r.ok)ok++;}});
+  const per=[[0,0],[0,0]];
+  res.forEach((r,idx)=>{if(r&&r.scored){per[items[idx].s][1]++;if(r.ok)per[items[idx].s][0]++;}});
+  return {ok,ans,per};
+}
+function chrome(){
+  const st=stats();
+  document.getElementById('score').textContent=st.ok+' صح';
+  const done=res.filter(Boolean).length;
+  document.getElementById('fill').style.width=Math.round(done/items.length*100)+'%';
+  document.getElementById('cnt').textContent='سؤال '+(i+1)+' من '+items.length;
+  document.getElementById('sect').textContent=SEC[items[Math.min(i,items.length-1)].s].name.replace(' — ',' · ');
+}
+function render(){
+  if(i>=items.length){return finish();}
+  const it=items[i];
+  chrome();
+  const c=el('<div class="card"></div>');
+  c.appendChild(el('<div><span class="sec">'+esc(SEC[it.s].name)+'</span><span class="qn">سؤال '+it.n+'</span></div>'));
+  c.appendChild(el('<div class="qt">'+esc(it.q)+'</div>'));
+  const box=el('<div></div>');
+  if(it.t==='tf'){
+    const w=el('<div class="btn two"></div>');
+    const bT=el('<button class="btn ghost">صح ✓</button>'),bF=el('<button class="btn ghost">خطأ ✗</button>');
+    bT.onclick=()=>answerTF(true,c,bT,bF);bF.onclick=()=>answerTF(false,c,bT,bF);
+    w.append(bT,bF);box.appendChild(w);
+  } else {
+    const w=el('<div class="opts"></div>');
+    it.opts.forEach(o=>{const b=el('<button class="btn">'+esc(o)+'</button>');b.onclick=()=>answerMCQ(o,c,w,b);w.appendChild(b);});
+    box.appendChild(w);
+  }
+  c.appendChild(box);
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function fb(c,ok,title,why){
+  const f=el('<div class="fb '+(ok?'ok':'bad')+'"><b>'+title+'</b>'+(why?'<div class="why">التعليل: <em>'+esc(why)+'</em></div>':'')+'</div>');
+  c.appendChild(f);
+}
+function nextBtn(c,label){
+  const b=el('<button class="btn solid next">'+(label||'السؤال اللي بعده')+'</button>');
+  b.onclick=()=>{i++;if(i===40){sum(0);}else if(i>=items.length){finish();}else{render();}};
+  c.appendChild(b);
+}
+function sum(s){
+  const st=stats(),p=st.per[s];
+  document.getElementById('fill').style.width=Math.round(i/items.length*100)+'%';
+  document.getElementById('cnt').textContent='خلصت '+SEC[s].name.split('—')[0].trim();
+  document.getElementById('sect').textContent='النتيجة';
+  document.getElementById('score').textContent=(st.per[0][0]+st.per[1][0])+' صح';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">'+esc(SEC[s].name)+'</div>'));
+  const pct=p[1]?Math.round(p[0]/p[1]*100):0;
+  c.appendChild(el('<div class="ring" style="--p:'+pct+'"><div>'+p[0]+'/'+p[1]+'</div></div>'));
+  c.appendChild(el('<div class="of">'+p[0]+' صح من '+p[1]+'</div>'));
+  const b=el('<button class="btn solid">كمّل للقسم اللي بعده</button>');
+  b.onclick=()=>render();
+  c.appendChild(b);
+  app.replaceChildren(c);window.scrollTo({top:0,behavior:'instant'});
+}
+function answerTF(v,c,bT,bF){
+  const it=items[i],ok=(v===it.a);
+  res[i]={ok,scored:true};
+  bT.classList.add('dim');bF.classList.add('dim');
+  (v?bT:bF).classList.add(ok?'ok':'bad');
+  (it.a?bT:bF).classList.add('ok');
+  fb(c,ok,ok?'إجابة صح ✓':'إجابة غلط ✗ — الصح: '+(it.a?'صح ✓':'خطأ ✗'),it.why);
+  chrome();nextBtn(c);
+}
+function answerMCQ(o,c,w,b){
+  const it=items[i],ok=(o===it.a);
+  res[i]={ok,scored:true};
+  [...w.children].forEach(x=>{x.classList.add('dim');if(x.textContent===it.a){x.classList.remove('dim');x.classList.add('ok');}});
+  if(!ok){b.classList.add('bad');}
+  fb(c,ok,ok?'صح ✓':'غلط ✗ — الإجابة الصح: '+it.a,it.why);
+  chrome();nextBtn(c);
+}
+const PASS=80; // نسبة الشهادة
+const CERT_FONT='"Noto Naskh Arabic","Noto Sans Arabic","Traditional Arabic","Geeza Pro","Segoe UI",Tahoma,serif';
+function arD(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function todayAr(){try{return new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});}catch(e){return new Date().toLocaleDateString('ar');}}
+function nameLines(x,name,maxW,startSize,minSize){
+  let size=startSize;
+  const fits=(t,sz)=>{x.font='700 '+sz+'px '+CERT_FONT;return x.measureText(t).width<=maxW;};
+  while(size>minSize&&!fits(name,size))size-=2;
+  if(fits(name,size))return {lines:[name],size};
+  const words=name.split(/\s+/);
+  let best=null;
+  for(let k=1;k<words.length;k++){
+    const a=words.slice(0,k).join(' '),b=words.slice(k).join(' ');
+    let sz=size;
+    while(sz>minSize&&(!fits(a,sz)||!fits(b,sz)))sz-=2;
+    if(fits(a,sz)&&fits(b,sz)){best={lines:[a,b],size:sz};break;}
+  }
+  return best||{lines:[name],size:minSize};
+}
+function certImage(name,score,tot,pct){
+  const W=1000,H=707,D=2;
+  const c=document.createElement('canvas');c.width=W*D;c.height=H*D;
+  const x=c.getContext('2d');x.scale(D,D);x.direction='rtl';
+  const INK='#10241f',GRN='#0e5c4a',GOLD='#c9a227',MUT='#6b7d78';
+  const txt=(t,cx,cy,size,color,weight,align)=>{x.font=(weight||'400')+' '+size+'px '+CERT_FONT;x.fillStyle=color||INK;x.textAlign=align||'center';x.textBaseline='alphabetic';x.fillText(t,cx,cy);};
+  x.fillStyle='#fffdf6';x.fillRect(0,0,W,H);
+  x.strokeStyle=GOLD;x.lineWidth=5;x.strokeRect(22,22,W-44,H-44);
+  x.strokeStyle=GRN;x.lineWidth=1.5;x.strokeRect(38,38,W-76,H-76);
+  x.fillStyle=GOLD;
+  [[22,22],[W-22,22],[22,H-22],[W-22,H-22]].forEach(function(pt){x.beginPath();x.arc(pt[0],pt[1],7,0,7);x.fill();});
+  txt('محمد AI',W/2,110,26,GRN,'700');
+  txt('منصة المذاكرة الذكية للطلاب',W/2,140,17,MUT);
+  txt('شهادة تقدير',W/2,225,58,INK,'700');
+  x.strokeStyle=GOLD;x.lineWidth=3;x.beginPath();x.moveTo(W/2-90,250);x.lineTo(W/2+90,250);x.stroke();
+  txt('تشهد منصة محمد AI بأن الطالب/الطالبة',W/2,305,21,MUT);
+  const nl=nameLines(x,name,W-200,60,34);
+  const y=nl.size>=52?385:370;
+  nl.lines.forEach(function(ln,i){txt(ln,W/2,y+i*(nl.size+10),nl.size,GRN,'700');});
+  const afterY=y+(nl.lines.length-1)*(nl.size+10)+62;
+  txt('قد أتمّ بنجاح امتحان',W/2,afterY,21,MUT);
+  txt('مبادئ القانون — الفرقة الأولى',W/2,afterY+44,32,INK,'700');
+  txt('بنتيجة '+arD(score)+' من '+arD(tot)+' درجة — '+arD(pct)+'٪',W/2,afterY+88,24,GRN,'700');
+  const by=H-85;
+  x.beginPath();x.arc(120,by,34,0,7);x.fillStyle=GRN;x.fill();
+  x.beginPath();x.arc(120,by,34,0,7);x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  x.fillStyle='#fff';x.font='700 34px '+CERT_FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('M',120,by+2);
+  x.textBaseline='alphabetic';
+  txt('محمد AI',168,by-6,22,GRN,'700','left');
+  txt('muhammad-ai.vercel.app',168,by+20,14,MUT,'400','left');
+  txt('التاريخ: '+todayAr(),W-90,by-6,17,MUT,'400','right');
+  txt('ورقة تدريب — أسئلة المراجعة النهائية',W-90,by+20,14,MUT,'400','right');
+  return c.toDataURL('image/png');
+}
+function finish(){
+  const st=stats();
+  const tf=st.per[0],mcq=st.per[1];
+  const total=tf[0]+mcq[0],tot=tf[1]+mcq[1];
+  const p=tot?Math.round(total/tot*100):0;
+  document.getElementById('fill').style.width='100%';
+  document.getElementById('cnt').textContent='خلصت الامتحان';
+  document.getElementById('sect').textContent='النتيجة';
+  document.getElementById('score').textContent=total+' صح';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">النتيجة النهائية</div>'));
+  c.appendChild(el('<div class="ring" style="--p:'+p+'"><div>'+total+'/'+tot+'</div></div>'));
+  const rows=el('<div class="rows"></div>');
+  rows.appendChild(el('<div class="r"><span>صح أم خطأ</span><span>'+tf[0]+' من '+tf[1]+'</span></div>'));
+  rows.appendChild(el('<div class="r"><span>اختيار من متعدد</span><span>'+mcq[0]+' من '+mcq[1]+'</span></div>'));
+  c.appendChild(rows);
+  if(p>=PASS){
+    const box=el('<div class="certbox"></div>');
+    box.appendChild(el('<div class="certh">🏅 شهادة تقدير باسم '+esc(studentName)+'</div>'));
+    box.appendChild(el('<div class="certs">درجتك '+total+' من '+tot+' ('+p+'٪) — عدّت حد الشهادة ('+PASS+'٪)</div>'));
+    const url=certImage(studentName,total,tot,p);
+    const img=el('<img class="certimg" alt="شهادة تقدير من محمد AI">');img.src=url;box.appendChild(img);
+    const dl=el('<a class="btn solid" style="text-align:center;text-decoration:none;margin-top:12px">نزّل الشهادة صورة 📥</a>');
+    dl.href=url;dl.download='muhammad-ai-certificate-law.png';
+    box.appendChild(dl);
+    box.appendChild(el('<div class="certs">لو التحميل مش شغال، اضغط مطوّل على الصورة واحفظها في الصور.</div>'));
+    c.appendChild(box);
+  } else {
+    c.appendChild(el('<div class="enc">شدّ حيلك 💪 لسه فاضل شوية وتوصل لدرجة الشهادة ('+PASS+'٪). راجع الأسئلة اللي غلطتها وارجع جرّب تاني — كل محاولة بتفرق.</div>'));
+  }
+  const again=el('<button class="btn solid">أعد الامتحان من الأول</button>');
+  again.onclick=function(){build();i=0;render();};
+  c.appendChild(again);
+  c.appendChild(el('<div class="note">الأسئلة وإجاباتها من ورقة الدكتور «أسئلة المراجعة النهائية» كما هي. سطر «التعليل» إضافة من محمد AI لشرح سبب الإجابة.</div>'));
+  c.appendChild(el('<a class="btn ghost" style="text-align:center;margin-top:10px;text-decoration:none" href="https://muhammad-ai.vercel.app/">رجوع لمحمد AI</a>'));
+  c.appendChild(el('<div class="foot">بنك أسئلة — مبادئ القانون<br>الفرقة الأولى</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function startScreen(){
+  document.getElementById('fill').style.width='0%';
+  document.getElementById('cnt').textContent='قبل ما تبدأ';
+  document.getElementById('sect').textContent='مبادئ القانون · الفرقة الأولى';
+  document.getElementById('score').textContent='0 صح';
+  const c=el('<div class="card start"></div>');
+  c.appendChild(el('<div class="sec">امتحان مبادئ القانون — الفرقة الأولى</div>'));
+  c.appendChild(el('<div class="qt" style="font-size:24px;margin-top:4px">اكتب اسمك ويلا نبدأ 📝</div>'));
+  c.appendChild(el('<div class="startline">٤٠ سؤال صح/خطأ + ٢٥ اختيار من متعدد — تصحيح فوري وتعليل بعد كل سؤال.</div>'));
+  const inp=el('<input class="certin" id="stname" type="text" maxlength="60" placeholder="اسمك بالكامل" autocomplete="name" enterkeyhint="go">');
+  inp.value=studentName||'';
+  c.appendChild(inp);
+  const err=el('<div class="starterr"></div>');
+  const go=el('<button class="btn solid" style="margin-top:10px">ابدأ الامتحان</button>');
+  const start=function(){
+    const nm=normName(inp.value);
+    if(nm.length<3){err.textContent='اكتب اسمك الأول (3 حروف على الأقل) عشان نبدأ.';inp.focus();return;}
+    studentName=nm;
+    try{sessionStorage.setItem('lawExamName',nm);}catch(e){}
+    build();i=0;render();
+  };
+  go.onclick=start;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();start();}});
+  c.appendChild(go);c.appendChild(err);
+  c.appendChild(el('<div class="note">الاسم ده هو اللي بيطلع على شهادة التقدير لو جبت '+PASS+'٪ أو أكتر في آخر الامتحان.</div>'));
+  c.appendChild(el('<div class="foot">بنك أسئلة — مبادئ القانون<br>الفرقة الأولى</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(function(){try{inp.focus();}catch(e){}},150);
+}
+startScreen();
+</script>
+</body>
+</html>
