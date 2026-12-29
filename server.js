@@ -1415,7 +1415,7 @@ module.exports=async(req,res)=>{
   /* تسجيل محاولة امتحان مبادئ القانون (/exam-law-1): مفتوح من غير تسجيل دخول، والكتابة في قاعدة البيانات من خلال دالة محمية بس */
   if(url==='/api/exam/log'&&req.method==='POST'){
    const ip0=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'x';
-   const w0=rlim(ip0,'exl',30,3600000);if(w0)return send(res,429,{error:'too many'});
+   const w0=rlim(ip0,'exl',120,3600000);if(w0)return send(res,429,{error:'too many'});
    const b=await body(req).catch(()=>({}));
    const nm=String((b&&b.name)||'').replace(/\s+/g,' ').trim().slice(0,80);
    const tf=parseInt(b&&b.tf,10),mcq=parseInt(b&&b.mcq,10),pct=parseInt(b&&b.pct,10);
