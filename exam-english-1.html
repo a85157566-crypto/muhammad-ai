@@ -403,7 +403,7 @@ function confetti(){
 function certBlock(score,tot,pct){
   const box=el('<div class="certbox"></div>');
   box.innerHTML='<div class="certh">🏅 شهادة تقدير باسم '+esc(studentName)+'</div>'+
-    '<div class="certs">درجتك '+score+' من '+tot+' ('+pct+'٪) — عدّيت حد الشهادة ('+PASS+'٪). الشهادة جاهزة تحت، تقدر تنزّلها صورة وتحتفظ بيها.</div>';
+    '<div class="certs">درجتك '+score+' من '+tot+' ('+pct+'%) — عدّيت حد الشهادة ('+PASS+'%). الشهادة جاهزة تحت، تقدر تنزّلها صورة وتحتفظ بيها.</div>';
   const img=el('<img class="certimg" alt="شهادة تقدير من محمد AI" style="opacity:.35">');
   box.appendChild(img);
   const dl=el('<a class="btn solid sm" style="text-align:center;text-decoration:none;margin-top:12px;display:none">نزّل الشهادة صورة 📥</a>');
@@ -429,14 +429,14 @@ function resultScreen(){
   const c=el('<div class="card sum"></div>');
   c.appendChild(el('<div class="sec">النتيجة النهائية</div>'));
   c.appendChild(el('<div class="ring" style="--p:'+p+'"><div>'+total+'/'+tot+'</div></div>'));
-  c.appendChild(el('<div class="of">'+total+' صح من '+tot+' سؤال — '+p+'٪</div>'));
+  c.appendChild(el('<div class="of">'+total+' صح من '+tot+' سؤال — '+p+'%</div>'));
   const rows=el('<div class="rows"></div>');
   rows.innerHTML='<div class="r"><span>صح / خطأ</span><span>'+st.tf[0]+' من '+st.tf[1]+'</span></div>'+
    '<div class="r"><span>اختيار من متعدد</span><span>'+st.mcq[0]+' من '+st.mcq[1]+'</span></div>';
   c.appendChild(rows);
   if(p>=90)c.appendChild(el('<div class="enc">ما شاء الله يا '+esc(studentName)+' 🎉 مستواك ممتاز — إنت جاهز للامتحان.</div>'));
   else if(p>=PASS)c.appendChild(el('<div class="enc">كويس يا '+esc(studentName)+' 👏 عدّيت حد الشهادة — راجع الغلطات وارجع جرّب تاني لو عايز ترفع درجتك.</div>'));
-  else c.appendChild(el('<div class="enc">شدّ حيلك 💪 لسه فاضل شوية لحد الشهادة ('+PASS+'٪). راجع الجمل اللي غلطت فيها في الورقة وارجع جرّب — كل محاولة بتفرق.</div>'));
+  else c.appendChild(el('<div class="enc">شدّ حيلك 💪 لسه فاضل شوية لحد الشهادة ('+PASS+'%). راجع الجمل اللي غلطت فيها في الورقة وارجع جرّب — كل محاولة بتفرق.</div>'));
   if(p>=PASS)c.appendChild(certBlock(total,tot,p));
   const ask=el('<div class="ask"></div>');
   ask.innerHTML='<h3>تحب تحل الجزء المقالي؟</h3><p>Study well: مقارنة CEO/CFO، مقارنة B2B/B2C، خطوتين من خطوات الإدارة، والـ CV وأقسامه.<br>بتكتب إجابتك، وبعدها بيظهرلك الإجابة النموذجية وتقارن بنفسك. الدرجة النهائية بتفضل من الصح/الغلط والاختيار من متعدد.</p>';
@@ -522,9 +522,9 @@ function essayDone(){
   c.appendChild(el('<div class="of">إجاباتك اللي حسّيتها قريبة من النموذجية</div>'));
   if(near===ESSAY.length)c.appendChild(el('<div class="enc">تمام يا '+esc(studentName)+' 🎉 المقالي مغطّى كله.</div>'));
   else c.appendChild(el('<div class="enc">راجع الأسئلة اللي مش قريب منها وحاول تكتبها بجملة أو اتنين من الإجابة النموذجية — دي أكتر حاجات بتيجي في الامتحان.</div>'));
-  c.appendChild(el('<div class="rows"><div class="r"><span>درجتك النهائية (صح/غلط + اختيار من متعدد)</span><span>'+total+' من '+tot+' — '+p+'٪</span></div></div>'));
+  c.appendChild(el('<div class="rows"><div class="r"><span>درجتك النهائية (صح/غلط + اختيار من متعدد)</span><span>'+total+' من '+tot+' — '+p+'%</span></div></div>'));
   if(p>=PASS)c.appendChild(certBlock(total,tot,p));
-  else c.appendChild(el('<div class="note">الجزء المقالي مش بيزوّد الدرجة — الشهادة بتطلع لما تعدّي '+PASS+'٪ في الأسئلة الموضوعية. جرّب الامتحان تاني.</div>'));
+  else c.appendChild(el('<div class="note">الجزء المقالي مش بيزوّد الدرجة — الشهادة بتطلع لما تعدّي '+PASS+'% في الأسئلة الموضوعية. جرّب الامتحان تاني.</div>'));
   const b=el('<button class="btn ghost" style="margin-top:14px">رجوع للنتيجة</button>');
   b.onclick=resultScreen;
   c.appendChild(b);
