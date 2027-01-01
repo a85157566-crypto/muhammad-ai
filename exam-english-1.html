@@ -381,7 +381,7 @@ function drawCert(name,score,tot,pct){
   x.fillStyle=MUT;x.font='400 15px '+UI;x.fillText('التاريخ',340,H-66);
   // فوتر
 
-  return cv.toDataURL('image/png');
+  return cv.toDataURL('image/jpeg',0.94);
 }
 function confetti(){
   const w=el('<div class="confetti"></div>');
@@ -414,7 +414,7 @@ function certBlock(score,tot,pct){
     try{await Promise.all([document.fonts.load('700 60px Amiri'),document.fonts.load('700 40px "Cormorant Garamond"')]);}catch(e){}
     const url=drawCert(studentName,score,tot,pct);
     img.src=url;img.style.opacity='1';
-    dl.href=url;dl.download='muhammad-ai-certificate-english-1.png';dl.style.display='block';
+    dl.href=url;dl.download='muhammad-ai-certificate-english-1.jpg';dl.style.display='block';
   })();
   return box;
 }
