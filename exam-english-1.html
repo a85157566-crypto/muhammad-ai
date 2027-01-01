@@ -364,7 +364,7 @@ function drawCert(name,score,tot,pct){
   x.lineWidth=1;x.beginPath();x.arc(sx,sy,54,0,7);x.stroke();
   x.fillStyle=GOLD;x.font='700 12px '+EN;x.textAlign='center';x.textBaseline='middle';
   const ring='MUHAMMAD AI · CERTIFIED';
-  const sp=0.104, a0=-Math.PI/2-((ring.length-1)*sp)/2;
+  const sp=0.104, a0=-((ring.length-1)*sp)/2;
   [...ring].forEach((ch,k)=>{x.save();x.translate(sx,sy);x.rotate(a0+k*sp);x.fillText(ch,0,-46);x.restore();});
   x.fillStyle=GREEN;x.font='700 34px '+UI;x.fillText('M',sx,sy+2);
   x.fillStyle=GOLD;x.font='600 11px '+EN;x.fillText('2026/2027',sx,sy+26);
