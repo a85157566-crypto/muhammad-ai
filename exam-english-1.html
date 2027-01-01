@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d31">
+<title>امتحان English 1 — الفرقة الأولى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#eef1ec;color:#10241f;font-family:Cairo,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;font-size:17px;line-height:1.75;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:9;background:linear-gradient(160deg,#0b3d31,#082a22);color:#fff;padding:11px 16px 9px;box-shadow:0 6px 18px rgba(8,42,34,.28)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:700;font-size:15.5px;letter-spacing:.2px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin:9px 0 7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c65a,#f7e6a6);border-radius:99px;transition:width .3s ease}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;opacity:.88}
+main{padding:16px 14px 44px;max-width:660px;margin:0 auto}
+.card{background:#fff;border-radius:22px;padding:20px 17px 16px;box-shadow:0 10px 30px rgba(16,36,31,.10);animation:in .26s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{display:inline-block;font-size:12.5px;font-weight:700;color:#0b3d31;background:#e6f2ee;border-radius:99px;padding:3px 11px;margin-bottom:10px}
+.qn{float:left;font-size:12.5px;color:#7a8a86;font-weight:700;font-family:Cairo,sans-serif}
+.qt{font-size:18.5px;font-weight:600;line-height:1.9;margin:6px 0 16px;clear:both}
+.qt.en{direction:ltr;text-align:left;font-family:Cairo,"Segoe UI",sans-serif;font-size:17.5px;line-height:1.75}
+.opts{display:flex;flex-direction:column;gap:10px}
+.btn{display:block;width:100%;border:1.5px solid #d7e0db;background:#fbfcfb;color:#10241f;border-radius:16px;padding:14px;font-size:16.5px;font-weight:600;font-family:inherit;text-align:right;transition:transform .08s,background .15s,border-color .15s;cursor:pointer;line-height:1.6}
+.btn:active{transform:scale(.985)}
+.btn.en{direction:ltr;text-align:left;font-weight:600}
+.btn.two{display:flex;gap:12px}
+.btn.two>*{flex:1;text-align:center}
+.btn.solid{background:#0b3d31;color:#fff;border-color:#0b3d31}
+.btn.solid:active{background:#082a22}
+.btn.ghost{background:#fff;color:#0b3d31;border-color:#bcd6cd}
+.btn.pick{background:#e6f2ee;border-color:#0b3d31;box-shadow:inset 0 0 0 1px #0b3d31}
+.btn.dim{opacity:.5}
+.btn.sm{padding:11px;font-size:15px}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav .btn{flex:1}
+.sum{text-align:center}
+.sum .big{font-size:54px;font-weight:900;color:#0b3d31;line-height:1.1;margin:4px 0 2px}
+.sum .of{font-size:15px;color:#6b7d78;margin-bottom:12px}
+.ring{width:168px;height:168px;border-radius:50%;margin:8px auto 12px;display:grid;place-items:center;background:conic-gradient(#0b3d31 calc(var(--p)*1%),#e3ece8 0);position:relative}
+.ring:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(11,61,49,.22)}
+.ring div{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:32px;font-weight:900;color:#0b3d31}
+.rows{margin:10px 0 16px}
+.rows .r{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #eef3f1;font-size:15.5px}
+.rows .r:last-child{border:0}
+.rows .r span:last-child{font-weight:700;color:#0b3d31}
+.foot{text-align:center;font-size:12.5px;color:#869691;margin-top:18px;line-height:1.7}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:15px;padding:12px 14px;font-size:14.5px;color:#6b5320;margin-top:12px;line-height:1.75}
+.enc{background:#eefaf2;border:1px solid #bfe6cf;border-radius:16px;padding:14px;font-size:16px;color:#14663f;margin:12px 0 4px;line-height:1.8}
+.startline{font-size:15.5px;color:#4a5c57;margin:0 0 14px;line-height:1.85}
+.starterr{color:#8f251c;font-size:14.5px;margin-top:8px;min-height:18px}
+.certin{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #cfe3da;background:#fff;color:#10241f;font:inherit;font-size:17px}
+.certin:focus{outline:none;border-color:#0b3d31;box-shadow:0 0 0 3px rgba(11,61,49,.08)}
+.ask{background:linear-gradient(165deg,#0b3d31,#123f34);color:#fff;border-radius:22px;padding:20px 17px;text-align:center;margin-top:14px}
+.ask h3{margin:0 0 6px;font-size:20px}
+.ask p{margin:0 0 14px;font-size:14.5px;opacity:.88;line-height:1.8}
+.ask .btn{background:#fff;color:#0b3d31;border-color:#fff;margin-bottom:9px;font-weight:700}
+.ask .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);margin-bottom:0}
+.qhead{font-size:13px;font-weight:700;color:#0b3d31;margin:0 0 6px}
+.qen{font-size:16.5px;font-weight:700;line-height:1.7;margin:0 0 12px;direction:ltr;text-align:left}
+textarea.certin{min-height:130px;resize:vertical;line-height:1.8;font-size:16px;direction:ltr;text-align:left}
+.model{background:#f6faf8;border:1px solid #cfe3da;border-radius:16px;padding:14px;margin:12px 0;font-size:15px;line-height:1.9}
+.model b{color:#0b3d31}
+.model ul{margin:6px 0 0;padding-inline-start:20px}
+.model li{margin-bottom:4px}
+.model .en{direction:ltr;text-align:left;display:block;color:#10241f}
+.selfq{font-size:15px;color:#4a5c57;margin:6px 0 10px}
+.certbox{margin:16px 0 6px;background:#f6faf8;border:1px solid #cfe3da;border-radius:18px;padding:14px 13px}
+.certh{font-weight:800;color:#0b3d31;font-size:17px;margin-bottom:4px}
+.certs{font-size:13.5px;color:#6b7d78;margin:2px 0 8px;line-height:1.65}
+.certimg{width:100%;height:auto;border-radius:14px;box-shadow:0 8px 24px rgba(16,36,31,.16);display:block}
+.badge{display:inline-flex;align-items:center;gap:7px;background:#e6f2ee;color:#0b3d31;border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><span class="brand">امتحان English 1</span><span class="chip" id="stage">الفرقة الأولى</span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="meta"><span id="cnt">—</span><span id="sect">—</span></div>
+</div>
+<main id="app"></main>
+<script>
+/* محتوى المراجعة النهائية — English 1 (Business English) · الفرقة الأولى
+   كل جملة وسؤال زي ورقة المراجعة بالظبط، والإجابة من مفتاح الإجابة في نفس الورقة.
+   [الجملة, صح؟ 1/0, التعليل بالمصري] */
+const TF=[
+["Who directly interact with the actual workers: Supervisors and coordinators.",1,"المشرفين والمنسقين هما اللي بيتعاملوا مباشرة مع العمال."],
+["Promotion includes a variety of activities such as advertising and sales promotions.",1,"الترويج بيشمل إعلانات وعروض بيع."],
+["Conceptual skills: ability for more abstract thinking, formulating ideas and analyses a problem.",1,"ده تعريف المهارات الفكرية بالظبط."],
+["Responsible for making managerial decisions: CEO.",1,"الـ CEO هو اللي بياخد القرارات الإدارية."],
+["Direct marketing: is when a company sells its products directly to customers.",1,"بيع للعميل على طول من غير وسيط."],
+["مجتهد: Team Leader.",0,"hardworking معناها مجتهد، مش Team Leader."],
+["Guerrilla marketing: is a type of marketing that uses creative, usual, and high-cost ideas.",0,"الصح: أفكار غير عادية ورخيصة (unusual وlow cost)."],
+["Mechanistic structure: has rectangular shape.",1,"شكله مستطيل وطويل."],
+["Mechanistic structure: is more creative.",0,"الإبداع في الهيكل العضوي (organic)."],
+["Efficiency: performing activities with minimum wastage of time and optimum usage of resources.",1,"أقل هدر للوقت وأحسن استخدام للموارد."],
+["The product should seek to fulfil an absence in the market and fulfil consumer demand.",1,"المنتج بيسد نقص في السوق ويلبي طلب المستهلك."],
+["Currency in circulation means العملة المتداولة.",1,"ده معناها بالظبط."],
+["When establishing a price, companies must consider the unit cost price only.",0,"لازم كمان تراعي المنافسة والطلب."],
+["مجتهد: Team Leader.",0,"جملة مكررة زي رقم ٦ — ونفس الحكم: غلط."],
+["Efficiency: performing activities with maximum wastage of time and optimum usage of resources.",0,"الكفاءة = أقل هدر، مش أكبر هدر."],
+["He works as the head of the organization: LLM.",0,"الصح TLM (أو CEO) — الـ LLM ده مدير تشغيلي."],
+["Organizational structure: it is like a map that simply explains how your company works.",1,"الهيكل التنظيمي زي خريطة للشركة."],
+["Mechanistic structure is highly formalized.",1,"الميكانيكي رسمي جداً."],
+["Organic structure is called flat structure also.",1,"بيتسمى كمان الهيكل المسطح."],
+["Span of control: نطاق الإشراف means how many employees a manager supervises.",1,"المدير بيشرف على كام موظف."],
+["Casual talking likes whatsapp is called 'Informal Communication'.",1,"الكلام العادي زي الواتساب = تواصل غير رسمي."],
+["Matrix structure: employees have four managers.",0,"عندهم اتنين: وظيفي ومشروع."],
+["The place should seek to fulfil an absence in the market and fulfil consumer demand.",0,"ده شغل الـ product، مش المكان."],
+["Company will sell the product through a physical storefront only.",0,"فيه بيع أونلاين كمان."],
+["Competitive advantage makes a company worse than its competitors.",0,"بتخليها أقوى، مش أضعف."],
+["Sellers create demand, while buyers generate supply.",0,"العكس: المشترين طلب والبايعين عرض."],
+["The CFO is MLM.",0,"الـ CFO من الإدارة العليا (c-suite)، مش وسطى."],
+["Banknote means ورقة نقدية.",1,"Banknote = ورقة نقدية."],
+["Currency in circulation means العملة المتداولة.",1,"صح — والورقة نفسها سايباها من غير علامة."],
+["Efficiency is the extent to which someone or something is successful towards meeting the desired outcome.",0,"ده تعريف effectiveness مش efficiency."],
+["Organizing is to motivate workers to perform better at their tasks.",0,"التحفيز ده leading مش organizing."],
+["Technical skills are the ability to understand the nature of the work itself, knowledge of tools and methods related to the field.",1,"فهم طبيعة الشغل وأدواته."],
+["Human skills are the ability to work well with people.",1,"الشغل كويس مع الناس."],
+["Top level manager is the professional who comes in c-suit positions, he works as the head of the organization.",1,"c-suite ورئيس المنظمة."],
+["Middle level managers they are operational managers who directly interact with the actual employees of the organization like supervisors.",0,"دول lower-level managers."],
+["Reliable means شخص مهمل.",0,"Reliable = موثوق، مش مهمل."],
+["Hardworking person means سريع التعلم.",1,"الورقة حاكمة عليها صح — والأدق إن hardworking = مجتهد."]
+];
+/* [السؤال, الاختيارات, رقم الإجابة الصح (0=A), التعليل] */
+const MCQ=[
+["The process of managing organizational resources to make the achievement of predetermined goals.",["Management","Making plans","Efficiency","Leading"],0,"إدارة موارد المنظمة للوصول لأهداف محددة."],
+["Refers to the act of performing activities with minimum wastage of time and optimum usage of resources.",["Effectiveness","Efficiency","Organizing","Monitoring"],1,"أقل هدر للوقت وأحسن استخدام للموارد."],
+["It is the extent to which someone or something is successful towards meeting the desired outcome.",["Efficiency","Management process","Effectiveness","Organizing"],2,"مدى تحقيق الهدف المطلوب."],
+["Is a professional who takes a leadership role in an organization and manages a team or employees.",["Owner","Manager","Leader","Professor"],1,"اللي بيقود فريق ويدير موظفين = manager."],
+["Is the professional who comes in c-suite positions, he works as the head of the organization.",["Top level manager","Middle level manager","Lower-level manager","COO"],0,"رئيس الشركة = top level manager."],
+["They are operational managers who directly interact with the actual employees of the organization like supervisors.",["Top level manager","Middle level manager","Lower-level manager"],2,"مديرين تشغيليين = lower-level."],
+["It is the extent to which someone or something is successful towards meeting the desired outcome.",["Efficiency","Effectiveness","Marketing","Controlling"],1,"تحقيق الهدف = effectiveness."],
+["Is a professional who takes a leadership role in an organization and manages a team or employees.",["Manager","Chairman","Owner","Vice Chairman"],0,"Manager."],
+["Is the professional who comes in c-suite positions, he works as the head of the organization.",["MLM","LLM","COO","TLM"],3,"TLM — مش الـ COO."],
+["The ability to understand the nature of the work itself, knowledge of tools and methods related to the field.",["Conceptual skills","Human skills","Technical skills","Interpersonal skills"],2,"المهارات الفنية."],
+["Cold calling means:",["الاتصال بالعميل","مقابلة العميل","الاتصال بالقسم","الاتصال بالموظف"],0,"الاتصال بالعميل."],
+["Healthcare and education follow:",["Mechanistic structure","Flat structure","Organic structure","Organizational structure"],2,"الهيكل العضوي — مرن ومتخصص."],
+["Is where buyers and sellers can meet to facilitate the exchange or transaction of goods and services:",["Store fronts","Shopping mall","(A) and (B)","Market"],3,"السوق."],
+["In such markets, buyers purchase goods and services through internet:",["Store fronts","Market","Non-physical markets","Physical markets"],2,"السوق غير المادي."],
+["They work under top managers, they are responsible for setting plans and guiding department people:",["TLM","MLM","LLM","CEO"],1,"المديرين المتوسطين."],
+["The ability to think strategically and see the 'big picture':",["Conceptual skills","Technical skills","None of them","Managerial skills"],0,"المهارات الفكرية."],
+["HR managers:",["LLM","TLM","None of them","MLM"],2,"HR مدير staff — مش من التلاتة دول."],
+["Is an executive responsible for managing a company's overall operations:",["Functional manager","Staff manager","General manager","COO"],3,"COO."],
+["Is a manager who provides specialized support, advice, and services:",["Functional manager","Staff manager","General manager","COO"],1,"Staff manager."],
+["The ability to work well with people, motivating the team, solving conflicts:",["Human skills","Technical skills","None of them","Managerial skills"],0,"المهارات الإنسانية."],
+["Farmer's market:",["سوق المزارعين","سوق البضائع المستعملة","سوق حر","سوق شعبي"],0,"سوق المزارعين."],
+["Target audience:",["الهدف الوظيفي","الموظف المطلوب","الجمهور المستهدف","الموظف المرشح"],2,"الجمهور المستهدف."],
+["Win-win situation:",["ربح الصفقة","وضع يحقق الفائدة للطرفين","صافي الربح","تحقيق الهدف"],1,"الفائدة للطرفين."],
+["It is a flexible and decentralized structure with low levels of formalization:",["Organic structure","Mechanistic structure","Bureaucratic structure","Map structure"],0,"الهيكل العضوي."],
+["Emails, meetings and reports:",["Casual talking","Informal communication","Coordination","Formal communication"],3,"تواصل رسمي."],
+["Refers to an item or items the business plans to offer to customers:",["Promotions","Place","Product","Price"],2,"المنتج."]
+];
+/* الجزء المقالي — Study well: إجابة الطالب + الإجابة النموذجية للمقارنة الذاتية */
+const ESSAY=[
+{q:"Compare between CEO and CFO.",ar:"قارن بين الـ CEO والـ CFO.",
+ model:[["CEO","Chief Executive Officer — the highest-ranking person in a company or other institution, responsible for taking managerial decisions."],["CFO","Chief Financial Officer — responsible for the financial affairs of a company or other institution, responsible for taking financial decisions."]],
+ arModel:"الـ CEO أعلى منصب في الشركة وبياخد القرارات الإدارية، والـ CFO مسؤول عن الشؤون المالية وبياخد القرارات المالية."},
+{q:"Compare between B2B and B2C.",ar:"قارن بين B2B والـ B2C.",
+ model:[["B2B (Business Marketing)","Refers to the sale of either products or services or both by one organization to other organizations."],["B2C (Consumer Marketing)","Refers to the transaction of goods and services between organizations and customers."]],
+ arModel:"B2B بيع من شركة لشركة، والـ B2C بيع من الشركة للعميل الأخير."},
+{q:"Define (2 only) of the management process.",ar:"عرّف اتنين بس من خطوات العملية الإدارية.",
+ model:[["1 · Planning","A detailed action plan for business goals with expected results (increased sales)."],["2 · Organizing","Arranging people, materials, machines, equipment and money to achieve set objectives."],["3 · Leading","Related to motivating people / workers to perform better at their tasks."],["4 · Controlling","Deals with measuring and monitoring performance against the past targets."]],
+ arModel:"اختار أي اتنين: التخطيط (خطة عمل مفصلة للأهداف) — التنظيم (ترتيب الناس والآلات والفلوس) — القيادة (تحفيز العمال) — الرقابة (قياس الأداء)."},
+{q:"Define CV and write its sections.",ar:"عرّف الـ CV واكتب أقسامه.",
+ model:[["Definition","A CV is a document that provides a detailed summary of a person's education, work experience, skills and achievements."],["Sections","Personal Information · Career Objective · Education · Work Experience · Skills · Languages · Training Courses · Hobbies."]],
+ arModel:"الـ CV مستند فيه ملخص تفصيلي لتعليمك وخبرتك ومهاراتك وإنجازاتك، وأقسامه: المعلومات الشخصية، الهدف الوظيفي، التعليم، الخبرة، المهارات، اللغات، الكورسات، الهوايات."}
+];
+</script>
+<script>
+const app=document.getElementById('app');
+const PASS=80;                       // نسبة الشهادة
+const LETTERS=['A','B','C','D'];
+let items=[],ans=[],i=0,studentName='',essayTexts=[''],essayScore=[],mode='exam',certUrl='';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
+function hasAr(s){return /[\u0600-\u06FF]/.test(s);}
+function build(){
+  items=[];ans=[];
+  TF.forEach((x,k)=>items.push({t:'tf',s:0,n:k+1,q:x[0],a:x[1],why:x[2]}));
+  MCQ.forEach((x,k)=>items.push({t:'mcq',s:1,n:k+1,q:x[0],opts:x[1],a:x[2],why:x[3]}));
+}
+function chrome(){
+  const done=ans.filter(x=>x!==null&&x!==undefined).length;
+  document.getElementById('fill').style.width=Math.round(done/items.length*100)+'%';
+  document.getElementById('cnt').textContent='سؤال '+(i+1)+' من '+items.length;
+  document.getElementById('sect').textContent=items[i]?(items[i].s?'اختيار من متعدد':'صح / خطأ'):'—';
+  document.getElementById('stage').textContent='الفرقة الأولى';
+}
+function stats(){
+  let tf=[0,0],mcq=[0,0];
+  items.forEach((it,k)=>{const v=ans[k];const p=it.s?mcq:tf;p[1]++;if(v!==null&&v!==undefined&&v===it.a)p[0]++;});
+  return {tf,mcq,total:tf[0]+mcq[0],of:tf[1]+mcq[1]};
+}
+function startScreen(){
+  document.getElementById('fill').style.width='0%';
+  document.getElementById('cnt').textContent='قبل ما تبدأ';
+  document.getElementById('sect').textContent='Business English';
+  document.getElementById('stage').textContent='الفرقة الأولى';
+  const c=el('<div class="card"></div>');
+  c.innerHTML='<div class="sec">امتحان English 1 — الفرقة الأولى</div>'+
+   '<div class="qt" style="font-size:23px;margin-top:2px">اكتب اسمك الأول ويلا نبدأ 📘</div>'+
+   '<div class="startline">٣٧ سؤال صح/خطأ + ٢٦ اختيار من متعدد = ٦٣ سؤال على المنهج كله، من ورقة المراجعة النهائية.<br>النتيجة بتظهر في الآخر بس — وفي الآخر كمان تختار إذا كنت عايز تحل الجزء المقالي (Study well) ولا لأ.</div>';
+  const inp=el('<input class="certin" id="stname" type="text" maxlength="60" placeholder="اسمك (زي ما تحب يطلع على الشهادة)" autocomplete="name" enterkeyhint="go">');
+  c.appendChild(inp);
+  const err=el('<div class="starterr"></div>');
+  const go=el('<button class="btn solid" style="margin-top:10px">يلا نبدأ</button>');
+  const start=function(){
+    const nm=inp.value.replace(/\s+/g,' ').trim();
+    if(nm.length<2){err.textContent='اكتب اسمك الأول (حرفين على الأقل) عشان نبدأ.';inp.focus();return;}
+    studentName=nm;
+    try{sessionStorage.setItem('eng1ExamName',nm);}catch(e){}
+    mode='exam';i=0;build();render();
+  };
+  go.onclick=start;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();start();}});
+  c.appendChild(go);c.appendChild(err);
+  c.appendChild(el('<div class="note">مفيش تصحيح ولا درجة بتظهر وإنت بتحل — جاوب على راحتك، والنتيجة والشهادة في الآخر. الاسم ده هو اللي بيطلع على شهادة التقدير.</div>'));
+  c.appendChild(el('<div class="foot">محمد AI · مساعدك الدراسي<br>Business English · Final Revision 2026/2027</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(()=>{try{inp.focus();}catch(e){}},160);
+}
+function render(){
+  if(i>=items.length)return resultScreen();
+  const it=items[i];chrome();
+  const c=el('<div class="card"></div>');
+  const head=el('<div><span class="sec">'+(it.s?'اختيار من متعدد':'صح / خطأ')+'</span><span class="qn">سؤال '+it.n+(it.s?'':(' من '+TF.length))+'</span></div>');
+  c.appendChild(head);
+  c.appendChild(el('<div class="qt'+(hasAr(it.q)?'':' en')+'">'+esc(it.q)+'</div>'));
+  if(it.t==='tf'){
+    const w=el('<div class="btn two"></div>');
+    const bT=el('<button class="btn ghost">صح ✓</button>'),bF=el('<button class="btn ghost">غلط ✗</button>');
+    if(ans[i]===1)bT.classList.add('pick');
+    if(ans[i]===0)bF.classList.add('pick');
+    const pick=v=>{ans[i]=v;i++;render();};
+    bT.onclick=()=>pick(1);bF.onclick=()=>pick(0);
+    w.append(bT,bF);c.appendChild(w);
+  }else{
+    const w=el('<div class="opts"></div>');
+    const rtlOpts=hasAr(it.opts[0]);
+    it.opts.forEach((o,k)=>{
+      const b=el('<button class="btn'+(rtlOpts?'':' en')+(ans[i]===k?' pick':'')+'">'+(rtlOpts?'':'<b style="color:#0b3d31;margin-inline-end:8px">'+LETTERS[k]+'</b>')+esc(o)+'</button>');
+      b.onclick=()=>{ans[i]=k;i++;render();};
+      w.appendChild(b);
+    });
+    c.appendChild(w);
+  }
+  const nav=el('<div class="nav"></div>');
+  const back=el('<button class="btn ghost sm">↩ السؤال اللي فات</button>');
+  back.onclick=()=>{if(i>0){i--;render();}};
+  if(i===0)back.classList.add('dim');
+  nav.appendChild(back);
+  const skip=el('<button class="btn ghost sm">سيبه دلوقتي ←</button>');
+  skip.onclick=()=>{if(ans[i]===undefined)ans[i]=null;i++;render();};
+  nav.appendChild(skip);
+  c.appendChild(nav);
+  c.appendChild(el('<div class="foot">'+ans.filter(x=>x!==null&&x!==undefined).length+' من '+items.length+' اتحل</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+</script>
+<script>
+const AR='"Amiri","Noto Naskh Arabic","Traditional Arabic",serif';
+const EN='"Cormorant Garamond",Georgia,"Times New Roman",serif';
+const UI='Cairo,"Segoe UI",Tahoma,sans-serif';
+function arD(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function todayAr(){try{return new Date().toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'});}catch(e){return new Date().toLocaleDateString('ar');}}
+function track(x,t,cx,cy,size,color,font,sp,weight){
+  x.save();x.font=(weight||'600')+' '+size+'px '+font;x.fillStyle=color;x.textAlign='left';x.textBaseline='alphabetic';
+  const w=t.split('').reduce((a,ch)=>a+x.measureText(ch).width+sp,0)-sp;
+  let px=cx-w/2;for(const ch of t){x.fillText(ch,px,cy);px+=x.measureText(ch).width+sp;}
+  x.restore();
+}
+function runsRTL(x,cx,runs,cy){
+  const gap=11;
+  const ws=runs.map(r=>{x.font=r[1]+' '+r[2]+'px '+r[3];return x.measureText(r[0]).width;});
+  const total=ws.reduce((a,b)=>a+b,0)+gap*(runs.length-1);
+  let px=cx+total/2;
+  x.textAlign='right';x.textBaseline='alphabetic';
+  runs.forEach((r,k)=>{x.font=r[1]+' '+r[2]+'px '+r[3];x.fillStyle=r[4];x.fillText(r[0],px,cy);px-=ws[k]+gap;});
+  x.textAlign='center';
+}
+function fitName(x,name,maxW,start,min){
+  const fits=(t,s)=>{x.font='700 '+s+'px '+AR;return x.measureText(t).width<=maxW;};
+  let s=start;while(s>min&&!fits(name,s))s-=2;
+  if(fits(name,s))return{t:[name],s};
+  const w=name.split(/\s+/);let best=null;
+  for(let k=1;k<w.length;k++){
+    const a=w.slice(0,k).join(' '),b=w.slice(k).join(' ');let z=s;
+    while(z>min&&(!fits(a,z)||!fits(b,z)))z-=2;
+    if(fits(a,z)&&fits(b,z)){best={t:[a,b],s:z};break;}
+  }
+  return best||{t:[name],s:min};
+}
+function drawCert(name,score,tot,pct){
+  const W=1400,H=990,D=2;
+  const cv=document.createElement('canvas');cv.width=W*D;cv.height=H*D;
+  const x=cv.getContext('2d');x.scale(D,D);
+  const GOLD='#b8912f',GOLD2='#e3c66b',GREEN='#0b3d31',INK='#132a24',MUT='#6f817b',CREAM='#fffdf5';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fffef9');g.addColorStop(.5,CREAM);g.addColorStop(1,'#f8f2e2');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rg=x.createRadialGradient(W/2,-120,80,W/2,120,760);
+  rg.addColorStop(0,'rgba(227,198,107,.28)');rg.addColorStop(1,'rgba(227,198,107,0)');
+  x.fillStyle=rg;x.fillRect(0,0,W,H);
+  // خلفية خطوط رقيقة (نقشة أمان)
+  x.save();x.globalAlpha=.035;x.strokeStyle=GREEN;x.lineWidth=1;
+  for(let k=0;k<13;k++){x.beginPath();x.arc(W/2,H/2-40,330+k*26,0,7);x.stroke();}
+  x.restore();
+  // الإطار
+  x.strokeStyle=GOLD;x.lineWidth=6;x.strokeRect(30,30,W-60,H-60);
+  x.strokeStyle='rgba(184,145,47,.45)';x.lineWidth=1.4;x.strokeRect(46,46,W-92,H-92);
+  x.strokeStyle='rgba(11,61,49,.35)';x.lineWidth=1;x.strokeRect(54,54,W-108,H-108);
+  // أركان
+  const corner=(cx,cy,sx,sy)=>{
+    x.save();x.translate(cx,cy);x.scale(sx,sy);
+    x.strokeStyle=GOLD;x.lineWidth=2.2;
+    x.beginPath();x.moveTo(0,64);x.lineTo(0,0);x.lineTo(64,0);x.stroke();
+    x.beginPath();x.moveTo(10,84);x.quadraticCurveTo(10,10,84,10);x.stroke();
+    x.fillStyle=GOLD2;x.beginPath();x.moveTo(22,22);x.lineTo(30,10);x.lineTo(38,22);x.lineTo(30,34);x.closePath();x.fill();
+    x.restore();
+  };
+  corner(62,62,1,1);corner(W-62,62,-1,1);corner(62,H-62,1,-1);corner(W-62,H-62,-1,-1);
+  // اللوجو
+  x.save();x.beginPath();x.arc(W/2,116,30,0,7);x.fillStyle=GREEN;x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  x.fillStyle='#fff';x.font='700 32px '+UI;x.textAlign='center';x.textBaseline='middle';x.fillText('M',W/2,118);x.restore();
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle=GREEN;x.font='700 26px '+UI;x.fillText('محمد AI',W/2,182);
+  x.fillStyle=MUT;x.font='400 17px '+UI;x.fillText('منصة المذاكرة الذكية للطلاب',W/2,208);
+  x.fillStyle='rgba(111,129,123,.85)';x.font='400 14px '+UI;x.fillText('muhammad-ai.vercel.app',W/2,232);
+  // العنوان
+  x.fillStyle=GREEN;x.font='700 78px '+AR;x.fillText('شهادة تقدير',W/2,318);
+  track(x,'CERTIFICATE OF ACHIEVEMENT',W/2,356,21,GOLD,EN,5,'600');
+  x.strokeStyle='rgba(184,145,47,.7)';x.lineWidth=1.5;
+  x.beginPath();x.moveTo(W/2-300,378);x.lineTo(W/2-150,378);x.moveTo(W/2+150,378);x.lineTo(W/2+300,378);x.stroke();
+  x.fillStyle=GOLD;x.beginPath();x.moveTo(W/2,370);x.lineTo(W/2+9,378);x.lineTo(W/2,386);x.lineTo(W/2-9,378);x.closePath();x.fill();
+  // النص
+  x.fillStyle=MUT;x.font='400 24px '+UI;x.fillText('تشهد منصة محمد AI بأن',W/2,432);
+  const nm=fitName(x,name,W-320,66,34);
+  const ny=nm.s>=58?506:498;
+  nm.t.forEach((ln,k)=>{x.fillStyle=GREEN;x.font='700 '+nm.s+'px '+AR;x.fillText(ln,W/2,ny+k*(nm.s+12));});
+  const afterY=ny+(nm.t.length-1)*(nm.s+12)+30;
+  x.strokeStyle='rgba(184,145,47,.85)';x.lineWidth=2;
+  x.beginPath();x.moveTo(W/2-250,afterY);x.lineTo(W/2+250,afterY);x.stroke();
+  x.fillStyle=GOLD;x.beginPath();x.arc(W/2,afterY,4.5,0,7);x.fill();
+  x.fillStyle=MUT;x.font='400 23px '+UI;x.fillText('قد أتمّ بنجاح امتحان',W/2,afterY+52);
+  x.fillStyle=INK;x.font='700 40px '+EN;x.fillText('English 1 — Final Revision',W/2,afterY+102);
+  x.fillStyle=MUT;x.font='400 20px '+UI;x.fillText('الفرقة الأولى · Business English · 2026 / 2027',W/2,afterY+134);
+  runsRTL(x,W/2,[['بنتيجة','700',28,UI,GREEN],[String(score),'700',30,UI,GREEN],['من','400',23,UI,MUT],[String(tot),'700',30,UI,GREEN],['—','400',23,UI,MUT],[pct+'%','700',30,UI,GREEN]],afterY+184);
+  // الختم
+  const sy=H-196,sx=W-215;
+  x.save();
+  x.beginPath();x.arc(sx,sy,64,0,7);x.fillStyle='rgba(184,145,47,.10)';x.fill();
+  x.strokeStyle=GOLD;x.lineWidth=2.6;x.beginPath();x.arc(sx,sy,64,0,7);x.stroke();
+  x.lineWidth=1;x.beginPath();x.arc(sx,sy,54,0,7);x.stroke();
+  x.fillStyle=GOLD;x.font='700 12px '+EN;x.textAlign='center';x.textBaseline='middle';
+  const ring='MUHAMMAD AI · CERTIFIED';
+  const sp=0.104, a0=-Math.PI/2-((ring.length-1)*sp)/2;
+  [...ring].forEach((ch,k)=>{x.save();x.translate(sx,sy);x.rotate(a0+k*sp);x.fillText(ch,0,-46);x.restore();});
+  x.fillStyle=GREEN;x.font='700 34px '+UI;x.fillText('M',sx,sy+2);
+  x.fillStyle=GOLD;x.font='600 11px '+EN;x.fillText('2026/2027',sx,sy+26);
+  x.restore();
+  // التوقيع والتاريخ
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.strokeStyle='rgba(11,61,49,.5)';x.lineWidth=1.2;
+  x.beginPath();x.moveTo(200,H-186);x.lineTo(480,H-186);x.stroke();
+  x.fillStyle=GREEN;x.font='700 25px '+UI;x.fillText('محمد AI',340,H-150);
+  x.fillStyle=MUT;x.font='400 15px '+UI;x.fillText('منصة المذاكرة الذكية للطلاب',340,H-128);
+  x.strokeStyle='rgba(11,61,49,.5)';
+  x.beginPath();x.moveTo(200,H-118);x.lineTo(480,H-118);x.stroke();
+  x.fillStyle=GREEN;x.font='400 20px '+UI;x.fillText(todayAr(),340,H-88);
+  x.fillStyle=MUT;x.font='400 15px '+UI;x.fillText('التاريخ',340,H-66);
+  // فوتر
+
+  return cv.toDataURL('image/png');
+}
+function confetti(){
+  const w=el('<div class="confetti"></div>');
+  const cols=['#0b3d31','#b8912f','#e3c66b','#37a06a','#f7e6a6'];
+  for(let k=0;k<70;k++){
+    const s=el('<i></i>');
+    s.style.left=(Math.random()*100)+'vw';
+    s.style.top=(-10-Math.random()*20)+'vh';
+    s.style.background=cols[k%cols.length];
+    s.style.animationDuration=(2.4+Math.random()*2.2)+'s';
+    s.style.animationDelay=(Math.random()*.8)+'s';
+    w.appendChild(s);
+  }
+  document.body.appendChild(w);
+  setTimeout(()=>w.remove(),5600);
+}
+</script>
+<script>
+function certBlock(score,tot,pct){
+  const box=el('<div class="certbox"></div>');
+  box.innerHTML='<div class="certh">🏅 شهادة تقدير باسم '+esc(studentName)+'</div>'+
+    '<div class="certs">درجتك '+score+' من '+tot+' ('+pct+'٪) — عدّيت حد الشهادة ('+PASS+'٪). الشهادة جاهزة تحت، تقدر تنزّلها صورة وتحتفظ بيها.</div>';
+  const img=el('<img class="certimg" alt="شهادة تقدير من محمد AI" style="opacity:.35">');
+  box.appendChild(img);
+  const dl=el('<a class="btn solid sm" style="text-align:center;text-decoration:none;margin-top:12px;display:none">نزّل الشهادة صورة 📥</a>');
+  box.appendChild(dl);
+  box.appendChild(el('<div class="certs">لو التحميل مش شغال على الموبايل، اضغط مطوّل على الصورة واحفظها.</div>'));
+  (async()=>{
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+    try{await Promise.all([document.fonts.load('700 60px Amiri'),document.fonts.load('700 40px "Cormorant Garamond"')]);}catch(e){}
+    const url=drawCert(studentName,score,tot,pct);
+    img.src=url;img.style.opacity='1';
+    dl.href=url;dl.download='muhammad-ai-certificate-english-1.png';dl.style.display='block';
+  })();
+  return box;
+}
+function resultScreen(){
+  mode='result';
+  const st=stats();
+  const tot=st.of,total=st.total,p=tot?Math.round(total/tot*100):0;
+  document.getElementById('fill').style.width='100%';
+  document.getElementById('cnt').textContent='خلصت الامتحان';
+  document.getElementById('sect').textContent='النتيجة';
+  document.getElementById('stage').textContent='النتيجة';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">النتيجة النهائية</div>'));
+  c.appendChild(el('<div class="ring" style="--p:'+p+'"><div>'+total+'/'+tot+'</div></div>'));
+  c.appendChild(el('<div class="of">'+total+' صح من '+tot+' سؤال — '+p+'٪</div>'));
+  const rows=el('<div class="rows"></div>');
+  rows.innerHTML='<div class="r"><span>صح / خطأ</span><span>'+st.tf[0]+' من '+st.tf[1]+'</span></div>'+
+   '<div class="r"><span>اختيار من متعدد</span><span>'+st.mcq[0]+' من '+st.mcq[1]+'</span></div>';
+  c.appendChild(rows);
+  if(p>=90)c.appendChild(el('<div class="enc">ما شاء الله يا '+esc(studentName)+' 🎉 مستواك ممتاز — إنت جاهز للامتحان.</div>'));
+  else if(p>=PASS)c.appendChild(el('<div class="enc">كويس يا '+esc(studentName)+' 👏 عدّيت حد الشهادة — راجع الغلطات وارجع جرّب تاني لو عايز ترفع درجتك.</div>'));
+  else c.appendChild(el('<div class="enc">شدّ حيلك 💪 لسه فاضل شوية لحد الشهادة ('+PASS+'٪). راجع الجمل اللي غلطت فيها في الورقة وارجع جرّب — كل محاولة بتفرق.</div>'));
+  if(p>=PASS)c.appendChild(certBlock(total,tot,p));
+  const ask=el('<div class="ask"></div>');
+  ask.innerHTML='<h3>تحب تحل الجزء المقالي؟</h3><p>Study well: مقارنة CEO/CFO، مقارنة B2B/B2C، خطوتين من خطوات الإدارة، والـ CV وأقسامه.<br>بتكتب إجابتك، وبعدها بيظهرلك الإجابة النموذجية وتقارن بنفسك. الدرجة النهائية بتفضل من الصح/الغلط والاختيار من متعدد.</p>';
+  const yes=el('<button class="btn">أيوه، عايز أحل المقالي ✍️</button>');
+  yes.onclick=()=>{essayTexts=['','','',''];essayScore=[];renderEssay(0);};
+  const no=el('<button class="btn alt">لأ، كفاية كده — نزّل الشهادة وخلاص</button>');
+  no.onclick=()=>{const b=document.querySelector('.certbox');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});};
+  ask.append(yes,no);
+  c.appendChild(ask);
+  const again=el('<button class="btn ghost" style="margin-top:14px">أعد الامتحان من الأول</button>');
+  again.onclick=()=>{ans=[];i=0;build();render();};
+  c.appendChild(again);
+  c.appendChild(el('<div class="note">الأسئلة والإجابات من ورقة المراجعة النهائية لـ English 1 كما هي. سطر التعليل إضافة من محمد AI — بس النتيجة بتظهر في الآخر عشان تحل زي الامتحان الحقيقي.</div>'));
+  c.appendChild(el('<a class="btn ghost" style="text-align:center;margin-top:10px;text-decoration:none" href="https://muhammad-ai.vercel.app/">رجوع لمحمد AI</a>'));
+  c.appendChild(el('<div class="foot">محمد AI · مساعدك الدراسي<br>Business English · Final Revision 2026/2027</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+  if(p>=PASS)confetti();
+}
+function renderEssay(k){
+  mode='essay';i=k;
+  document.getElementById('fill').style.width=Math.round(k/ESSAY.length*100)+'%';
+  document.getElementById('cnt').textContent='مقالي '+(k+1)+' من '+ESSAY.length;
+  document.getElementById('sect').textContent='Study well';
+  document.getElementById('stage').textContent='الجزء المقالي';
+  const q=ESSAY[k];
+  const c=el('<div class="card"></div>');
+  c.appendChild(el('<div class="sec">الجزء المقالي — Study well</div>'));
+  c.appendChild(el('<div class="qen">'+(k+1)+'. '+esc(q.q)+'</div>'));
+  c.appendChild(el('<div class="qt" style="font-size:16px;margin:0 0 12px">'+esc(q.ar)+'</div>'));
+  const ta=el('<textarea class="certin" placeholder="اكتب إجابتك بالإنجليزي (أو بالمصري لو أسهل لك)…"></textarea>');
+  ta.value=essayTexts[k]||'';
+  ta.addEventListener('input',()=>{essayTexts[k]=ta.value;});
+  c.appendChild(ta);
+  const next=el('<button class="btn solid" style="margin-top:12px">'+(k<ESSAY.length-1?'السؤال اللي بعده':'شوف الإجابة النموذجية وقارن')+'</button>');
+  next.onclick=()=>{
+    essayTexts[k]=ta.value;
+    if(k<ESSAY.length-1)renderEssay(k+1);else selfCheck(0);
+  };
+  c.appendChild(next);
+  const back=el('<button class="btn ghost sm" style="margin-top:10px">↩ اللي فات</button>');
+  back.onclick=()=>{if(k>0)renderEssay(k-1);else resultScreen();};
+  c.appendChild(back);
+  c.appendChild(el('<div class="foot">مفيش درجة على الجزء ده — بس بتقارن إجابتك بالنموذجية وتعرف نواقصك.</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function selfCheck(k){
+  mode='essay';
+  document.getElementById('fill').style.width=Math.round((k+.5)/ESSAY.length*100)+'%';
+  document.getElementById('cnt').textContent='تصحيح ذاتي '+(k+1)+' من '+ESSAY.length;
+  document.getElementById('sect').textContent='قارن إجابتك';
+  const q=ESSAY[k];
+  const c=el('<div class="card"></div>');
+  c.appendChild(el('<div class="sec">الإجابة النموذجية — سؤال '+(k+1)+'</div>'));
+  c.appendChild(el('<div class="qen">'+esc(q.q)+'</div>'));
+  const mine=(essayTexts[k]||'').trim();
+  c.appendChild(el('<div class="qhead">إجابتك</div>'));
+  c.appendChild(el('<div class="model" style="background:#fbfcfb"><span class="en" style="color:#4a5c57">'+(mine?esc(mine):'<i style="color:#9aa8a3">مكتبتش إجابة</i>')+'</span></div>'));
+  c.appendChild(el('<div class="qhead">الإجابة النموذجية</div>'));
+  const m=el('<div class="model"></div>');
+  m.innerHTML=q.model.map(r=>'<div style="margin-bottom:8px"><b>'+esc(r[0])+'</b><span class="en">'+esc(r[1])+'</span></div>').join('')+'<div style="color:#6b7d78;font-size:14px">بالمصري: '+esc(q.arModel)+'</div>';
+  c.appendChild(m);
+  c.appendChild(el('<div class="selfq">قارن إجابتك بالنموذجية — كنت قريب منها؟</div>'));
+  const w=el('<div class="btn two"></div>');
+  const y=el('<button class="btn ghost">قريب ✓</button>'),n=el('<button class="btn ghost">لسه محتاج مراجعة ✗</button>');
+  const go=v=>{essayScore[k]=v;if(k<ESSAY.length-1)selfCheck(k+1);else essayDone();};
+  y.onclick=()=>go(1);n.onclick=()=>go(0);
+  w.append(y,n);c.appendChild(w);
+  c.appendChild(el('<div class="foot">ده تقييم لنفسك — الدرجة النهائية للامتحان مش بتتأثر بيه.</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function essayDone(){
+  const st=stats();const tot=st.of,total=st.total,p=tot?Math.round(total/tot*100):0;
+  const near=essayScore.filter(x=>x===1).length;
+  document.getElementById('fill').style.width='100%';
+  document.getElementById('cnt').textContent='خلصت كل حاجة';
+  document.getElementById('sect').textContent='الجزء المقالي';
+  const c=el('<div class="card sum"></div>');
+  c.appendChild(el('<div class="sec">الجزء المقالي — خلص</div>'));
+  c.appendChild(el('<div class="big" style="font-size:40px">'+near+' / '+ESSAY.length+'</div>'));
+  c.appendChild(el('<div class="of">إجاباتك اللي حسّيتها قريبة من النموذجية</div>'));
+  if(near===ESSAY.length)c.appendChild(el('<div class="enc">تمام يا '+esc(studentName)+' 🎉 المقالي مغطّى كله.</div>'));
+  else c.appendChild(el('<div class="enc">راجع الأسئلة اللي مش قريب منها وحاول تكتبها بجملة أو اتنين من الإجابة النموذجية — دي أكتر حاجات بتيجي في الامتحان.</div>'));
+  c.appendChild(el('<div class="rows"><div class="r"><span>درجتك النهائية (صح/غلط + اختيار من متعدد)</span><span>'+total+' من '+tot+' — '+p+'٪</span></div></div>'));
+  if(p>=PASS)c.appendChild(certBlock(total,tot,p));
+  else c.appendChild(el('<div class="note">الجزء المقالي مش بيزوّد الدرجة — الشهادة بتطلع لما تعدّي '+PASS+'٪ في الأسئلة الموضوعية. جرّب الامتحان تاني.</div>'));
+  const b=el('<button class="btn ghost" style="margin-top:14px">رجوع للنتيجة</button>');
+  b.onclick=resultScreen;
+  c.appendChild(b);
+  c.appendChild(el('<div class="foot">محمد AI · مساعدك الدراسي<br>Business English · Final Revision 2026/2027</div>'));
+  app.replaceChildren(c);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+try{studentName=sessionStorage.getItem('eng1ExamName')||'';}catch(e){}
+build();startScreen();
+</script>
+</body>
+</html>
